@@ -16,15 +16,45 @@ Scan the QR code with your phone and edit `src/app/index.tsx`. Keep the computer
 and phone on the same network. If the network blocks local connections, try
 `npm start -- --tunnel` and follow any CLI setup prompts.
 
-## The two application files
+## App structure and navigation
+
+Routes live in `src/app/`. Shared components and data stay outside that directory.
 
 ```text
-src/app/_layout.tsx    Router outlet; replace it with your own navigation layout
-src/app/index.tsx      Initial screen; replace it with your own UI
+src/app/
+  _layout.tsx                 Root stack and shared detail screens
+  (tabs)/
+    _layout.tsx              Home, Discover, and Profile tabs
+    index.tsx                Home
+    discover.tsx             Discover
+    profile.tsx              Profile
+  garden/[gardenId].tsx      Garden placeholder
+  poll/[pollId].tsx          Poll placeholder
+  discussion/[discussionId].tsx  Discussion placeholder
+src/components/              Shared screen and navigation card components
+src/data/                    Fictional navigation preview records
+src/types/                   Shared TypeScript types
+src/theme/                   Visual tokens
+src/state/                   Reserved for local state and persistence
+src/services/                Reserved for API adapters
+src/utils/                   Reserved for helpers
+assets/                      Icons, plants, images, and fonts
 ```
 
-Route files go in `src/app/`. Put reusable components, helpers, and API/database
-code outside that directory.
+The detail screens open above the tabs. Back returns to the previous screen,
+including the Home or Discover tab where the journey began. Tab icons and final
+Figma styling will be added in the visual-system step.
+
+### Check the navigation in Expo Go
+
+1. Open Home, select Café Camille, then open its poll. Go back twice.
+2. Open Café Camille again, then its discussion. Go back twice.
+3. Switch to Discover, open Bloom Kitchen, then its poll or discussion.
+   Go back to Discover and confirm that it is still the selected tab.
+4. Switch to Profile, then Home. Open the direct poll and discussion links.
+
+These screens use sample content only; voting, replies, joining, and persistence
+are not implemented yet.
 
 ## Move to your group's development build
 
