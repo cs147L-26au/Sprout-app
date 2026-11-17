@@ -170,3 +170,8 @@ Keep passwords, signing files, and server-side keys out of the repository.
 - [Internal distribution](https://docs.expo.dev/build/internal-distribution/)
 - [Splash screen and app icon](https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/)
 - [Environment variables](https://docs.expo.dev/guides/environment-variables/)
+
+## Local restaurant API backend
+
+See [server setup](server/README.md) for the server-only Geoapify environment
+variable and `npm run server`. The backend currently provides a health check only.
