@@ -9,14 +9,14 @@
   },
   "restaurants": [
     {
-      "id": "coupa-green-library",
-      "geoapifyPlaceId": "514ad193b3af8a5ec059ba7e04d88db64240f00102f9011e55e00d0000000092030b436f75706120436166c3a9",
-      "name": "Coupa Café",
-      "branch": "Green Library, Stanford",
-      "address": "Coupa Café, 571 Escondido Mall, Stanford, CA 94305, United States of America",
+      "id": "blue-bottle-university-avenue",
+      "geoapifyPlaceId": "51c87c40a0338a5ec05922f4d83b48b94240f00103f90136f80ac801000000920312426c756520426f74746c6520436f66666565",
+      "name": "Blue Bottle Coffee",
+      "branch": "University Avenue, Palo Alto",
+      "address": "Blue Bottle Coffee, 456 University Avenue, Palo Alto, CA 94301, United States of America",
       "coordinates": {
-        "latitude": 37.4262037,
-        "longitude": -122.166974
+        "latitude": 37.4475169,
+        "longitude": -122.159401
       },
       "categories": [
         "coffee"
@@ -24,43 +24,43 @@
       "priceTier": null,
       "photo": null,
       "verification": {
-        "checkedAt": "2026-11-17T21:56:49.568Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "w",
-        "osmId": "232805662"
-      }
-    },
-    {
-      "id": "coho-tresidder",
-      "geoapifyPlaceId": "51091456cfee8a5ec0595e82531f48b64240f00103f901ccfecc1000000000920304436f486f",
-      "name": "CoHo",
-      "branch": "Tresidder, Stanford",
-      "address": "CoHo, 459 Lagunita Drive, Stanford, CA 94305, United States of America",
-      "coordinates": {
-        "latitude": 37.424076,
-        "longitude": -122.1708258
-      },
-      "categories": [
-        "coffee"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:49.917Z",
+        "checkedAt": "2026-11-17T22:14:07.390Z",
         "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
         "osmType": "n",
-        "osmId": "281870028"
+        "osmId": "7651129398"
       }
     },
     {
-      "id": "axe-and-palm",
-      "geoapifyPlaceId": "5153060e68e98a5ec0591e9ac3ff67b64240f00103f90189ffcc100000000092030e5468652041786520262050616c6d",
-      "name": "The Axe & Palm",
-      "branch": "Old Union, Stanford",
-      "address": "The Axe & Palm, 450 Jane Stanford Way, Stanford, CA 94305, United States of America",
+      "id": "joe-and-the-juice-hamilton",
+      "geoapifyPlaceId": "512c1a21f24c8a5ec05969f1738de0b84240f00103f9014291b51f0300000092030f4a6f65202620546865204a75696365",
+      "name": "Joe & The Juice",
+      "branch": "Hamilton Avenue, Palo Alto",
+      "address": "Joe & The Juice, 240 Hamilton Avenue, Palo Alto, CA 94301, United States of America",
       "coordinates": {
-        "latitude": 37.4250488,
-        "longitude": -122.170496
+        "latitude": 37.4443528,
+        "longitude": -122.1609464
+      },
+      "categories": [
+        "coffee"
+      ],
+      "priceTier": null,
+      "photo": null,
+      "verification": {
+        "checkedAt": "2026-11-17T22:14:08.270Z",
+        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
+        "osmType": "n",
+        "osmId": "13416894786"
+      }
+    },
+    {
+      "id": "ramen-nagi-palo-alto",
+      "geoapifyPlaceId": "51f8437ddc488a5ec059df8cf56805b94240f00103f901772eb71f0300000092030a52616d656e204e616769",
+      "name": "Ramen Nagi",
+      "branch": "Bryant Street, Palo Alto",
+      "address": "Ramen Nagi, 541 Bryant Street, Palo Alto, CA 94301, United States of America",
+      "coordinates": {
+        "latitude": 37.4454776,
+        "longitude": -122.1606971
       },
       "categories": [
         "food"
@@ -68,10 +68,10 @@
       "priceTier": null,
       "photo": null,
       "verification": {
-        "checkedAt": "2026-11-17T21:56:50.677Z",
+        "checkedAt": "2026-11-17T22:14:08.766Z",
         "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
         "osmType": "n",
-        "osmId": "281870217"
+        "osmId": "13417000567"
       }
     },
     {

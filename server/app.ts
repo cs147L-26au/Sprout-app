@@ -1,0 +1,41 @@
+import { createServer } from 'node:http';
+import { RestaurantProviderError, type RestaurantList } from './restaurants.ts';
+
+// Routes only: restaurant fetching and caching live in restaurants.ts.
+export function createApp({ getRestaurants }: { getRestaurants: () => Promise<RestaurantList> }) {
+  return createServer(async (request, response) => {
+    response.setHeader('Content-Type', 'application/json; charset=utf-8');
+    response.setHeader('Cache-Control', 'no-store');
+    const send = (status: number, body: unknown) => {
+      response.writeHead(status);
+      response.end(JSON.stringify(body));
+    };
+    const path = request.url?.split('?')[0];
+    if (path !== '/health' && path !== '/restaurants') {
+      send(404, { error: 'Not found' });
+      return;
+    }
+    if (request.method !== 'GET') {
+      response.setHeader('Allow', 'GET');
+      send(405, { error: 'Method not allowed' });
+      return;
+    }
+    if (path === '/health') {
+      send(200, { status: 'ok' });
+      return;
+    }
+    if (request.url?.includes('?')) {
+      send(400, { error: 'This endpoint does not support query parameters yet.' });
+      return;
+    }
+    try {
+      send(200, await getRestaurants());
+    } catch (error) {
+      if (error instanceof RestaurantProviderError) {
+        send(502, { error: error.message });
+      } else {
+        send(500, { error: 'Unable to load restaurants.' });
+      }
+    }
+  });
+}

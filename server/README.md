@@ -1,7 +1,24 @@
 # Sprout backend
 
-Minimal local Node.js server, separate from the Expo application. Use the repo's
-Node 22.23.3 version. No additional dependencies are required.
+Small TypeScript backend, separate from the Expo application. Use the repo's
+Node 22.23.3 version and run `npm install` from the repository root.
+Node runs these TypeScript files directly; no build step or server framework is needed.
+Execution does not check types, so run `npm run typecheck` before committing.
+
+## Code structure
+
+- `index.ts`: starts the server and handles shutdown.
+- `config.ts`: loads the private API key and validates environment settings.
+- `app.ts`: handles HTTP routes and status codes.
+- `restaurants.ts`: reads the catalog, fetches Geoapify details, converts them to
+  the shared `Restaurant` type, and caches successful results.
+- `restaurants.test.ts`: tests responses, failures, caching, and routes using a fake provider.
+- `data/curated-restaurants.json`: the selected places and their Geoapify IDs.
+
+The small `server/package.json` selects ES modules only. Install dependencies
+and run commands from the root; there is no separate server install.
+`server/tsconfig.json` checks Node code independently of Expo. The shared
+`src/types/restaurant.ts` is imported as a type only, with no frontend runtime code.
 
 ## Local setup
 
@@ -25,24 +42,54 @@ Deployment can supply environment variables directly without an `.env` file.
   The phone's localhost refers to the phone, not the computer. Expo's tunnel does
   not expose this separate backend.
 
-## Current scope
+## Endpoints
 
-Only `GET /health` exists. It checks that the server starts with a configured key;
-it does not validate the key with Geoapify or make any billable provider calls.
-Other paths return 404 and unsupported health methods return 405.
+- `GET /health`: server health only; does not call Geoapify or validate the key.
+- `GET /restaurants`: fetches the curated catalog through Geoapify Place Details.
 
-Restaurant requests, response normalization, frontend integration, and deployment
-are separate next steps. This server is currently a local development scaffold.
+From the repository root, start `npm run server`, then test:
+
+```sh
+curl http://127.0.0.1:3001/restaurants
+```
+
+The response is `{ "restaurants": [...], "attribution": "..." }`. Each restaurant
+matches `src/types/restaurant.ts`: provider name, coordinates, address, categories,
+and details, alongside the stable Sprout ID and curated categories, price, and photo.
+Unavailable optional values are null. Raw provider data and credentials are not returned.
+The saved Geoapify ID is preserved; the returned OSM type/ID must match the catalog.
+
+Results retain catalog order. No query parameters, radius filters, distance sorting,
+or frontend connection are implemented yet. Unsupported queries return 400,
+unsupported methods return 405, and unknown paths return 404.
+
+A cold or expired request performs one Geoapify lookup per restaurant (currently 11),
+with at most three concurrent lookups and a 10-second timeout per lookup. Successful
+results are cached in memory for five minutes; simultaneous requests share a refresh.
+Restart the server to clear the cache or reload catalog edits. If any lookup fails,
+the entire request returns 502 with a safe message; partial results are not cached
+and expired data is not served. Unexpected internal errors return a generic 500.
+The health endpoint remains independent of these failures.
+
+This is a local development backend; deployment is a separate step. Provider data
+comes from the [Geoapify Place Details API](https://apidocs.geoapify.com/docs/place-details/).
+
+Run backend tests (mocked provider, no API credits used):
+
+```sh
+npm run test:server
+npm run typecheck:server
+```
 
 ## Curated restaurant selection
 
-11 places selected to cover coffee, food, bakery, boba, and dessert around Stanford and Palo Alto. The catalog [data/curated-restaurants.json](data/curated-restaurants.json) contains the exact Geoapify place IDs, coordinates, stable Sprout IDs, and verification timestamps. This is a selection manifest, not an API response or a list of existing gardens.
+11 places selected to cover coffee, food, bakery, boba, and dessert in Palo Alto, outside the Stanford University campus. The catalog [data/curated-restaurants.json](data/curated-restaurants.json) contains the exact Geoapify place IDs, coordinates, stable Sprout IDs, and verification timestamps. This is a selection manifest, not an API response or a list of existing gardens.
 
 | Place | Branch / area | Sprout categories |
 | --- | --- | --- |
-| Coupa Café | Green Library, Stanford | coffee |
-| CoHo | Tresidder, Stanford | coffee |
-| The Axe & Palm | Old Union, Stanford | food |
+| Blue Bottle Coffee | University Avenue, Palo Alto | coffee |
+| Joe & The Juice | Hamilton Avenue, Palo Alto | coffee |
+| Ramen Nagi | Bryant Street, Palo Alto | food |
 | Wild Seed | Town & Country Village | food |
 | Sushi House | Town & Country Village | food |
 | Philz Coffee | Forest Avenue, Palo Alto | coffee |
@@ -56,13 +103,13 @@ are separate next steps. This server is currently a local development scaffold.
 
 Each saved Places API ID was successfully queried through Place Details. The returned OSM type and ID, name, and coordinates matched the search result. Place Details can return a different encoded place_id for the same underlying feature; the catalog preserves the search ID that was actually tested.
 
-Addresses are preserved from Geoapify, including campus-wide or shopping-center addresses that may omit a unit number. They are not manually corrected delivery addresses. A successful lookup confirms the provider record, not current operating hours or business status. Photos and price tiers are intentionally null. Categories are Sprout editorial choices. No distance is persisted because it depends on the search origin.
+Addresses are preserved from Geoapify, including shopping-center addresses that may omit a unit number. They are not manually corrected delivery addresses. A successful lookup confirms the provider record, not current operating hours or business status. Photos and price tiers are intentionally null. Categories are Sprout editorial choices. No distance is persisted because it depends on the search origin.
 
 ### Supporting location references
 
-- [Coupa locations — Green Library](https://www.coupacafe.com/Locations/)
-- [Stanford campus dining — CoHo](https://familyweekend.stanford.edu/campus-dining-options)
-- [Stanford — The Axe & Palm](https://rde.stanford.edu/dining-hospitality/axe-palm)
+- [Blue Bottle — Palo Alto location record](https://eservices.sccgov.org/FacilityInspection/Home/ShowDetail/PR0307869)
+- [Joe & The Juice — Hamilton Avenue](https://paloalto.org/directory/cafes/joe-and-the-juice-hamilton-avenue/)
+- [Ramen Nagi — Palo Alto location record](https://eservices.sccgov.org/FacilityInspection/Home/ShowDetail/PR0302248)
 - [Town & Country tenant directory](https://tandcvillage.com/shops-restaurants/)
 - [Philz — Forest Avenue](https://philzcoffee.com/locations/forest-ave)
 - Zero& selection is based on its verified Geoapify record at Stanford Shopping Center.
