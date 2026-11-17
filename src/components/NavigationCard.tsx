@@ -1,6 +1,7 @@
 import { Link, type Href } from "expo-router";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { colors } from "../theme/colors";
+import { typography } from "../theme/typography";
 
 type Props = { href: Href; title: string; description?: string };
 
@@ -18,8 +19,8 @@ export function NavigationCard({ href, title, description }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 12, padding: 20, gap: 8, minHeight: 52 },
+  card: { backgroundColor: colors.bg.card, borderRadius: 12, padding: 20, gap: 8, minHeight: 52 },
   pressed: { opacity: 0.65 },
-  title: { color: colors.text, fontSize: 17, fontWeight: "600" },
-  description: { color: colors.secondary, fontSize: 14, lineHeight: 20 },
+  title: { color: colors.text.primary, ...typography.heading },
+  description: { color: colors.text.secondary, ...typography.small },
 });
