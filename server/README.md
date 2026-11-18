@@ -55,9 +55,11 @@ curl http://127.0.0.1:3001/restaurants
 ```
 
 The response is `{ "restaurants": [...], "attribution": "..." }`. Each restaurant
-matches `src/types/restaurant.ts`: provider name, coordinates, address, categories,
-and details, alongside the stable Sprout ID and curated categories. Price and photo
-remain null in the response because they have no data source yet.
+matches `src/types/restaurant.ts`: provider name, coordinates, address,
+and contact/opening-hour details, alongside the stable Sprout ID. The `curated`
+object contains catalog-supplied `categories`, `priceTier`, and `photo`.
+The only category field is `curated.categories`; provider categories are not returned.
+There is no cuisine field. Price and photo start as null until the team selects their values.
 Unavailable optional values are null. Raw provider data and credentials are not returned.
 The saved Geoapify ID is used for lookup and preserved in the response. Returned
 coordinates must be within 0.001 degrees per axis of the reference location; this
@@ -109,7 +111,7 @@ npm run typecheck:server
 
 ## Curated restaurant selection
 
-11 places selected to cover coffee, food, bakery, boba, and dessert in Palo Alto, outside the Stanford University campus. The catalog [data/curated-restaurants.json](data/curated-restaurants.json) keeps only five fields per restaurant: `id`, `geoapifyPlaceId`, `name`, `coordinates`, and `categories`. Names and coordinates are selection references; API responses use the live provider values. Addresses, contact details, and hours are fetched rather than stored in the catalog. This is a selection manifest, not an API response or a list of existing gardens.
+11 places selected to cover coffee, food, bakery, boba, and dessert in Palo Alto, outside the Stanford University campus. The catalog [data/curated-restaurants.json](data/curated-restaurants.json) stores `id`, `geoapifyPlaceId`, reference `name` and `coordinates`, filter `categories`, and curated `priceTier` and `photo` (catalog schema version 3). Names and coordinates are selection references; API responses use the live provider values. Addresses, contact details, and hours are fetched rather than stored in the catalog. This is a selection manifest, not an API response or a list of existing gardens.
 
 | Place | Branch / area | Sprout categories |
 | --- | --- | --- |
@@ -122,14 +124,14 @@ npm run typecheck:server
 | Manresa Bread | Town & Country Village | bakery |
 | Antoine's Cookie Shop | Town & Country Village | bakery, dessert |
 | Boba Guys | Town & Country Village | boba |
-| Zero& | Stanford Shopping Center | boba |
+| Goodthing | Ramona Street, Palo Alto | coffee |
 | The Penny Ice Creamery | Town & Country Village | dessert |
 
 ### Verification and data limits
 
 Each saved Places API ID was successfully queried through Place Details. The returned OSM type and ID, name, and coordinates matched the search result. Place Details can return a different encoded place_id for the same underlying feature; the catalog preserves the search ID that was actually tested.
 
-Response addresses come from Geoapify, including shopping-center addresses that may omit a unit number. They are not manually corrected delivery addresses. A successful lookup confirms the provider record, not current operating hours or business status. Photos and price tiers are intentionally null. Categories are Sprout editorial choices. No distance is persisted because it depends on the search origin.
+Response addresses come from Geoapify, including shopping-center addresses that may omit a unit number. They are not manually corrected delivery addresses. A successful lookup confirms the provider record, not current operating hours or business status. Photo and price tier are curated rather than fetched. They are initially null; no prices or photo references have been invented. Categories are Sprout editorial choices. No distance is persisted because it depends on the search origin.
 
 ### Supporting location references
 
@@ -138,8 +140,30 @@ Response addresses come from Geoapify, including shopping-center addresses that 
 - [Ramen Nagi — Palo Alto location record](https://eservices.sccgov.org/FacilityInspection/Home/ShowDetail/PR0302248)
 - [Town & Country tenant directory](https://tandcvillage.com/shops-restaurants/)
 - [Philz — Forest Avenue](https://philzcoffee.com/locations/forest-ave)
-- Zero& selection is based on its verified Geoapify record at Stanford Shopping Center.
+- [Goodthing Coffee — 532 Ramona Street](https://eservices.sccgov.org/FacilityInspection/Home/ShowDetail/PR0426335); its Geoapify search ID was verified through Place Details.
 
 Place data: [Geoapify](https://www.geoapify.com/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License. Preserve attribution when displaying provider data in the app.
 
 No endpoints, screens, garden records, or automatic refresh behavior are implemented by this catalog.
+
+### Curated display fields
+
+- `priceTier`: 1 ($), 2 ($$), 3 ($$$), or null when unknown.
+- `photo`: null, or a photo reference matching `RestaurantPhoto` in the shared types.
+  Use `{ "kind": "asset", "assetKey": "...", "alt": "...", "attribution": null,
+  "sourceUrl": null }` for a bundled image, or replace `assetKey` with `url` and
+  use `kind: "remote"` for a hosted image. Populate attribution/source when applicable.
+
+The frontend will resolve bundled asset keys later. No images are added or downloaded
+by this data-structure change. Categories still drive category filtering, and live
+Geoapify coordinates still drive distance filtering and sorting. Restart the backend
+after editing catalog values to reload the catalog and clear the cached responses.
+
+### Master category list
+
+`src/data/restaurantCategories.json` is the single list of supported category IDs and
+labels: coffee (Coffee), food (Food), bakery (Bakery), boba (Boba), dessert (Dessert).
+The TypeScript category type, catalog validation, and API query validation all derive
+from it. Each catalog business stores one or more IDs from this list. `all` is only
+a query option, never a business category. Categories replace the separate cuisine field.
+To add a category, edit the master list and assign its ID to the relevant businesses.

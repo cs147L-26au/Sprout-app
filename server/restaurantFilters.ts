@@ -1,5 +1,6 @@
 import type { RestaurantCategory, RestaurantCoordinates, RestaurantSearchResult, Restaurant } from '../src/types/restaurant.ts';
-import type { RestaurantList } from './restaurants.ts';
+import { isRestaurantCategory, type RestaurantList } from './restaurants.ts';
+import categoryLabels from '../src/data/restaurantCategories.json' with { type: 'json' };
 
 export type RestaurantFilters = {
   category?: RestaurantCategory;
@@ -23,12 +24,11 @@ export function parseRestaurantFilters(params: URLSearchParams): RestaurantFilte
 
   const filters: RestaurantFilters = {};
   const category = params.get('category');
-  switch (category) {
-    case null: case 'all': break;
-    case 'coffee': case 'food': case 'bakery': case 'boba': case 'dessert':
-      filters.category = category;
-      break;
-    default: throw new InvalidRestaurantQuery('category must be all, coffee, food, bakery, boba, or dessert.');
+  if (category !== null && category !== 'all') {
+    if (!isRestaurantCategory(category)) {
+      throw new InvalidRestaurantQuery(`category must be all or one of: ${Object.keys(categoryLabels).join(', ')}.`);
+    }
+    filters.category = category;
   }
 
   // Reject blank, non-decimal, infinite, and out-of-range values before fetching data.

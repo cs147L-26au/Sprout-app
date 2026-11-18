@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "description": "Curated selection manifest; not the normalized Restaurant API response.",
   "source": {
     "provider": "Geoapify",
@@ -18,7 +18,9 @@
       },
       "categories": [
         "coffee"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "joe-and-the-juice-hamilton",
@@ -30,7 +32,9 @@
       },
       "categories": [
         "coffee"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "ramen-nagi-palo-alto",
@@ -42,7 +46,9 @@
       },
       "categories": [
         "food"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "wildseed-palo-alto",
@@ -54,7 +60,9 @@
       },
       "categories": [
         "food"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "sushi-house-palo-alto",
@@ -66,7 +74,9 @@
       },
       "categories": [
         "food"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "philz-forest-avenue",
@@ -78,7 +88,9 @@
       },
       "categories": [
         "coffee"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "manresa-bread-palo-alto",
@@ -90,7 +102,9 @@
       },
       "categories": [
         "bakery"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "antoines-cookie-shop-palo-alto",
@@ -103,7 +117,9 @@
       "categories": [
         "bakery",
         "dessert"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "boba-guys-palo-alto",
@@ -115,19 +131,23 @@
       },
       "categories": [
         "boba"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
-      "id": "zero-and-stanford",
-      "geoapifyPlaceId": "51fbe362b1f28a5ec0597ee60709acb84240f00103f90190aec7ab020000009203055a65726f26",
-      "name": "Zero&",
+      "id": "goodthing-coffee-palo-alto",
+      "geoapifyPlaceId": "519dc13ae9588a5ec05932e9efa5f0b84240f00103f901fc519a1f03000000920309476f6f647468696e67",
+      "name": "Goodthing",
       "coordinates": {
-        "latitude": 37.4427501,
-        "longitude": -122.1710628
+        "latitude": 37.444844,
+        "longitude": -122.1616767
       },
       "categories": [
-        "boba"
-      ]
+        "coffee"
+      ],
+      "priceTier": null,
+      "photo": null
     },
     {
       "id": "penny-ice-creamery-palo-alto",
@@ -139,7 +159,9 @@
       },
       "categories": [
         "dessert"
-      ]
+      ],
+      "priceTier": null,
+      "photo": null
     }
   ]
 }
