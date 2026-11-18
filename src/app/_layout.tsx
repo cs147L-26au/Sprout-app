@@ -42,6 +42,7 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: colors.bg.page },
       }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="gardens" options={{ title: "Your gardens" }} />
         <Stack.Screen name="garden/[gardenId]" options={{ title: "Garden" }} />
         <Stack.Screen name="poll/[pollId]" options={{ title: "Poll" }} />
         <Stack.Screen name="discussion/[discussionId]" options={{ title: "Discussion" }} />
