@@ -11,7 +11,10 @@
     "start:dev:tunnel": "expo start --dev-client --tunnel",
     "ios": "expo start --go --ios",
     "android": "expo start --go --android",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --project server/tsconfig.json",
+    "server": "node server/index.ts",
+    "typecheck:server": "tsc --project server/tsconfig.json",
+    "test:server": "node --test server/restaurants.test.ts"
   },
   "dependencies": {
     "@expo-google-fonts/host-grotesk": "^0.4.1",
@@ -32,6 +35,7 @@
     "react-native-svg": "15.16.0"
   },
   "devDependencies": {
+    "@types/node": "^22.20.5",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },

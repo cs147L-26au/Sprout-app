@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "description": "Curated selection manifest; not the normalized Restaurant API response.",
+  "source": {
+    "provider": "Geoapify",
+    "attribution": "Powered by Geoapify | © OpenStreetMap contributors",
+    "license": "Open Database License",
+    "url": "https://www.openstreetmap.org/copyright"
+  },
+  "restaurants": [
+    {
+      "id": "blue-bottle-university-avenue",
+      "geoapifyPlaceId": "51c87c40a0338a5ec05922f4d83b48b94240f00103f90136f80ac801000000920312426c756520426f74746c6520436f66666565",
+      "name": "Blue Bottle Coffee",
+      "coordinates": {
+        "latitude": 37.4475169,
+        "longitude": -122.159401
+      },
+      "categories": [
+        "coffee"
+      ]
+    },
+    {
+      "id": "joe-and-the-juice-hamilton",
+      "geoapifyPlaceId": "512c1a21f24c8a5ec05969f1738de0b84240f00103f9014291b51f0300000092030f4a6f65202620546865204a75696365",
+      "name": "Joe & The Juice",
+      "coordinates": {
+        "latitude": 37.4443528,
+        "longitude": -122.1609464
+      },
+      "categories": [
+        "coffee"
+      ]
+    },
+    {
+      "id": "ramen-nagi-palo-alto",
+      "geoapifyPlaceId": "51f8437ddc488a5ec059df8cf56805b94240f00103f901772eb71f0300000092030a52616d656e204e616769",
+      "name": "Ramen Nagi",
+      "coordinates": {
+        "latitude": 37.4454776,
+        "longitude": -122.1606971
+      },
+      "categories": [
+        "food"
+      ]
+    },
+    {
+      "id": "wildseed-palo-alto",
+      "geoapifyPlaceId": "51d3f0d2f2288a5ec0592943b00518b84240f00103f901812ad5820200000092030957696c642053656564",
+      "name": "Wild Seed",
+      "coordinates": {
+        "latitude": 37.4382331,
+        "longitude": -122.1587493
+      },
+      "categories": [
+        "food"
+      ]
+    },
+    {
+      "id": "sushi-house-palo-alto",
+      "geoapifyPlaceId": "51ddb7b5e0208a5ec059d21e8a5d36b84240f00103f901c2d6cfa00000000092030b537573686920486f757365",
+      "name": "Sushi House",
+      "coordinates": {
+        "latitude": 37.4391591,
+        "longitude": -122.1582567
+      },
+      "categories": [
+        "food"
+      ]
+    },
+    {
+      "id": "philz-forest-avenue",
+      "geoapifyPlaceId": "5133a1eea8568a5ec059428e52ae95b84240f00103f90170ed66b80000000092030c5068696c7a20436f66666565",
+      "name": "Philz Coffee",
+      "coordinates": {
+        "latitude": 37.4420679,
+        "longitude": -122.1615393
+      },
+      "categories": [
+        "coffee"
+      ]
+    },
+    {
+      "id": "manresa-bread-palo-alto",
+      "geoapifyPlaceId": "51cf3c6f19268a5ec0596a46abff18b84240f00103f9018f51d4820200000092030d4d616e72657361204272656164",
+      "name": "Manresa Bread",
+      "coordinates": {
+        "latitude": 37.4382629,
+        "longitude": -122.1585754
+      },
+      "categories": [
+        "bakery"
+      ]
+    },
+    {
+      "id": "antoines-cookie-shop-palo-alto",
+      "geoapifyPlaceId": "512c7304ba408a5ec0594d501e7123b84240f00103f901b79bd58202000000920315416e746f696e65277320436f6f6b69652053686f70",
+      "name": "Antoine's Cookie Shop",
+      "coordinates": {
+        "latitude": 37.4385816,
+        "longitude": -122.1602006
+      },
+      "categories": [
+        "bakery",
+        "dessert"
+      ]
+    },
+    {
+      "id": "boba-guys-palo-alto",
+      "geoapifyPlaceId": "517e2b233f2c8a5ec059f360415024b84240f00103f901baffd48202000000920309426f62612047757973",
+      "name": "Boba Guys",
+      "coordinates": {
+        "latitude": 37.4386082,
+        "longitude": -122.1589506
+      },
+      "categories": [
+        "boba"
+      ]
+    },
+    {
+      "id": "zero-and-stanford",
+      "geoapifyPlaceId": "51fbe362b1f28a5ec0597ee60709acb84240f00103f90190aec7ab020000009203055a65726f26",
+      "name": "Zero&",
+      "coordinates": {
+        "latitude": 37.4427501,
+        "longitude": -122.1710628
+      },
+      "categories": [
+        "boba"
+      ]
+    },
+    {
+      "id": "penny-ice-creamery-palo-alto",
+      "geoapifyPlaceId": "51e3c281902c8a5ec059101258ef26b84240f00103f901d3d6cfa0000000009203165468652050656e6e792049636520437265616d657279",
+      "name": "The Penny Ice Creamery",
+      "coordinates": {
+        "latitude": 37.4386882,
+        "longitude": -122.15897
+      },
+      "categories": [
+        "dessert"
+      ]
+    }
+  ]
+}
