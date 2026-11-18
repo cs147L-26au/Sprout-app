@@ -1,3 +1,4 @@
+import categoryLabels from '../src/data/restaurantCategories.json' with { type: 'json' };
 import catalog from './data/curated-restaurants.json' with { type: 'json' };
 import type { Restaurant, RestaurantCategory } from '../src/types/restaurant.ts';
 
@@ -12,6 +13,8 @@ export type CatalogEntry = {
   name: string;
   coordinates: Restaurant['coordinates'];
   categories: RestaurantCategory[];
+  priceTier: Restaurant['curated']['priceTier'];
+  photo: Restaurant['curated']['photo'];
 };
 
 export type RestaurantList = {
@@ -19,20 +22,16 @@ export type RestaurantList = {
   attribution: string;
 };
 
-// JSON categories are strings; check them before treating them as Sprout categories.
-function category(value: string): RestaurantCategory {
-  switch (value) {
-    case 'coffee':
-    case 'food':
-    case 'bakery':
-    case 'boba':
-    case 'dessert':
-      return value;
-    default: throw new Error(`Unknown catalog category: ${value}`);
-  }
+// Both catalog validation and request filters use this same master list.
+export function isRestaurantCategory(value: string): value is RestaurantCategory {
+  return Object.hasOwn(categoryLabels, value);
 }
 const catalogEntries: CatalogEntry[] = catalog.restaurants.map((entry) => ({
-  ...entry, categories: entry.categories.map(category),
+  ...entry,
+  categories: entry.categories.map((value) => {
+    if (!isRestaurantCategory(value)) throw new Error(`Unknown catalog category: ${value}`);
+    return value;
+  }),
 }));
 
 // API responses are unknown at runtime, even when our own code uses TypeScript.
@@ -89,20 +88,16 @@ export function normalizeRestaurant(entry: CatalogEntry, data: unknown): Restaur
       country: nullableString(properties.country),
       countryCode: nullableString(properties.country_code),
     },
-    geoapifyCategories: Array.isArray(properties.categories)
-      ? properties.categories.filter((value: unknown): value is string => typeof value === 'string')
-      : [],
     details: {
-      cuisine: nullableString(asObject(properties.catering).cuisine),
       openingHours: nullableString(properties.opening_hours),
       website: nullableString(properties.website) ?? nullableString(contact.website),
       phone: nullableString(contact.phone),
     },
     curated: {
       categories: entry.categories,
-      // These fields remain in the response contract, but have no data source yet.
-      priceTier: null,
-      photo: null,
+      // These display fields are maintained by the team, not supplied by Geoapify.
+      priceTier: entry.priceTier,
+      photo: entry.photo,
     },
   };
 }

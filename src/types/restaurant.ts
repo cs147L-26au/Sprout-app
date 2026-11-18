@@ -1,8 +1,9 @@
 /** Sprout's normalized data contract, not the raw Geoapify GeoJSON response. */
-export type RestaurantCategory = 'coffee' | 'food' | 'bakery' | 'boba' | 'dessert';
+// Category IDs and display labels live in one shared master list.
+export type RestaurantCategory = keyof typeof import('../data/restaurantCategories.json');
 
 /** Curated price labels: 1 = $, 2 = $$, 3 = $$$. */
-export type RestaurantPriceTier = 1 | 2 | 3;
+export type RestaurantPriceTier = 1 | 2 | 3 | 4;
 
 export type RestaurantCoordinates = {
   latitude: number;
@@ -31,8 +32,6 @@ export type RestaurantPhoto = (
 };
 
 export type RestaurantDetails = {
-  /** Preserve Geoapify's cuisine string until display formatting is implemented. */
-  cuisine: string | null;
   /** Raw opening-hours expression; not a computed open/closed status. */
   openingHours: string | null;
   website: string | null;
@@ -47,8 +46,6 @@ export type Restaurant = {
   name: string;
   coordinates: RestaurantCoordinates;
   address: RestaurantAddress;
-  /** Provider category identifiers; an empty array means none are known. */
-  geoapifyCategories: string[];
   /** null means details have not been fetched. Individual nulls mean unknown. */
   details: RestaurantDetails | null;
   /** App-managed metadata, maintained separately from provider responses. */

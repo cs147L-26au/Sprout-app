@@ -3,16 +3,22 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createRestaurantService, RestaurantProviderError, type CatalogEntry } from './restaurants.ts';
 import { createApp } from './app.ts';
+import categoryLabels from '../src/data/restaurantCategories.json' with { type: 'json' };
+import catalog from './data/curated-restaurants.json' with { type: 'json' };
 import { normalizeRestaurant } from './restaurants.ts';
 import { parseRestaurantFilters, filterRestaurants, distanceMeters, InvalidRestaurantQuery } from './restaurantFilters.ts';
 
 const entry: CatalogEntry = {
   id: 'sprout-1', geoapifyPlaceId: 'saved-id', categories: ['coffee'],
+  priceTier: 2,
+  photo: { kind: 'asset', assetKey: 'test-coffee', alt: 'Test cafe', attribution: null, sourceUrl: null },
   name: 'Saved reference name', coordinates: { latitude: 37.44001, longitude: -122.16001 },
 };
 const payload = () => ({ features: [{ properties: {
   feature_type: 'details', place_id: 'different-encoded-id', name: 'Coffee Shop',
   lat: 37.44, lon: -122.16,
+  catering: { cuisine: 'provider-cuisine-should-not-be-used' },
+  formatted: 'Live provider address',
   categories: ['catering.cafe'], contact: { phone: '555-0100' },
 } }] });
 const ok = () => ({ ok: true, json: async () => payload() });
@@ -38,13 +44,18 @@ test('normalizes provider data, preserves curated identity, and caches/coalesces
   assert.notEqual(r.name, entry.name);
   assert.equal(r.geoapifyPlaceId, entry.geoapifyPlaceId);
   assert.deepEqual(r.coordinates, { latitude: 37.44, longitude: -122.16 });
-  assert.equal(r.address.formatted, null);
+  assert.equal(r.address.formatted, 'Live provider address');
   assert.ok(r.details);
   assert.equal(r.details.openingHours, null);
   assert.equal(r.details.phone, '555-0100');
-  assert.deepEqual(r.curated, { categories: ['coffee'], priceTier: null, photo: null });
+  assert.deepEqual(r.curated, {
+    categories: ['coffee'], priceTier: entry.priceTier, photo: entry.photo,
+  });
+  assert.ok(!('cuisine' in r.details));
   assert.ok(!JSON.stringify(a).includes('test-secret'));
   assert.ok(!('datasource' in r));
+  assert.ok(!('geoapifyCategories' in r));
+  assert.ok(!('cuisine' in r.curated));
   await get();
   assert.equal(calls, 1);
   clock = 101;
@@ -187,4 +198,29 @@ test('HTTP filtering returns distances and rejects invalid requests before loadi
   const unfiltered = await (await fetch(base)).json();
   assert.deepEqual(unfiltered.restaurants.map((r: { id: string }) => r.id), ['far', 'food', 'near', 'tie']);
   assert.ok(unfiltered.restaurants.every((r: { distanceMeters: null }) => r.distanceMeters === null));
+});
+
+
+test('unset curated fields remain null without falling back to provider cuisine', () => {
+  const result = normalizeRestaurant({ ...entry, priceTier: null, photo: null }, payload());
+  assert.deepEqual(result.curated, {
+    categories: ['coffee'], priceTier: null, photo: null,
+  });
+  assert.ok(result.details && !('cuisine' in result.details));
+});
+
+
+test('master categories drive request validation and all catalog assignments', () => {
+  for (const category of Object.keys(categoryLabels)) {
+    assert.equal(parseRestaurantFilters(new URLSearchParams({ category })).category, category);
+  }
+  for (const business of catalog.restaurants) {
+    assert.ok(business.categories.length > 0);
+    assert.equal(new Set(business.categories).size, business.categories.length);
+    for (const category of business.categories) assert.ok(Object.hasOwn(categoryLabels, category));
+    assert.ok(!('cuisine' in business));
+  }
+  assert.equal(catalog.restaurants.length, 11);
+  assert.ok(!catalog.restaurants.some(business => business.id === 'zero-and-stanford'));
+  assert.deepEqual(catalog.restaurants.find(business => business.id === 'goodthing-coffee-palo-alto')?.categories, ['coffee']);
 });
