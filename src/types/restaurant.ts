@@ -1,5 +1,5 @@
 /** Sprout's normalized data contract, not the raw Geoapify GeoJSON response. */
-export type RestaurantCategory = 'coffee' | 'food' | 'bakery' | 'boba' | 'dessert';
+export type RestaurantCategory = keyof typeof import('../data/restaurantCategories.json');
 
 /** Curated price labels: 1 = $, 2 = $$, 3 = $$$, 4 = $$$$. */
 export type RestaurantPriceTier = 1 | 2 | 3 | 4;
