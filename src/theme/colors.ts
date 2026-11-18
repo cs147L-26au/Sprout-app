@@ -1,5 +1,6 @@
 // Final Design System → Color. Use semantic names instead of literal colors.
 export const colors = {
+  brand: { forest: "#1F3A24" },
   bg: {
     page: "#F2F0EB",
     card: "#FFFFFF",
@@ -13,11 +14,16 @@ export const colors = {
     secondary: "#6E6A61",
     tertiary: "#9A968C",
     inverse: "#FFFFFF",
+    accent: "#1F3A24",
+    onBrand: "#FFFFFF",
+    // Secondary and faint text on the forest-green header band.
+    onBrandSecondary: "rgba(255, 255, 255, 0.78)",
+    onBrandTertiary: "rgba(255, 255, 255, 0.60)",
   },
-  action: { primary: "#141414" },
+  action: { primary: "#1F3A24" },
   state: {
-    positiveBg: "#E5EEDF",
-    positive: "#2F5D33",
+    positiveBg: "#E2EBDC",
+    positive: "#2C5234",
     bloomBg: "#FBE7D9",
     bloom: "#9A4416",
     destructive: "#C8372B",
