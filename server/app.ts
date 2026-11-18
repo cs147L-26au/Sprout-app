@@ -11,10 +11,14 @@ export function createApp({ getRestaurants }: { getRestaurants: () => Promise<Re
       response.end(JSON.stringify(body));
     };
     const path = request.url?.split('?')[0];
+
+    //error case handling for invalid url linkes
     if (path !== '/health' && path !== '/restaurants') {
       send(404, { error: 'Not found' });
       return;
     }
+
+    //error case handling for non-get methods
     if (request.method !== 'GET') {
       response.setHeader('Allow', 'GET');
       send(405, { error: 'Method not allowed' });

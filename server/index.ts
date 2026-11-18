@@ -8,7 +8,7 @@ const server = createApp({
 });
 
 server.on('error', (error) => {
-  // Log only the error code, never request/config objects containing credentials.
+  // Log error
   console.error(`Backend failed to start (${'code' in error ? error.code : 'UNKNOWN'}).`);
   process.exitCode = 1;
 });

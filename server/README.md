@@ -55,9 +55,13 @@ curl http://127.0.0.1:3001/restaurants
 
 The response is `{ "restaurants": [...], "attribution": "..." }`. Each restaurant
 matches `src/types/restaurant.ts`: provider name, coordinates, address, categories,
-and details, alongside the stable Sprout ID and curated categories, price, and photo.
+and details, alongside the stable Sprout ID and curated categories. Price and photo
+remain null in the response because they have no data source yet.
 Unavailable optional values are null. Raw provider data and credentials are not returned.
-The saved Geoapify ID is preserved; the returned OSM type/ID must match the catalog.
+The saved Geoapify ID is used for lookup and preserved in the response. Returned
+coordinates must be within 0.001 degrees per axis of the reference location; this
+allows small map corrections while rejecting distant results. A restaurant that
+moves farther requires a catalog update.
 
 Results retain catalog order. No query parameters, radius filters, distance sorting,
 or frontend connection are implemented yet. Unsupported queries return 400,
@@ -83,7 +87,7 @@ npm run typecheck:server
 
 ## Curated restaurant selection
 
-11 places selected to cover coffee, food, bakery, boba, and dessert in Palo Alto, outside the Stanford University campus. The catalog [data/curated-restaurants.json](data/curated-restaurants.json) contains the exact Geoapify place IDs, coordinates, stable Sprout IDs, and verification timestamps. This is a selection manifest, not an API response or a list of existing gardens.
+11 places selected to cover coffee, food, bakery, boba, and dessert in Palo Alto, outside the Stanford University campus. The catalog [data/curated-restaurants.json](data/curated-restaurants.json) keeps only five fields per restaurant: `id`, `geoapifyPlaceId`, `name`, `coordinates`, and `categories`. Names and coordinates are selection references; API responses use the live provider values. Addresses, contact details, and hours are fetched rather than stored in the catalog. This is a selection manifest, not an API response or a list of existing gardens.
 
 | Place | Branch / area | Sprout categories |
 | --- | --- | --- |
@@ -103,7 +107,7 @@ npm run typecheck:server
 
 Each saved Places API ID was successfully queried through Place Details. The returned OSM type and ID, name, and coordinates matched the search result. Place Details can return a different encoded place_id for the same underlying feature; the catalog preserves the search ID that was actually tested.
 
-Addresses are preserved from Geoapify, including shopping-center addresses that may omit a unit number. They are not manually corrected delivery addresses. A successful lookup confirms the provider record, not current operating hours or business status. Photos and price tiers are intentionally null. Categories are Sprout editorial choices. No distance is persisted because it depends on the search origin.
+Response addresses come from Geoapify, including shopping-center addresses that may omit a unit number. They are not manually corrected delivery addresses. A successful lookup confirms the provider record, not current operating hours or business status. Photos and price tiers are intentionally null. Categories are Sprout editorial choices. No distance is persisted because it depends on the search origin.
 
 ### Supporting location references
 

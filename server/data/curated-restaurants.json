@@ -12,162 +12,90 @@
       "id": "blue-bottle-university-avenue",
       "geoapifyPlaceId": "51c87c40a0338a5ec05922f4d83b48b94240f00103f90136f80ac801000000920312426c756520426f74746c6520436f66666565",
       "name": "Blue Bottle Coffee",
-      "branch": "University Avenue, Palo Alto",
-      "address": "Blue Bottle Coffee, 456 University Avenue, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4475169,
         "longitude": -122.159401
       },
       "categories": [
         "coffee"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T22:14:07.390Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "7651129398"
-      }
+      ]
     },
     {
       "id": "joe-and-the-juice-hamilton",
       "geoapifyPlaceId": "512c1a21f24c8a5ec05969f1738de0b84240f00103f9014291b51f0300000092030f4a6f65202620546865204a75696365",
       "name": "Joe & The Juice",
-      "branch": "Hamilton Avenue, Palo Alto",
-      "address": "Joe & The Juice, 240 Hamilton Avenue, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4443528,
         "longitude": -122.1609464
       },
       "categories": [
         "coffee"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T22:14:08.270Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "13416894786"
-      }
+      ]
     },
     {
       "id": "ramen-nagi-palo-alto",
       "geoapifyPlaceId": "51f8437ddc488a5ec059df8cf56805b94240f00103f901772eb71f0300000092030a52616d656e204e616769",
       "name": "Ramen Nagi",
-      "branch": "Bryant Street, Palo Alto",
-      "address": "Ramen Nagi, 541 Bryant Street, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4454776,
         "longitude": -122.1606971
       },
       "categories": [
         "food"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T22:14:08.766Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "13417000567"
-      }
+      ]
     },
     {
       "id": "wildseed-palo-alto",
       "geoapifyPlaceId": "51d3f0d2f2288a5ec0592943b00518b84240f00103f901812ad5820200000092030957696c642053656564",
       "name": "Wild Seed",
-      "branch": "Town & Country Village",
-      "address": "Wild Seed, 855 El Camino Real, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4382331,
         "longitude": -122.1587493
       },
       "categories": [
         "food"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:51.085Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "10784942721"
-      }
+      ]
     },
     {
       "id": "sushi-house-palo-alto",
       "geoapifyPlaceId": "51ddb7b5e0208a5ec059d21e8a5d36b84240f00103f901c2d6cfa00000000092030b537573686920486f757365",
       "name": "Sushi House",
-      "branch": "Town & Country Village",
-      "address": "Sushi House, 855 Alma Street, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4391591,
         "longitude": -122.1582567
       },
       "categories": [
         "food"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:51.747Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "2697975490"
-      }
+      ]
     },
     {
       "id": "philz-forest-avenue",
       "geoapifyPlaceId": "5133a1eea8568a5ec059428e52ae95b84240f00103f90170ed66b80000000092030c5068696c7a20436f66666565",
       "name": "Philz Coffee",
-      "branch": "Forest Avenue, Palo Alto",
-      "address": "Philz Coffee, 101 Forest Avenue, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4420679,
         "longitude": -122.1615393
       },
       "categories": [
         "coffee"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:52.149Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "3093753200"
-      }
+      ]
     },
     {
       "id": "manresa-bread-palo-alto",
       "geoapifyPlaceId": "51cf3c6f19268a5ec0596a46abff18b84240f00103f9018f51d4820200000092030d4d616e72657361204272656164",
       "name": "Manresa Bread",
-      "branch": "Town & Country Village",
-      "address": "Manresa Bread, 855 El Camino Real, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4382629,
         "longitude": -122.1585754
       },
       "categories": [
         "bakery"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:52.897Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "10784887183"
-      }
+      ]
     },
     {
       "id": "antoines-cookie-shop-palo-alto",
       "geoapifyPlaceId": "512c7304ba408a5ec0594d501e7123b84240f00103f901b79bd58202000000920315416e746f696e65277320436f6f6b69652053686f70",
       "name": "Antoine's Cookie Shop",
-      "branch": "Town & Country Village",
-      "address": "Antoine's Cookie Shop, 855 El Camino Real, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4385816,
         "longitude": -122.1602006
@@ -175,81 +103,43 @@
       "categories": [
         "bakery",
         "dessert"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:53.442Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "10784971703"
-      }
+      ]
     },
     {
       "id": "boba-guys-palo-alto",
       "geoapifyPlaceId": "517e2b233f2c8a5ec059f360415024b84240f00103f901baffd48202000000920309426f62612047757973",
       "name": "Boba Guys",
-      "branch": "Town & Country Village",
-      "address": "Boba Guys, 855 El Camino Real, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4386082,
         "longitude": -122.1589506
       },
       "categories": [
         "boba"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:53.975Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "10784931770"
-      }
+      ]
     },
     {
       "id": "zero-and-stanford",
       "geoapifyPlaceId": "51fbe362b1f28a5ec0597ee60709acb84240f00103f90190aec7ab020000009203055a65726f26",
       "name": "Zero&",
-      "branch": "Stanford Shopping Center",
-      "address": "Zero&, 660 Stanford Shopping Center, Palo Alto, CA 94304, United States of America",
       "coordinates": {
         "latitude": 37.4427501,
         "longitude": -122.1710628
       },
       "categories": [
         "boba"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:54.463Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "11471924880"
-      }
+      ]
     },
     {
       "id": "penny-ice-creamery-palo-alto",
       "geoapifyPlaceId": "51e3c281902c8a5ec059101258ef26b84240f00103f901d3d6cfa0000000009203165468652050656e6e792049636520437265616d657279",
       "name": "The Penny Ice Creamery",
-      "branch": "Town & Country Village",
-      "address": "The Penny Ice Creamery, 855 Encina Avenue, Palo Alto, CA 94301, United States of America",
       "coordinates": {
         "latitude": 37.4386882,
         "longitude": -122.15897
       },
       "categories": [
         "dessert"
-      ],
-      "priceTier": null,
-      "photo": null,
-      "verification": {
-        "checkedAt": "2026-11-17T21:56:55.058Z",
-        "method": "Geoapify Place Details: matching OSM type/ID, name, and coordinates",
-        "osmType": "n",
-        "osmId": "2697975507"
-      }
+      ]
     }
   ]
 }

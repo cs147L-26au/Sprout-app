@@ -2,8 +2,9 @@ import catalog from './data/curated-restaurants.json' with { type: 'json' };
 import type { Restaurant, RestaurantCategory } from '../src/types/restaurant.ts';
 
 // Reuse the frontend's data contract, rather than maintaining a second Restaurant type.
-export type CatalogEntry = Pick<Restaurant, 'id' | 'geoapifyPlaceId'> &
-  Restaurant['curated'] & { verification: { osmId: string; osmType: string } };
+export type CatalogEntry = Pick<Restaurant, 'id' | 'geoapifyPlaceId' | 'name' | 'coordinates'> & {
+  categories: RestaurantCategory[];
+};
 export type RestaurantList = { restaurants: Restaurant[]; attribution: string };
 
 // JSON categories are strings; check them before treating them as Sprout categories.
@@ -44,13 +45,17 @@ export function normalizeRestaurant(entry: CatalogEntry, data: unknown): Restaur
     ? features.find((feature: unknown) => record(record(feature).properties).feature_type === 'details')
     : undefined;
   const p = record(record(detail).properties);
-  const raw = record(record(p.datasource).raw);
   const name = nullableString(p.name);
 
-  // Geoapify can re-encode a place ID. The underlying OSM ID still identifies the place.
-  if (String(raw.osm_id) !== entry.verification.osmId || raw.osm_type !== entry.verification.osmType ||
-      !name || typeof p.lat !== 'number' || !Number.isFinite(p.lat) || Math.abs(p.lat) > 90 ||
+  // The request selects the saved place ID; validate the returned live fields.
+  if (!name || typeof p.lat !== 'number' || !Number.isFinite(p.lat) || Math.abs(p.lat) > 90 ||
       typeof p.lon !== 'number' || !Number.isFinite(p.lon) || Math.abs(p.lon) > 180) {
+    throw new RestaurantProviderError();
+  }
+  // Allow small map corrections, but reject a result at a different location.
+  // 0.001 degrees is roughly 90–110 meters per axis around Palo Alto.
+  if (Math.abs(p.lat - entry.coordinates.latitude) > 0.001 ||
+      Math.abs(p.lon - entry.coordinates.longitude) > 0.001) {
     throw new RestaurantProviderError();
   }
   const contact = record(p.contact);
@@ -78,8 +83,9 @@ export function normalizeRestaurant(entry: CatalogEntry, data: unknown): Restaur
     },
     curated: {
       categories: entry.categories,
-      priceTier: entry.priceTier,
-      photo: entry.photo,
+      // These fields remain in the response contract, but have no data source yet.
+      priceTier: null,
+      photo: null,
     },
   };
 }
