@@ -26,13 +26,20 @@ export type RestaurantList = {
 export function isRestaurantCategory(value: string): value is RestaurantCategory {
   return Object.hasOwn(categoryLabels, value);
 }
-const catalogEntries: CatalogEntry[] = catalog.restaurants.map((entry) => ({
-  ...entry,
-  categories: entry.categories.map((value) => {
-    if (!isRestaurantCategory(value)) throw new Error(`Unknown catalog category: ${value}`);
-    return value;
-  }),
-}));
+const catalogEntries: CatalogEntry[] = catalog.restaurants.map((entry) => {
+  const priceTier = entry.priceTier;
+  if (priceTier !== null && priceTier !== 1 && priceTier !== 2 && priceTier !== 3 && priceTier !== 4) {
+    throw new Error(`Unknown catalog price tier: ${priceTier}`);
+  }
+  return {
+    ...entry,
+    priceTier,
+    categories: entry.categories.map((value) => {
+      if (!isRestaurantCategory(value)) throw new Error(`Unknown catalog category: ${value}`);
+      return value;
+    }),
+  };
+});
 
 // API responses are unknown at runtime, even when our own code uses TypeScript.
 function asObject(value: unknown): Record<string, unknown> {

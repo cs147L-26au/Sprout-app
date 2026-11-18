@@ -1,0 +1,66 @@
+import { useState } from "react";
+import { Pressable, Text, TextInput, View, StyleSheet } from "react-native";
+import { router } from "expo-router";
+import { homeActions, homeGardens, personName, useHomeData, type Plant } from "../data/homeGardens";
+import { colors } from "../theme/colors";
+import { typography } from "../theme/typography";
+
+export function openPlant(plant: Plant) {
+  if (plant.kind === "poll") router.push({ pathname: "/poll/[pollId]", params: { pollId: plant.id } });
+  else router.push({ pathname: "/discussion/[discussionId]", params: { discussionId: plant.id } });
+}
+
+export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: boolean }) {
+  const data = useHomeData();
+  const [draft, setDraft] = useState("");
+  const garden = homeGardens.find(g => g.id === plant.restaurantId);
+  const selected = data.votes[plant.id];
+  const topReply = [...plant.replies].sort((a, b) => b.upvotes - a.upvotes)[0];
+  const replies = detail ? plant.replies : topReply ? [topReply] : [];
+  const total = plant.kind === "poll" ? plant.options.reduce((n, o) => n + o.votes, 0) : 0;
+  return <View style={styles.card}>
+    <Pressable accessibilityRole="link" onPress={() => detail ? router.push({ pathname: "/garden/[gardenId]", params: { gardenId: plant.restaurantId } }) : openPlant(plant)}>
+      <View style={styles.row}><View style={styles.thumb} /><Text style={[styles.small, styles.flex]}>{garden?.name} · {plant.kind === "poll" ? "Poll" : "Discussion"}</Text><Text style={styles.small}>›</Text></View>
+    </Pressable>
+    <Pressable disabled={detail} accessibilityRole="link" onPress={() => openPlant(plant)}><Text style={styles.title}>{plant.title}</Text></Pressable>
+    {plant.kind === "poll" && <View style={styles.options} accessibilityRole="radiogroup">
+      {plant.options.map(option => <Pressable key={option.id} accessibilityRole="radio" accessibilityState={{ checked: selected === option.id }}
+        onPress={() => homeActions.vote(plant.id, option.id)} style={[styles.option, selected === option.id && styles.selected]}>
+        <Text style={[styles.body, styles.flex]}>{option.label}</Text>
+        {selected && <Text style={styles.small}>{selected === option.id ? "✓ " : ""}{total ? Math.round(option.votes / total * 100) : 0}%</Text>}
+      </Pressable>)}
+      {selected && <Text accessibilityLiveRegion="polite" style={styles.small}>{total} votes · Tap another option to change your vote</Text>}
+    </View>}
+    {(detail || plant.kind === "discussion") && replies.map(item => <View key={item.id} style={styles.reply}>
+      <View style={styles.avatar}><Text style={styles.initials}>{data.users.find(u => u.id === item.authorId)?.initials ?? "?"}</Text></View>
+      <View style={styles.flex}><Text style={styles.author}>{personName(data, item.authorId)}</Text><Text style={styles.body}>{item.text}</Text></View>
+    </View>)}
+    <View style={styles.row}>
+      {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityState={{ selected: data.watered.includes(plant.id) }} onPress={() => homeActions.water(plant.id)} style={styles.action}>
+        <Text style={styles.small}>{data.watered.includes(plant.id) ? "Watered" : "Water"} · {plant.waters}</Text>
+      </Pressable>}
+      <Pressable accessibilityRole="link" onPress={() => !detail && openPlant(plant)} style={styles.action}><Text style={styles.small}>{plant.replies.length} replies</Text></Pressable>
+    </View>
+    {detail && <View style={styles.options}>
+      <TextInput accessibilityLabel="Write a reply" placeholder="Write a reply…" placeholderTextColor={colors.text.tertiary} value={draft} onChangeText={setDraft} multiline maxLength={2000} style={[styles.option, styles.body]} />
+      <Pressable accessibilityRole="button" disabled={!draft.trim()} accessibilityState={{ disabled: !draft.trim() }}
+        onPress={() => { homeActions.reply(plant.id, draft); setDraft(""); }} style={[styles.option, !draft.trim() && { opacity: 0.5 }]}><Text style={styles.author}>Post reply</Text></Pressable>
+    </View>}
+  </View>;
+}
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.bg.card, padding: 16, borderRadius: 12, gap: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  thumb: { height: 24, width: 24, borderRadius: 8, backgroundColor: colors.bg.inset },
+  title: { ...typography.title, color: colors.text.primary },
+  body: { ...typography.body, color: colors.text.primary },
+  small: { ...typography.small, color: colors.text.secondary },
+  author: { ...typography.smallStrong, color: colors.text.primary, marginBottom: 2 },
+  flex: { flex: 1 }, options: { gap: 8 },
+  option: { backgroundColor: colors.bg.inset, minHeight: 46, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 8, flexDirection: "row", alignItems: "center", gap: 8 },
+  selected: { backgroundColor: colors.state.positiveBg },
+  reply: { backgroundColor: colors.bg.inset, borderRadius: 10, padding: 12, flexDirection: "row", gap: 10 },
+  avatar: { backgroundColor: colors.state.positiveBg, borderRadius: 14, width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  initials: { ...typography.caption, color: colors.state.positive },
+  action: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
+});
