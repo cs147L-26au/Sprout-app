@@ -1,8 +1,7 @@
 /** Sprout's normalized data contract, not the raw Geoapify GeoJSON response. */
-// Category IDs and display labels live in one shared master list.
-export type RestaurantCategory = keyof typeof import('../data/restaurantCategories.json');
+export type RestaurantCategory = 'coffee' | 'food' | 'bakery' | 'boba' | 'dessert';
 
-/** Curated price labels: 1 = $, 2 = $$, 3 = $$$. */
+/** Curated price labels: 1 = $, 2 = $$, 3 = $$$, 4 = $$$$. */
 export type RestaurantPriceTier = 1 | 2 | 3 | 4;
 
 export type RestaurantCoordinates = {
@@ -52,6 +51,7 @@ export type Restaurant = {
   curated: {
     /** Discover filters. "All" is a UI filter, not a restaurant category. */
     categories: RestaurantCategory[];
+    /** Team-written display label, separate from filter categories. */
     priceTier: RestaurantPriceTier | null;
     photo: RestaurantPhoto | null;
   };

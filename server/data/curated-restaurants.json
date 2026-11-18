@@ -19,7 +19,7 @@
       "categories": [
         "coffee"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -33,7 +33,7 @@
       "categories": [
         "coffee"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -47,7 +47,7 @@
       "categories": [
         "food"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -61,7 +61,7 @@
       "categories": [
         "food"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -75,7 +75,7 @@
       "categories": [
         "food"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -89,7 +89,7 @@
       "categories": [
         "coffee"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -103,7 +103,7 @@
       "categories": [
         "bakery"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -118,7 +118,7 @@
         "bakery",
         "dessert"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -132,7 +132,7 @@
       "categories": [
         "boba"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     },
     {
@@ -146,7 +146,7 @@
       "categories": [
         "coffee"
       ],
-      "priceTier": null,
+      "priceTier": 3,
       "photo": null
     },
     {
@@ -160,7 +160,7 @@
       "categories": [
         "dessert"
       ],
-      "priceTier": null,
+      "priceTier": 2,
       "photo": null
     }
   ]
