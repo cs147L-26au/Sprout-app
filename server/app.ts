@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { parseRestaurantFilters, filterRestaurants, InvalidRestaurantQuery } from './restaurantFilters.ts';
 import { RestaurantProviderError, type RestaurantList } from './restaurants.ts';
 
 // Routes only: restaurant fetching and caching live in restaurants.ts.
@@ -28,14 +29,14 @@ export function createApp({ getRestaurants }: { getRestaurants: () => Promise<Re
       send(200, { status: 'ok' });
       return;
     }
-    if (request.url?.includes('?')) {
-      send(400, { error: 'This endpoint does not support query parameters yet.' });
-      return;
-    }
     try {
-      send(200, await getRestaurants());
+      const params = new URLSearchParams(request.url?.split('?').slice(1).join('?') ?? '');
+      const filters = parseRestaurantFilters(params);
+      send(200, filterRestaurants(await getRestaurants(), filters));
     } catch (error) {
-      if (error instanceof RestaurantProviderError) {
+      if (error instanceof InvalidRestaurantQuery) {
+        send(400, { error: error.message });
+      } else if (error instanceof RestaurantProviderError) {
         send(502, { error: error.message });
       } else {
         send(500, { error: 'Unable to load restaurants.' });

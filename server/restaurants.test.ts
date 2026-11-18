@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createRestaurantService, RestaurantProviderError, type CatalogEntry } from './restaurants.ts';
 import { createApp } from './app.ts';
+import { normalizeRestaurant } from './restaurants.ts';
+import { parseRestaurantFilters, filterRestaurants, distanceMeters, InvalidRestaurantQuery } from './restaurantFilters.ts';
 
 const entry: CatalogEntry = {
   id: 'sprout-1', geoapifyPlaceId: 'saved-id', categories: ['coffee'],
@@ -93,7 +95,7 @@ test('HTTP endpoint handles success, query/method errors, health and sanitized f
   let response = await fetch(base + '/restaurants');
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { restaurants: [], attribution: 'test' });
-  assert.equal((await fetch(base + '/restaurants?category=coffee')).status, 400);
+  assert.equal((await fetch(base + '/restaurants?category=unknown')).status, 400);
   response = await fetch(base + '/restaurants', { method: 'POST' });
   assert.equal(response.status, 405);
   assert.equal(response.headers.get('allow'), 'GET');
@@ -106,4 +108,83 @@ test('HTTP endpoint handles success, query/method errors, health and sanitized f
   assert.ok(!(await response.text()).includes('test-secret'));
   assert.equal((await fetch(base + '/health')).status, 200);
   assert.equal((await fetch(base + '/missing')).status, 404);
+});
+
+
+test('query validation accepts supported combinations and rejects invalid inputs', () => {
+  const parse = (query: string) => parseRestaurantFilters(new URLSearchParams(query));
+  assert.deepEqual(parse(''), {});
+  assert.deepEqual(parse('category=all'), {});
+  assert.deepEqual(parse('category=boba'), { category: 'boba' });
+  assert.deepEqual(parse('latitude=0&longitude=0&radiusMeters=0.5'), {
+    origin: { latitude: 0, longitude: 0 }, radiusMeters: 0.5,
+  });
+  assert.ok(parse('latitude=-90&longitude=180').origin);
+  for (const query of [
+    'category=', 'category=Coffee', 'category=unknown', 'category=coffee&category=food',
+    'latitude=1', 'longitude=1', 'radiusMeters=5', 'latitude=91&longitude=0',
+    'latitude=0&longitude=-181', 'latitude=&longitude=0', 'latitude=NaN&longitude=0',
+    'latitude=Infinity&longitude=0', 'latitude=0x10&longitude=0',
+    'latitude=0&longitude=0&radiusMeters=0', 'latitude=0&longitude=0&radiusMeters=-1',
+    'latitude=0&longitude=0&radiusMeters=Infinity', 'latitude=0&latitude=1&longitude=0',
+    'sort=nearest',
+  ]) assert.throws(() => parse(query), InvalidRestaurantQuery, query);
+});
+
+test('distance calculation handles known distances, identical points, and the date line', () => {
+  assert.equal(distanceMeters({ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 0 }), 0);
+  const oneDegree = distanceMeters({ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 });
+  assert.ok(Math.abs(oneDegree - 111195) < 1);
+  const crossing = distanceMeters({ latitude: 0, longitude: 179.9 }, { latitude: 0, longitude: -179.9 });
+  assert.ok(Math.abs(crossing - 22239) < 1);
+});
+
+function filterFixture() {
+  const restaurant = normalizeRestaurant(entry, payload());
+  return { attribution: 'test', restaurants: [
+    { ...restaurant, id: 'far', coordinates: { latitude: 0, longitude: 0.02 } },
+    { ...restaurant, id: 'food', coordinates: { latitude: 0, longitude: 0.001 },
+      curated: { ...restaurant.curated, categories: ['food'] as ['food'] } },
+    { ...restaurant, id: 'near', coordinates: { latitude: 0, longitude: 0.01 } },
+    { ...restaurant, id: 'tie', coordinates: { latitude: 0, longitude: 0.01 } },
+  ] };
+}
+
+test('filters by curated category and inclusive radius, sorts nearest first without changing cache', () => {
+  const list = filterFixture();
+  const before = JSON.stringify(list);
+  const origin = { latitude: 0, longitude: 0 };
+  const sorted = filterRestaurants(list, { origin });
+  assert.deepEqual(sorted.restaurants.map(r => r.id), ['food', 'near', 'tie', 'far']);
+  const radius = distanceMeters(origin, list.restaurants[2].coordinates);
+  const filtered = filterRestaurants(list, { origin, category: 'coffee', radiusMeters: radius });
+  assert.deepEqual(filtered.restaurants.map(r => r.id), ['near', 'tie']);
+  assert.equal(filterRestaurants(list, { origin, radiusMeters: 1 }).restaurants.length, 0);
+  assert.equal(filterRestaurants(list, { category: 'boba' }).restaurants.length, 0);
+  const categoryOnly = filterRestaurants(list, { category: 'coffee' });
+  assert.deepEqual(categoryOnly.restaurants.map(r => r.id), ['far', 'near', 'tie']);
+  assert.ok(categoryOnly.restaurants.every(r => r.distanceMeters === null));
+  assert.equal(JSON.stringify(list), before);
+});
+
+test('HTTP filtering returns distances and rejects invalid requests before loading restaurants', async (t) => {
+  let calls = 0;
+  const list = filterFixture();
+  const server = createApp({ getRestaurants: async () => { calls++; return list; } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const base = `http://127.0.0.1:${address.port}/restaurants`;
+  assert.equal((await fetch(base + '?radiusMeters=100')).status, 400);
+  assert.equal(calls, 0);
+  const response = await fetch(base + '?category=coffee&latitude=0&longitude=0&radiusMeters=1500');
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.restaurants.map((r: { id: string }) => r.id), ['near', 'tie']);
+  assert.ok(body.restaurants.every((r: { distanceMeters: number }) => r.distanceMeters > 1100 && r.distanceMeters < 1200));
+  const unfiltered = await (await fetch(base)).json();
+  assert.deepEqual(unfiltered.restaurants.map((r: { id: string }) => r.id), ['far', 'food', 'near', 'tie']);
+  assert.ok(unfiltered.restaurants.every((r: { distanceMeters: null }) => r.distanceMeters === null));
 });

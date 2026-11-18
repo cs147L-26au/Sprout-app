@@ -12,6 +12,7 @@ Execution does not check types, so run `npm run typecheck` before committing.
 - `app.ts`: handles HTTP routes and status codes.
 - `restaurants.ts`: reads the catalog, fetches Geoapify details, converts them to
   the shared `Restaurant` type, and caches successful results.
+- `restaurantFilters.ts`: validates query parameters and filters/sorts cached results by distance.
 - `restaurants.test.ts`: tests responses, failures, caching, and routes using a fake provider.
 - `data/curated-restaurants.json`: the selected places and their Geoapify IDs.
 
@@ -63,9 +64,30 @@ coordinates must be within 0.001 degrees per axis of the reference location; thi
 allows small map corrections while rejecting distant results. A restaurant that
 moves farther requires a catalog update.
 
-Results retain catalog order. No query parameters, radius filters, distance sorting,
-or frontend connection are implemented yet. Unsupported queries return 400,
-unsupported methods return 405, and unknown paths return 404.
+### Category and distance filters
+
+```sh
+curl 'http://127.0.0.1:3001/restaurants?category=coffee&latitude=37.44&longitude=-122.16&radiusMeters=5000'
+```
+
+| Parameter | Behavior |
+| --- | --- |
+| `category` | Optional single category: `coffee`, `food`, `bakery`, `boba`, or `dessert`. Omit or use `all` for all categories. Matches Sprout curated categories. |
+| `latitude`, `longitude` | Optional pair. Latitude ranges from -90 to 90; longitude from -180 to 180. Providing both enables nearest-first sorting. |
+| `radiusMeters` | Optional positive radius, inclusive of its boundary. Requires both coordinates. Omit to include all distances. |
+
+Each returned restaurant has an additional `distanceMeters` field: straight-line
+surface distance calculated with the Haversine formula from live provider coordinates,
+not driving distance or travel time. Without an origin it is null, and results keep
+catalog order. Equal distances also keep catalog order. Distances are not rounded
+before filtering or sorting. No matches returns 200 with an empty restaurant array.
+
+Blank, repeated, unknown, non-numeric, or invalid parameters return 400 before any
+provider fetch. Filtering happens on a copy of the cached full catalog, so changing
+filters does not alter other requests or cause additional provider calls while the
+cache is fresh. The original restaurant fields and attribution remain unchanged.
+Unsupported methods return 405, and unknown paths return 404. No frontend connection
+is implemented yet.
 
 A cold or expired request performs one Geoapify lookup per restaurant (currently 11),
 with at most three concurrent lookups and a 10-second timeout per lookup. Successful
