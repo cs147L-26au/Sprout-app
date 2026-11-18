@@ -6,13 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 
-// Prototype content, separate from the live restaurant catalog.
-const gardens = [
-  { name: "Café Camille", update: "2 new seeds", blooms: "12 blooms" },
-  { name: "Little Kettle", update: "Poll open", blooms: "3 blooms" },
-  { name: "Second Scoop", update: "An idea bloomed", blooms: "1 bloom" },
-  { name: "Saffron & Salt", update: "Quiet this week", blooms: "No blooms yet" },
-];
+import { homeGardens as gardens, sampleCoffeeGarden, sampleTeaGarden } from "../../data/homeGardens";
 
 function Chevron() {
   return <Image source={require("../../../assets/icons/chevron.png")} style={styles.chevron} />;
@@ -47,6 +41,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const [panel, setPanel] = useState<string | null>(null);
+  const selectedGarden = gardens.find(garden => garden.id === panel);
   return <View style={styles.screen}>
     {pathname === "/" && <StatusBar style="light" />}
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + 110 }]}>
@@ -68,21 +63,21 @@ export default function HomeScreen() {
           </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gardenList}>
-          {gardens.map(garden => <Pressable key={garden.name} accessibilityRole="button"
-            accessibilityLabel={`Open ${garden.name}`} onPress={() => setPanel(garden.name)}
+          {gardens.map(garden => <Pressable key={garden.id} accessibilityRole="button"
+            accessibilityLabel={`Open ${garden.name}`} onPress={() => setPanel(garden.id)}
             style={({ pressed }) => [styles.garden, pressed && styles.pressed]}>
             <View style={styles.photoPlaceholder} />
             <Text style={styles.gardenName}>{garden.name}</Text>
-            <Text style={styles.small}>{garden.update}</Text>
-            <Text style={styles.small}>{garden.blooms}</Text>
+            <Text style={styles.small}>{garden.categories}</Text>
+            <Text style={styles.small}>{garden.price}</Text>
           </Pressable>)}
         </ScrollView>
       </View>
-      <PollCard name="Café Camille" question="What was your favorite item on our Halloween menu?"
-        options={["Spooky sugar cookies", "Pumpkin spice latte", "Caramel apple cupcake"]} />
-      <Pressable accessibilityRole="button" onPress={() => setPanel("Oat milk for every tea")}
+      {sampleCoffeeGarden && <PollCard name={sampleCoffeeGarden.name} question="What was your favorite item on our Halloween menu?"
+        options={["Spooky sugar cookies", "Pumpkin spice latte", "Caramel apple cupcake"]} />}
+      {sampleTeaGarden && <Pressable accessibilityRole="button" onPress={() => setPanel("Oat milk for every tea")}
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-        <Source name="Little Kettle" kind="Discussion" />
+        <Source name={sampleTeaGarden.name} kind="Discussion" />
         <Text style={styles.question}>Oat milk for every tea</Text>
         <View style={styles.reply}>
           <View style={styles.avatar}><Text style={styles.initials}>KS</Text></View>
@@ -95,18 +90,18 @@ export default function HomeScreen() {
           <View style={styles.stat}><Image source={require("../../../assets/icons/water.png")} style={styles.statIcon} /><Text style={styles.small}>3</Text></View>
           <View style={styles.stat}><Image source={require("../../../assets/icons/reply.png")} style={styles.statIcon} /><Text style={styles.small}>2</Text></View>
         </View>
-      </Pressable>
-      <PollCard name="Little Kettle" question="Which new topping should we try?" options={["Cheese foam", "Taro balls", "Lychee jelly"]} />
+      </Pressable>}
+      {sampleTeaGarden && <PollCard name={sampleTeaGarden.name} question="Which new topping should we try?" options={["Cheese foam", "Taro balls", "Lychee jelly"]} />}
     </ScrollView>
     <Modal visible={panel !== null} transparent animationType="slide" onRequestClose={() => setPanel(null)}>
       <View style={styles.modalBackdrop}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close panel" onPress={() => setPanel(null)} />
         <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
-          <View style={styles.sourceRow}><Text style={[styles.question, styles.flex]}>{panel}</Text>
+          <View style={styles.sourceRow}><Text style={[styles.question, styles.flex]}>{selectedGarden?.name ?? panel}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={() => setPanel(null)}><Image source={require("../../../assets/icons/close.png")} style={styles.icon} /></Pressable>
           </View>
-          {panel === "Your gardens" ? gardens.map(garden => <Pressable key={garden.name} style={styles.option} onPress={() => setPanel(garden.name)}><Text style={[styles.body, styles.flex]}>{garden.name}</Text><Chevron /></Pressable>) :
-            panel === "Café Camille" ? <Link href="/garden/cafe-camille" onPress={() => setPanel(null)} style={styles.heading}>Open garden</Link> :
+          {panel === "Your gardens" ? <ScrollView contentContainerStyle={styles.options}> {gardens.map(garden => <Pressable key={garden.id} style={styles.option} onPress={() => setPanel(garden.id)}><Text style={[styles.body, styles.flex]}>{garden.name}</Text><Chevron /></Pressable>)} </ScrollView> :
+            selectedGarden ? <Link href={{ pathname: "/garden/[gardenId]", params: { gardenId: selectedGarden.id } }} onPress={() => setPanel(null)} style={styles.heading}>Open garden</Link> :
             <Text style={styles.small}>{panel === "Activity" ? "You're all caught up." : "This preview will be connected when the detail screens are ready."}</Text>}
         </View>
       </View>
@@ -153,5 +148,5 @@ const styles = StyleSheet.create({
   stat: { flexDirection: "row", alignItems: "center", gap: 5 },
   statIcon: { width: 15, height: 15, resizeMode: "contain", tintColor: colors.text.secondary },
   modalBackdrop: { flex: 1, backgroundColor: colors.overlay.scrim, justifyContent: "flex-end" },
-  sheet: { backgroundColor: colors.bg.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, gap: 16 },
+  sheet: { maxHeight: "80%", backgroundColor: colors.bg.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, gap: 16 },
 });
