@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { gardenImages } from "../../data/gardenImages";
+import { BellIcon } from "../../components/TabIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -27,7 +29,7 @@ export default function HomeScreen() {
         <Text style={styles.kicker}>What's blooming?</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="View activity" onPress={() => setPanel("Activity")}
           style={({ pressed }) => [styles.bell, pressed && styles.pressed]}>
-          <Image source={require("../../../assets/icons/bell.png")} style={styles.icon} />
+          <BellIcon color={colors.text.onBrand} size={22} />
           {data.activity.some(item => !item.read) && <View style={styles.dot} />}
         </Pressable>
       </View>
@@ -43,7 +45,9 @@ export default function HomeScreen() {
           {gardens.map(garden => <Pressable key={garden.id} accessibilityRole="button"
             accessibilityLabel={`Open ${garden.name}`} onPress={() => router.push({ pathname: "/garden/[gardenId]", params: { gardenId: garden.id } })}
             style={({ pressed }) => [styles.garden, pressed && styles.pressed]}>
-            <View style={styles.photoPlaceholder} />
+            {gardenImages[garden.id]
+              ? <Image source={gardenImages[garden.id]} style={styles.gardenPhoto} />
+              : <View style={styles.photoPlaceholder} />}
             <Text style={styles.gardenName}>{garden.name}</Text>
             <Text style={styles.small}>{gardenSummary(data, garden.id).update}</Text>
             <Text style={styles.small}>{gardenSummary(data, garden.id).blooms}</Text>
@@ -93,6 +97,7 @@ const styles = StyleSheet.create({
   gardenList: { paddingHorizontal: 16, gap: 10, paddingBottom: 4 },
   garden: { width: 150 },
   photoPlaceholder: { height: 112, borderRadius: 12, backgroundColor: colors.bg.inset, marginBottom: 10 },
+  gardenPhoto: { height: 112, borderRadius: 12, marginBottom: 10, width: "100%" },
   gardenName: { ...typography.bodyStrong, color: colors.text.primary },
   small: { ...typography.small, color: colors.text.secondary },
   smallStrong: { ...typography.smallStrong, color: colors.text.secondary },

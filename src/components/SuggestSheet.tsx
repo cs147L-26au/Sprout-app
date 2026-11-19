@@ -1,0 +1,187 @@
+import { useState } from "react";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { CloseIcon } from "./TabIcon";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors } from "../theme/colors";
+import { typography } from "../theme/typography";
+
+type Props = {
+  visible: boolean;
+  gardenName: string;
+  userInitials: string;
+  userName: string;
+  onClose: () => void;
+  onSend: (text: string) => void;
+};
+
+export function SuggestSheet({ visible, gardenName, userInitials, userName, onClose, onSend }: Props) {
+  const insets = useSafeAreaInsets();
+  const [text, setText] = useState("");
+  const canSend = text.trim().length > 0;
+
+  const handleSend = () => {
+    if (!canSend) return;
+    const trimmed = text.trim();
+    setText("");
+    onSend(trimmed);
+  };
+
+  const handleClose = () => {
+    setText("");
+    onClose();
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={handleClose}
+    >
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <View style={styles.backdrop}>
+          <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={handleClose} />
+
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+            {/* Grabber */}
+            <View style={styles.grabber} />
+
+            {/* Header */}
+            <View style={styles.header}>
+              <Pressable
+                onPress={handleClose}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                hitSlop={8}
+              >
+                <CloseIcon color={colors.text.primary} size={16} />
+              </Pressable>
+              <Text style={styles.headerTitle}>Suggest an idea</Text>
+              <Pressable
+                onPress={handleSend}
+                disabled={!canSend}
+                style={canSend ? styles.sendBtnActive : styles.sendBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Send"
+                accessibilityState={{ disabled: !canSend }}
+              >
+                <Text style={canSend ? styles.sendLabelActive : styles.sendLabel}>Send</Text>
+              </Pressable>
+            </View>
+
+            {/* Context */}
+            <Text style={[styles.contextText, { marginTop: 12 }]}>
+              Goes to <Text style={styles.contextBold}>{gardenName}</Text>'s seed tray. The owner decides which seeds to plant.
+            </Text>
+
+            {/* Text box */}
+            <View style={[styles.textBox, { marginTop: 12 }]}>
+              <View style={styles.avatar}>
+                <Text style={styles.initials}>{userInitials}</Text>
+              </View>
+              <View style={styles.fieldCol}>
+                <Text style={styles.userName}>{userName}</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder={`What should ${gardenName} try?`}
+                  placeholderTextColor={colors.text.tertiary}
+                  value={text}
+                  onChangeText={setText}
+                  multiline
+                  maxLength={280}
+                />
+              </View>
+            </View>
+
+            {/* Footer note */}
+            <Text style={[styles.footer, { marginTop: 12 }]}>
+              Your name shows on your seed. You can edit or delete it while it's in the tray.
+            </Text>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  backdrop: {
+    flex: 1,
+    backgroundColor: colors.overlay.scrim,
+    justifyContent: "flex-end",
+  },
+  sheet: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingTop: 12,
+    paddingHorizontal: 24,
+  },
+  grabber: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.separator,
+    alignSelf: "center",
+    marginBottom: 8,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.bg.inset,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+headerTitle: { ...typography.heading, color: colors.text.primary },
+  sendBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+  },
+  sendBtnActive: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: colors.brand.forest,
+  },
+  sendLabel: { ...typography.smallStrong, color: colors.text.tertiary },
+  sendLabelActive: { ...typography.smallStrong, color: "#FFFFFF" },
+  contextText: { ...typography.small, color: colors.text.secondary, lineHeight: 20 },
+  contextBold: { ...typography.smallStrong, color: colors.text.secondary },
+  textBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.state.positiveBg,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+    marginTop: 2,
+  },
+  initials: { ...typography.caption, color: colors.state.positive },
+  fieldCol: { flex: 1 },
+  userName: { ...typography.smallStrong, color: colors.text.primary, marginBottom: 4 },
+  input: {
+    ...typography.body,
+    color: colors.text.primary,
+    minHeight: 44,
+    paddingTop: 2,
+    paddingBottom: 4,
+  },
+  footer: { ...typography.small, color: colors.text.tertiary, lineHeight: 18 },
+});
