@@ -12,11 +12,14 @@ export type Plant = {
   id: string; restaurantId: string; title: string; replies: Reply[];
 } & ({ kind: "poll"; options: Option[] } | { kind: "discussion"; waters: number });
 export type Activity = { id: string; text: string; createdAt: string; plantId: string; read: boolean };
+export type Seed = { id: string; restaurantId: string; createdAt: string; text: string; authorId: string; upvotes: number };
 export type HomeState = {
   currentUserId: string; users: Person[]; joinedIds: string[];
   lastViewed: Record<string, string>; votes: Record<string, string>; watered: string[];
   plants: Plant[]; feedIds: string[]; activity: Activity[];
-  seeds: { id: string; restaurantId: string; createdAt: string; text: string }[];
+  seeds: Seed[];
+  votedSeeds: string[];
+  votedReplies: string[];
   blooms: { id: string; restaurantId: string; title: string; bloomedAt: string }[];
 };
 
@@ -28,12 +31,19 @@ export const homeGardens = catalog.restaurants.map(restaurant => ({
 const coffee = catalog.restaurants.find(r => r.categories.includes("coffee")) ?? catalog.restaurants[0];
 const tea = catalog.restaurants.find(r => r.categories.includes("boba")) ?? coffee;
 const timestamp = new Date().toISOString();
+const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
 const reply = (id: string, authorId: string, text: string, upvotes = 0): Reply => ({ id, authorId, text, upvotes, createdAt: new Date().toISOString() });
 
 export function createInitialHomeState(): HomeState {
   return {
     currentUserId: "dom",
-    users: [{ id: "dom", name: "Dominic Cheng", initials: "DC" }, { id: "kelly", name: "Kelly Su", initials: "KS" }, { id: "anthony", name: "Anthony Shen", initials: "AS" }],
+    users: [
+      { id: "dom", name: "Dominic Cheng", initials: "DC" },
+      { id: "kelly", name: "Kelly Su", initials: "KS" },
+      { id: "anthony", name: "Anthony Shen", initials: "AS" },
+      { id: "ryan", name: "Ryan Li", initials: "RL" },
+      { id: "sophie", name: "Sophie Diaz", initials: "SD" },
+    ],
     joinedIds: [...new Set([coffee.id, tea.id, ...homeGardens.slice(0, 4).map(g => g.id)])].slice(0, 4),
     lastViewed: {}, votes: {}, watered: [],
     feedIds: ["halloween-poll", "oat-milk", "topping-poll"],
@@ -48,12 +58,35 @@ export function createInitialHomeState(): HomeState {
       { id: "topping-poll", restaurantId: tea.id, kind: "poll", title: "Which new topping should we try?", replies: [], options: [
         { id: "foam", label: "Cheese foam", votes: 12 }, { id: "taro", label: "Taro balls", votes: 9 }, { id: "jelly", label: "Lychee jelly", votes: 6 },
       ] },
+      { id: "less-sweet", restaurantId: tea.id, kind: "discussion", title: "Less sweet options for every drink", waters: 8, replies: [
+        reply("reply-ls-1", "kelly", "Yes! I always have to ask for 25% sugar", 4),
+      ] },
+      { id: "study-tables", restaurantId: tea.id, kind: "discussion", title: "Study tables by the window", waters: 6, replies: [] },
+      { id: "taro-slush", restaurantId: tea.id, kind: "discussion", title: "Taro slush for summer", waters: 7, replies: [] },
+      { id: "cold-brew", restaurantId: tea.id, kind: "discussion", title: "Cold brew oolong", waters: 2, replies: [] },
+      { id: "quiet-mornings", restaurantId: coffee.id, kind: "discussion", title: "Quieter music in the mornings", waters: 5, replies: [] },
+      { id: "cranberry-scones", restaurantId: coffee.id, kind: "discussion", title: "Cranberry orange scones on weekends", waters: 9, replies: [
+        reply("reply-cs-1", "ryan", "Sunday mornings would be perfect for this", 2),
+      ] },
     ],
     seeds: [
-      { id: "seed-1", restaurantId: coffee.id, text: "Peppermint mocha with oat milk", createdAt: timestamp },
-      { id: "seed-2", restaurantId: coffee.id, text: "Oat milk cold foam", createdAt: timestamp },
+      { id: "seed-1", restaurantId: coffee.id, text: "Peppermint mocha with oat milk", createdAt: daysAgo(4), authorId: "dom", upvotes: 12 },
+      { id: "seed-2", restaurantId: coffee.id, text: "Oat milk cold foam", createdAt: daysAgo(5), authorId: "dom", upvotes: 4 },
+      { id: "seed-3", restaurantId: coffee.id, text: "Cranberry orange scones on weekends", createdAt: daysAgo(2), authorId: "ryan", upvotes: 9 },
+      { id: "seed-4", restaurantId: coffee.id, text: "Quieter music in the mornings", createdAt: daysAgo(4), authorId: "kelly", upvotes: 5 },
+      { id: "seed-5", restaurantId: coffee.id, text: "Lavender honey latte", createdAt: daysAgo(3), authorId: "sophie", upvotes: 3 },
+      { id: "seed-6", restaurantId: tea.id, text: "Less sweet options for every drink", createdAt: daysAgo(3), authorId: "kelly", upvotes: 8 },
+      { id: "seed-7", restaurantId: tea.id, text: "Study tables by the window", createdAt: daysAgo(1), authorId: "anthony", upvotes: 6 },
+      { id: "seed-8", restaurantId: tea.id, text: "Reusable cup discount", createdAt: daysAgo(5), authorId: "ryan", upvotes: 4 },
     ],
-    blooms: [{ id: "bloom-1", restaurantId: coffee.id, title: "Seasonal veggie bowl", bloomedAt: timestamp }],
+    votedSeeds: [],
+    votedReplies: [],
+    blooms: [
+      { id: "bloom-1", restaurantId: coffee.id, title: "Seasonal veggie bowl", bloomedAt: timestamp },
+      { id: "bloom-2", restaurantId: coffee.id, title: "Lavender honey latte", bloomedAt: daysAgo(5) },
+      { id: "bloom-3", restaurantId: coffee.id, title: "Weekend jazz sessions", bloomedAt: daysAgo(3) },
+      { id: "bloom-4", restaurantId: tea.id, title: "Reusable cup discount", bloomedAt: daysAgo(7) },
+    ],
     activity: [
       { id: "activity-1", text: `${tea.name} planted Oat milk for every tea.`, createdAt: timestamp, plantId: "oat-milk", read: false },
       { id: "activity-2", text: `${coffee.name} started a Halloween menu poll.`, createdAt: timestamp, plantId: "halloween-poll", read: false },
@@ -67,7 +100,10 @@ export type HomeAction =
   | { type: "reply"; plantId: string; reply: Reply }
   | { type: "membership"; restaurantId: string }
   | { type: "visit"; restaurantId: string; at: string }
-  | { type: "read"; activityId?: string };
+  | { type: "read"; activityId?: string }
+  | { type: "addSeed"; id: string; restaurantId: string; text: string }
+  | { type: "upvoteSeed"; seedId: string }
+  | { type: "upvoteReply"; plantId: string; replyId: string };
 
 export function reduceHome(state: HomeState, action: HomeAction): HomeState {
   if (action.type === "vote") {
@@ -93,6 +129,34 @@ export function reduceHome(state: HomeState, action: HomeAction): HomeState {
     return { ...state, joinedIds: state.joinedIds.includes(action.restaurantId) ? state.joinedIds.filter(id => id !== action.restaurantId) : [...state.joinedIds, action.restaurantId] };
   }
   if (action.type === "visit") return { ...state, lastViewed: { ...state.lastViewed, [action.restaurantId]: action.at } };
+  if (action.type === "addSeed") {
+    if (!action.text.trim()) return state;
+    const newSeed: Seed = { id: action.id, restaurantId: action.restaurantId, text: action.text.trim(), createdAt: new Date().toISOString(), authorId: state.currentUserId, upvotes: 1 };
+    return { ...state, seeds: [newSeed, ...state.seeds], votedSeeds: [...state.votedSeeds, action.id] };
+  }
+  if (action.type === "upvoteSeed") {
+    const seed = state.seeds.find(s => s.id === action.seedId);
+    if (!seed) return state;
+    const voted = state.votedSeeds.includes(action.seedId);
+    return {
+      ...state,
+      votedSeeds: voted ? state.votedSeeds.filter(id => id !== action.seedId) : [...state.votedSeeds, action.seedId],
+      seeds: state.seeds.map(s => s.id === action.seedId ? { ...s, upvotes: s.upvotes + (voted ? -1 : 1) } : s),
+    };
+  }
+  if (action.type === "upvoteReply") {
+    const plant = state.plants.find(p => p.id === action.plantId);
+    if (!plant) return state;
+    const voted = state.votedReplies.includes(action.replyId);
+    return {
+      ...state,
+      votedReplies: voted ? state.votedReplies.filter(id => id !== action.replyId) : [...state.votedReplies, action.replyId],
+      plants: state.plants.map(p => p.id !== action.plantId ? p : {
+        ...p,
+        replies: p.replies.map(r => r.id !== action.replyId ? r : { ...r, upvotes: r.upvotes + (voted ? -1 : 1) }),
+      }),
+    };
+  }
   return { ...state, activity: state.activity.map(item => !action.activityId || item.id === action.activityId ? { ...item, read: true } : item) };
 }
 
@@ -102,6 +166,7 @@ const subscribe = (listener: () => void) => { listeners.add(listener); return ()
 const snapshot = () => state;
 function dispatch(action: HomeAction) { state = reduceHome(state, action); listeners.forEach(listener => listener()); }
 let nextReplyId = 0;
+let nextSeedId = 0;
 export const homeActions = {
   vote: (plantId: string, optionId: string) => dispatch({ type: "vote", plantId, optionId }),
   water: (plantId: string) => dispatch({ type: "water", plantId }),
@@ -109,6 +174,9 @@ export const homeActions = {
   toggleMembership: (restaurantId: string) => dispatch({ type: "membership", restaurantId }),
   visit: (restaurantId: string) => dispatch({ type: "visit", restaurantId, at: new Date().toISOString() }),
   markRead: (activityId?: string) => dispatch({ type: "read", activityId }),
+  addSeed: (restaurantId: string, text: string) => dispatch({ type: "addSeed", id: `seed-local-${Date.now()}-${++nextSeedId}`, restaurantId, text }),
+  upvoteSeed: (seedId: string) => dispatch({ type: "upvoteSeed", seedId }),
+  upvoteReply: (plantId: string, replyId: string) => dispatch({ type: "upvoteReply", plantId, replyId }),
 };
 export const useHomeData = () => useSyncExternalStore(subscribe, snapshot, snapshot);
 export const joinedGardens = (data: HomeState) => data.joinedIds.flatMap(id => homeGardens.filter(g => g.id === id));

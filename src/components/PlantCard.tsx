@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View, StyleSheet } from "react-native";
+import { Image, Pressable, Text, TextInput, View, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { homeActions, homeGardens, personName, useHomeData, type Plant } from "../data/homeGardens";
+import { gardenImages } from "../data/gardenImages";
 import { colors } from "../theme/colors";
 import { typography } from "../theme/typography";
 
@@ -20,7 +21,13 @@ export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: bo
   const total = plant.kind === "poll" ? plant.options.reduce((n, o) => n + o.votes, 0) : 0;
   return <View style={styles.card}>
     <Pressable accessibilityRole="link" onPress={() => detail ? router.push({ pathname: "/garden/[gardenId]", params: { gardenId: plant.restaurantId } }) : openPlant(plant)}>
-      <View style={styles.row}><View style={styles.thumb} /><Text style={[styles.small, styles.flex]}>{garden?.name} · {plant.kind === "poll" ? "Poll" : "Discussion"}</Text><Text style={styles.small}>›</Text></View>
+      <View style={styles.row}>
+        {garden && gardenImages[garden.id]
+          ? <Image source={gardenImages[garden.id]} style={styles.thumb} />
+          : <View style={styles.thumb} />}
+        <Text style={[styles.small, styles.flex]}>{garden?.name} · {plant.kind === "poll" ? "Poll" : "Discussion"}</Text>
+        <Text style={styles.small}>›</Text>
+      </View>
     </Pressable>
     <Pressable disabled={detail} accessibilityRole="link" onPress={() => openPlant(plant)}><Text style={styles.title}>{plant.title}</Text></Pressable>
     {plant.kind === "poll" && <View style={styles.options} accessibilityRole="radiogroup">
