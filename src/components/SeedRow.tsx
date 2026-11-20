@@ -1,6 +1,7 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { plantSvg } from "../data/plantSvg";
+import { UpvoteIcon } from "./TabIcon";
 import { colors } from "../theme/colors";
 import { typography } from "../theme/typography";
 import { personName, type HomeState, type Seed } from "../data/homeGardens";
@@ -50,10 +51,7 @@ export function SeedRow({ seed, data, onUpvote }: Props) {
         accessibilityLabel={`Upvote. ${seed.upvotes} votes`}
         accessibilityState={{ selected: voted }}
       >
-        <Image
-          source={require("../../assets/icons/upvote.png")}
-          style={[styles.upvoteIcon, { tintColor: voted ? colors.state.positive : colors.text.secondary }]}
-        />
+        <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} size={18} />
         <Text style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>{seed.upvotes}</Text>
       </Pressable>
     </View>
@@ -70,7 +68,6 @@ const styles = StyleSheet.create({
   youText: { ...typography.caption, color: colors.state.positive },
   meta: { ...typography.small, color: colors.text.secondary, flexShrink: 1 },
   upvote: { alignItems: "center", gap: 2, paddingHorizontal: 4, paddingVertical: 8, minWidth: 36 },
-  upvoteIcon: { width: 18, height: 18, resizeMode: "contain" },
   upvoteCount: { ...typography.caption, color: colors.text.secondary },
   upvoteCountActive: { color: colors.state.positive },
 });

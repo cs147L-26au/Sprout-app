@@ -19,6 +19,7 @@ export type HomeState = {
   plants: Plant[]; feedIds: string[]; activity: Activity[];
   seeds: Seed[];
   votedSeeds: string[];
+  votedReplies: string[];
   blooms: { id: string; restaurantId: string; title: string; bloomedAt: string }[];
 };
 
@@ -61,7 +62,7 @@ export function createInitialHomeState(): HomeState {
         reply("reply-ls-1", "kelly", "Yes! I always have to ask for 25% sugar", 4),
       ] },
       { id: "study-tables", restaurantId: tea.id, kind: "discussion", title: "Study tables by the window", waters: 6, replies: [] },
-      { id: "taro-slush", restaurantId: tea.id, kind: "discussion", title: "Taro slush for summer", waters: 4, replies: [] },
+      { id: "taro-slush", restaurantId: tea.id, kind: "discussion", title: "Taro slush for summer", waters: 7, replies: [] },
       { id: "cold-brew", restaurantId: tea.id, kind: "discussion", title: "Cold brew oolong", waters: 2, replies: [] },
       { id: "quiet-mornings", restaurantId: coffee.id, kind: "discussion", title: "Quieter music in the mornings", waters: 5, replies: [] },
       { id: "cranberry-scones", restaurantId: coffee.id, kind: "discussion", title: "Cranberry orange scones on weekends", waters: 9, replies: [
@@ -79,6 +80,7 @@ export function createInitialHomeState(): HomeState {
       { id: "seed-8", restaurantId: tea.id, text: "Reusable cup discount", createdAt: daysAgo(5), authorId: "ryan", upvotes: 4 },
     ],
     votedSeeds: [],
+    votedReplies: [],
     blooms: [
       { id: "bloom-1", restaurantId: coffee.id, title: "Seasonal veggie bowl", bloomedAt: timestamp },
       { id: "bloom-2", restaurantId: coffee.id, title: "Lavender honey latte", bloomedAt: daysAgo(5) },
@@ -100,7 +102,8 @@ export type HomeAction =
   | { type: "visit"; restaurantId: string; at: string }
   | { type: "read"; activityId?: string }
   | { type: "addSeed"; id: string; restaurantId: string; text: string }
-  | { type: "upvoteSeed"; seedId: string };
+  | { type: "upvoteSeed"; seedId: string }
+  | { type: "upvoteReply"; plantId: string; replyId: string };
 
 export function reduceHome(state: HomeState, action: HomeAction): HomeState {
   if (action.type === "vote") {
@@ -141,6 +144,19 @@ export function reduceHome(state: HomeState, action: HomeAction): HomeState {
       seeds: state.seeds.map(s => s.id === action.seedId ? { ...s, upvotes: s.upvotes + (voted ? -1 : 1) } : s),
     };
   }
+  if (action.type === "upvoteReply") {
+    const plant = state.plants.find(p => p.id === action.plantId);
+    if (!plant) return state;
+    const voted = state.votedReplies.includes(action.replyId);
+    return {
+      ...state,
+      votedReplies: voted ? state.votedReplies.filter(id => id !== action.replyId) : [...state.votedReplies, action.replyId],
+      plants: state.plants.map(p => p.id !== action.plantId ? p : {
+        ...p,
+        replies: p.replies.map(r => r.id !== action.replyId ? r : { ...r, upvotes: r.upvotes + (voted ? -1 : 1) }),
+      }),
+    };
+  }
   return { ...state, activity: state.activity.map(item => !action.activityId || item.id === action.activityId ? { ...item, read: true } : item) };
 }
 
@@ -160,6 +176,7 @@ export const homeActions = {
   markRead: (activityId?: string) => dispatch({ type: "read", activityId }),
   addSeed: (restaurantId: string, text: string) => dispatch({ type: "addSeed", id: `seed-local-${Date.now()}-${++nextSeedId}`, restaurantId, text }),
   upvoteSeed: (seedId: string) => dispatch({ type: "upvoteSeed", seedId }),
+  upvoteReply: (plantId: string, replyId: string) => dispatch({ type: "upvoteReply", plantId, replyId }),
 };
 export const useHomeData = () => useSyncExternalStore(subscribe, snapshot, snapshot);
 export const joinedGardens = (data: HomeState) => data.joinedIds.flatMap(id => homeGardens.filter(g => g.id === id));

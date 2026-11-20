@@ -106,6 +106,34 @@ export function ChevronRightIcon({ color, size }: Props) {
   );
 }
 
+export function UpvoteIcon({ color, size }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 4L4 12H8V20H16V12H20L12 4Z"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function ChevronDownIcon({ color, size }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Polyline
+        points="6 9 12 15 18 9"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 export function BackChevronIcon({ color, size }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

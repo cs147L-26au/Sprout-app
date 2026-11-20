@@ -28,9 +28,13 @@ type Stage = keyof typeof plantSvg;
 function plantStage(plant: Plant): Stage {
   if (plant.kind === "poll") {
     const total = plant.options.reduce((n, o) => n + o.votes, 0);
-    return total >= 30 ? "growing" : "sprout";
+    if (total >= 50) return "budding";
+    if (total >= 20) return "growing";
+    return "sprout";
   }
-  return plant.waters >= 3 ? "growing" : "sprout";
+  if (plant.waters >= 6) return "budding";
+  if (plant.waters >= 3) return "growing";
+  return "sprout";
 }
 
 function openPlant(plant: Plant) {
@@ -119,7 +123,7 @@ export default function GardenScreen() {
             accessibilityRole="button"
           >
             <Text style={[styles.joinedLabel, !joined && styles.joinLabel]}>
-              {joined ? "Joined" : "Join"}
+              {joined ? "Joined ▾" : "Join"}
             </Text>
           </Pressable>
         </View>
@@ -137,24 +141,17 @@ export default function GardenScreen() {
           {/* Garden card — "Garden" title is inside the card */}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Garden</Text>
-            {plants.length === 0 && blooms.length === 0 ? (
+            {plants.length === 0 ? (
               <Text style={styles.emptyText}>No plants yet — suggest an idea below.</Text>
             ) : (
               <View style={styles.tileGrid}>
-                {/* Blooms first (budding/flower stage) */}
-                {blooms.slice(0, 2).map(bloom => (
-                  <View key={bloom.id} style={[styles.tile, { width: tileSize }]}>
-                    <SvgXml xml={plantSvg.budding} width={tileSize * 0.75} height={tileSize * 0.9} pointerEvents="none" />
-                    <Text style={styles.tileLabel} numberOfLines={2}>{bloom.title}</Text>
-                  </View>
-                ))}
-                {/* Active plants */}
                 {plants.map(plant => (
                   <Pressable
                     key={plant.id}
                     onPress={() => openPlant(plant)}
                     style={({ pressed }) => [styles.tile, { width: tileSize, opacity: pressed ? 0.7 : 1 }]}
                     accessibilityRole="button"
+                    accessibilityLabel={plant.title}
                   >
                     <SvgXml xml={plantSvg[plantStage(plant)]} width={tileSize * 0.75} height={tileSize * 0.9} pointerEvents="none" />
                     <Text style={styles.tileLabel} numberOfLines={2}>{plant.title}</Text>

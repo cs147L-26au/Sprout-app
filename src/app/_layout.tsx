@@ -69,9 +69,10 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="activity" options={{ headerShown: false }} />
         <Stack.Screen name="gardens" options={{ title: "Your gardens" }} />
         <Stack.Screen name="garden/[gardenId]" options={{ headerShown: false }} />
-        <Stack.Screen name="seedtray/[gardenId]" options={{ title: "Seed tray" }} />
+        <Stack.Screen name="seedtray/[gardenId]" options={{ headerShown: false }} />
         <Stack.Screen name="collection/[gardenId]" options={{ title: "Collection" }} />
         <Stack.Screen name="poll/[pollId]" options={{ headerShown: false }} />
         <Stack.Screen name="discussion/[discussionId]" options={{ headerShown: false }} />

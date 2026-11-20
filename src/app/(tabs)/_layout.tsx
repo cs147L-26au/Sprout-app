@@ -23,8 +23,11 @@ export default function TabLayout() {
       tabBarInactiveTintColor: colors.text.secondary,
       tabBarActiveBackgroundColor: colors.brand.forest,
       tabBarStyle: {
+        position: "absolute",
         marginHorizontal: 20,
-        marginBottom: Math.max(insets.bottom - 4, 12),
+        bottom: Math.max(insets.bottom - 4, 12),
+        left: 0,
+        right: 0,
         height: 64,
         paddingTop: 6, paddingBottom: 6, paddingHorizontal: 6,
         borderRadius: 32,
@@ -46,12 +49,12 @@ export default function TabLayout() {
         />
       ),
       tabBarItemStyle: { borderRadius: 26, height: 52, overflow: "hidden" },
-      tabBarIcon: ({ color }) => { const Icon = tabIcons[route.name as keyof typeof tabIcons]; return Icon ? <Icon color={color} size={22} /> : null; },
+      tabBarIcon: ({ color }) => { const Icon = tabIcons[route.name as keyof typeof tabIcons]; return Icon ? <Icon color={color as string} size={22} /> : null; },
       tabBarLabelStyle: { ...typography.caption, marginBottom: 5 },
       tabBarLabelPosition: "below-icon",
     })}>
       <Tabs.Screen name="index" options={{ title: "Home", headerShown: false }} />
-      <Tabs.Screen name="discover" options={{ title: "Discover" }} />
+      <Tabs.Screen name="discover" options={{ title: "Discover", headerShown: false }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );

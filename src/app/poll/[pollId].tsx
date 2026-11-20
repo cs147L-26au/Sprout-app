@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +16,7 @@ import { SvgXml } from "react-native-svg";
 import { useHomeData, homeGardens, homeActions, personName } from "../../data/homeGardens";
 import { plantSvg } from "../../data/plantSvg";
 import { NavigationCard } from "../../components/NavigationCard";
-import { BackChevronIcon, DotsIcon } from "../../components/TabIcon";
+import { BackChevronIcon, DotsIcon, UpvoteIcon } from "../../components/TabIcon";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 import type { Plant } from "../../data/homeGardens";
@@ -45,8 +44,6 @@ export default function PollScreen() {
   const { pollId } = useLocalSearchParams<{ pollId: string }>();
   const data = useHomeData();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const inputRef = useRef<TextInput>(null);
   const [draft, setDraft] = useState("");
 
   const plant = data.plants.find(p => p.id === pollId && p.kind === "poll");
@@ -74,8 +71,6 @@ export default function PollScreen() {
     setDraft("");
   };
 
-  const SVG_SIZE = 96;
-
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -85,28 +80,14 @@ export default function PollScreen() {
       >
         <View style={[styles.flex, { backgroundColor: colors.brand.forest }]}>
 
-          {/* Green header */}
-          <View style={[styles.header, { paddingTop: insets.top + 10, width }]}>
+          {/* Thin green header — just for glass buttons */}
+          <View style={[styles.headerBand, { paddingTop: insets.top + 8 }]}>
             <GlassBtn onPress={() => router.back()} style={styles.backBtn}>
               <BackChevronIcon color={colors.text.onBrand} size={20} />
             </GlassBtn>
             <GlassBtn onPress={() => {}} style={styles.moreBtn}>
               <DotsIcon color={colors.text.onBrand} size={20} />
             </GlassBtn>
-
-            {/* Plant SVG in inset box */}
-            <View style={styles.plantBox}>
-              <SvgXml
-                xml={plantSvg[plantStage(plant)]}
-                width={SVG_SIZE}
-                height={SVG_SIZE * 1.2}
-                pointerEvents="none"
-              />
-            </View>
-
-            <Text style={styles.plantedBy}>
-              {garden?.name ?? "Garden"} · Poll
-            </Text>
           </View>
 
           {/* White content overlapping green */}
@@ -118,62 +99,65 @@ export default function PollScreen() {
               showsVerticalScrollIndicator={false}
             >
 
-              {/* Info card */}
-              <View style={styles.card}>
-                <Text style={styles.kindBadge}>Poll</Text>
-                <Text style={styles.title}>{plant.title}</Text>
-
-                <View style={styles.separator} />
-
-                {/* Stats row */}
-                <View style={styles.statsRow}>
-                  <View style={styles.statItem}>
-                    <Text style={styles.statEmoji}>🗳️</Text>
-                    <Text style={styles.statLabel}>{total} votes</Text>
-                  </View>
-                  <View style={styles.statDivider} />
-                  <View style={styles.statItem}>
-                    <Text style={styles.statEmoji}>💬</Text>
-                    <Text style={styles.statLabel}>{plant.replies.length}</Text>
-                  </View>
+              {/* Main card — inset plant hero + content */}
+              <View style={styles.mainCard}>
+                {/* Inset plant hero section */}
+                <View style={styles.plantHero}>
+                  <SvgXml
+                    xml={plantSvg[plantStage(plant)]}
+                    width={88}
+                    height={106}
+                    pointerEvents="none"
+                  />
                 </View>
-              </View>
 
-              {/* Vote card */}
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>Cast your vote</Text>
-                <View style={styles.optionList}>
-                  {plant.options.map(option => {
-                    const pct = total > 0 ? Math.round((option.votes / total) * 100) : 0;
-                    const isSelected = selected === option.id;
-                    return (
-                      <Pressable
-                        key={option.id}
-                        onPress={() => homeActions.vote(plant.id, option.id)}
-                        style={[styles.option, isSelected && styles.optionSelected]}
-                        accessibilityRole="radio"
-                        accessibilityState={{ checked: isSelected }}
-                      >
-                        {!!selected && (
-                          <View style={[styles.fillBar, { width: `${pct}%` }]} />
-                        )}
-                        <Text style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
-                          {option.label}
-                        </Text>
-                        {!!selected && (
-                          <Text style={[styles.optionPct, isSelected && styles.optionPctSelected]}>
-                            {isSelected ? "✓ " : ""}{pct}%
-                          </Text>
-                        )}
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                {!!selected && (
-                  <Text style={styles.voteCount}>
-                    {total} vote{total !== 1 ? "s" : ""} · tap another option to change
+                {/* Card text content */}
+                <View style={styles.cardBody}>
+                  <Text style={styles.plantedBy}>
+                    Planted by {garden?.name ?? "Garden"}
                   </Text>
-                )}
+                  <Text style={styles.title}>{plant.title}</Text>
+
+                  {/* Vote options */}
+                  <View style={styles.optionList}>
+                    {plant.options.map(option => {
+                      const pct = total > 0 ? Math.round((option.votes / total) * 100) : 0;
+                      const isSelected = selected === option.id;
+                      return (
+                        <Pressable
+                          key={option.id}
+                          onPress={() => homeActions.vote(plant.id, option.id)}
+                          style={[styles.option, isSelected && styles.optionSelected]}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: isSelected }}
+                        >
+                          {!!selected && (
+                            <View style={[styles.fillBar, { width: `${pct}%` }]} />
+                          )}
+                          <Text style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
+                            {option.label}
+                          </Text>
+                          {!!selected && (
+                            <Text style={[styles.optionPct, isSelected && styles.optionPctSelected]}>
+                              {isSelected ? "✓ " : ""}{pct}%
+                            </Text>
+                          )}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  {/* Stats row */}
+                  <View style={styles.statsRow}>
+                    <Text style={styles.statText}>
+                      <Text style={styles.statIcon}>↑ </Text>{total}
+                    </Text>
+                    <View style={styles.statDot} />
+                    <Text style={styles.statText}>
+                      <Text style={styles.statIcon}>💬 </Text>{plant.replies.length}
+                    </Text>
+                  </View>
+                </View>
               </View>
 
               {/* Replies card */}
@@ -184,29 +168,37 @@ export default function PollScreen() {
                 {plant.replies.length === 0 ? (
                   <Text style={styles.emptyText}>No replies yet. Start the conversation.</Text>
                 ) : (
-                  plant.replies.map((reply, i) => (
-                    <View key={reply.id}>
-                      {i > 0 && <View style={styles.separator} />}
-                      <View style={styles.replyRow}>
-                        <View style={styles.avatar}>
-                          <Text style={styles.initials}>
-                            {data.users.find(u => u.id === reply.authorId)?.initials ?? "?"}
-                          </Text>
-                        </View>
-                        <View style={styles.replyBody}>
-                          <View style={styles.replyHeader}>
-                            <Text style={styles.author}>{personName(data, reply.authorId)}</Text>
-                            {reply.upvotes > 0 && (
-                              <View style={styles.upvotePill}>
-                                <Text style={styles.upvoteLabel}>+{reply.upvotes}</Text>
-                              </View>
-                            )}
+                  plant.replies.map((reply, i) => {
+                    const voted = data.votedReplies.includes(reply.id);
+                    return (
+                      <View key={reply.id}>
+                        {i > 0 && <View style={styles.separator} />}
+                        <View style={styles.replyRow}>
+                          <View style={styles.avatar}>
+                            <Text style={styles.initials}>
+                              {data.users.find(u => u.id === reply.authorId)?.initials ?? "?"}
+                            </Text>
                           </View>
-                          <Text style={styles.replyText}>{reply.text}</Text>
+                          <View style={styles.replyBody}>
+                            <Text style={styles.author}>{personName(data, reply.authorId)}</Text>
+                            <Text style={styles.replyText}>{reply.text}</Text>
+                          </View>
+                          <Pressable
+                            onPress={() => homeActions.upvoteReply(plant.id, reply.id)}
+                            style={styles.upvoteBtn}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Upvote. ${reply.upvotes} votes`}
+                            accessibilityState={{ selected: voted }}
+                          >
+                            <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} size={16} />
+                            <Text style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>
+                              {reply.upvotes}
+                            </Text>
+                          </Pressable>
                         </View>
                       </View>
-                    </View>
-                  ))
+                    );
+                  })
                 )}
               </View>
 
@@ -218,7 +210,6 @@ export default function PollScreen() {
                 <Text style={styles.composerInitials}>{currentUser?.initials ?? "?"}</Text>
               </View>
               <TextInput
-                ref={inputRef}
                 style={styles.composerInput}
                 placeholder="Add a reply…"
                 placeholderTextColor={colors.text.tertiary}
@@ -230,12 +221,7 @@ export default function PollScreen() {
                 maxLength={500}
               />
               {draft.trim().length > 0 && (
-                <Pressable
-                  onPress={handlePost}
-                  style={styles.postBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Post reply"
-                >
+                <Pressable onPress={handlePost} style={styles.postBtn} accessibilityRole="button">
                   <Text style={styles.postLabel}>Post</Text>
                 </Pressable>
               )}
@@ -251,26 +237,17 @@ export default function PollScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
 
-  // Green header
-  header: {
+  // Green header band — just tall enough for glass buttons
+  headerBand: {
     backgroundColor: colors.brand.forest,
+    flexDirection: "row",
     alignItems: "center",
-    paddingBottom: 48,
-    gap: 16,
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
   },
-  backBtn: { position: "absolute", top: 0, left: 16 },
-  moreBtn: { position: "absolute", top: 0, right: 16 },
-  plantBox: {
-    width: 120,
-    height: 120,
-    borderRadius: 20,
-    backgroundColor: colors.bg.inset,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 48,
-    overflow: "hidden",
-  },
-  plantedBy: { ...typography.small, color: colors.text.onBrandSecondary },
+  backBtn: {},
+  moreBtn: {},
 
   // Glass button
   glassBtn: {
@@ -286,25 +263,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg.page,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    marginTop: -32,
+    marginTop: -4,
     overflow: "hidden",
   },
   scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingTop: 20, gap: 10 },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
 
-  // Info card
-  card: { backgroundColor: colors.bg.card, borderRadius: 16, padding: 16, gap: 12 },
-  kindBadge: { ...typography.small, color: colors.text.tertiary },
+  // Main card (plant hero + content, no outer padding)
+  mainCard: {
+    backgroundColor: colors.bg.card,
+    borderRadius: 16,
+    overflow: "hidden",
+  },
+  plantHero: {
+    backgroundColor: colors.bg.inset,
+    height: 180,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardBody: {
+    padding: 16,
+    gap: 10,
+  },
+  plantedBy: { ...typography.small, color: colors.text.secondary },
   title: { ...typography.display, color: colors.text.primary },
-  cardTitle: { ...typography.heading, color: colors.text.primary },
-  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
-
-  // Stats row
-  statsRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  statItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  statEmoji: { fontSize: 16 },
-  statLabel: { ...typography.bodyStrong, color: colors.text.primary },
-  statDivider: { width: StyleSheet.hairlineWidth, height: 20, backgroundColor: colors.separator },
 
   // Vote options
   optionList: { gap: 8 },
@@ -312,7 +294,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg.inset,
     borderRadius: 10,
     paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     flexDirection: "row",
     alignItems: "center",
     overflow: "hidden",
@@ -320,40 +302,52 @@ const styles = StyleSheet.create({
   },
   optionSelected: { backgroundColor: colors.state.positiveBg },
   fillBar: {
-    position: "absolute",
-    left: 0, top: 0, bottom: 0,
-    backgroundColor: colors.state.positiveBg,
-    borderRadius: 10,
+    position: "absolute", left: 0, top: 0, bottom: 0,
+    backgroundColor: colors.state.positiveBg, borderRadius: 10,
   },
   optionLabel: { ...typography.body, color: colors.text.primary, flex: 1 },
   optionLabelSelected: { ...typography.bodyStrong, color: colors.state.positive },
   optionPct: { ...typography.smallStrong, color: colors.text.secondary },
   optionPctSelected: { color: colors.state.positive },
-  voteCount: { ...typography.small, color: colors.text.tertiary },
 
-  // Replies
+  // Stats row
+  statsRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 2 },
+  statText: { ...typography.small, color: colors.text.secondary },
+  statIcon: { color: colors.text.tertiary },
+  statDot: {
+    width: 3, height: 3, borderRadius: 1.5,
+    backgroundColor: colors.text.tertiary,
+  },
+
+  // Replies card
+  card: { backgroundColor: colors.bg.card, borderRadius: 16, padding: 16, gap: 12 },
+  cardTitle: { ...typography.heading, color: colors.text.primary },
+  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
+  emptyText: { ...typography.body, color: colors.text.secondary },
+
   replyRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
   avatar: {
     width: 32, height: 32, borderRadius: 16,
     backgroundColor: colors.state.positiveBg,
     alignItems: "center", justifyContent: "center",
+    flexShrink: 0,
   },
   initials: { ...typography.caption, color: colors.state.positive },
-  replyBody: { flex: 1, gap: 4 },
-  replyHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  replyBody: { flex: 1, gap: 2 },
   author: { ...typography.smallStrong, color: colors.text.primary },
   replyText: { ...typography.body, color: colors.text.primary, lineHeight: 22 },
-  upvotePill: {
-    backgroundColor: colors.bg.inset, borderRadius: 12,
-    paddingHorizontal: 8, paddingVertical: 3,
+  upvoteBtn: {
+    alignItems: "center", gap: 2,
+    paddingHorizontal: 4, paddingVertical: 8,
+    minWidth: 32, flexShrink: 0,
   },
-  upvoteLabel: { ...typography.caption, color: colors.text.secondary },
-  emptyText: { ...typography.body, color: colors.text.secondary },
+  upvoteCount: { ...typography.caption, color: colors.text.secondary },
+  upvoteCountActive: { color: colors.state.positive },
 
   // Composer
   composer: {
     flexDirection: "row", alignItems: "center", gap: 10,
-    paddingHorizontal: 20, paddingTop: 12,
+    paddingHorizontal: 16, paddingTop: 12,
     borderTopWidth: 1, borderTopColor: colors.separator,
     backgroundColor: colors.bg.card,
   },
@@ -374,7 +368,7 @@ const styles = StyleSheet.create({
   },
   postLabel: { ...typography.smallStrong, color: colors.text.inverse },
 
-  // Error state
+  // Error
   errorScreen: { flex: 1, backgroundColor: colors.bg.page, padding: 20 },
   errorText: { ...typography.body, color: colors.text.secondary, marginBottom: 16 },
 });
