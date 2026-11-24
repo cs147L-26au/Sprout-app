@@ -1,4 +1,5 @@
 import { homeStore, useHomeRequest } from "../data/homeGardens";
+import { startSupabaseSessionRefresh } from "../services/supabase";
 import { useEffect } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, router } from "expo-router";
@@ -39,6 +40,7 @@ function GlassBackButton() {
 }
 
 export default function RootLayout() {
+  useEffect(startSupabaseSessionRefresh, []);
   const request = useHomeRequest();
   useEffect(() => { void homeStore.load(); }, []);
   const [fontsLoaded, fontError] = useFonts({

@@ -67,16 +67,17 @@ with flowerStyle reserved for more variants.
 
 Implement GardenService with authenticated queries and mutations, and replace the
 adapter at the composition point. Supply gardens through load(), not static screen
-imports. Add SQL migrations and generated database types at that time; these domain
-types are not a generated Supabase schema. A full screen snapshot is convenient for
+imports. The initial SQL migration is in `supabase/migrations`; see `supabase/README.md`
+for setup. Generate database types after applying it; these domain types are not
+a generated Supabase schema. A full screen snapshot is convenient for
 the prototype; pagination and targeted refreshes can be introduced as data grows.
 
-Enforce foreign keys and the uniqueness rules above in Postgres, plus checks for
-reaction target/type and exactly one reply target. Validate embedded poll option
-IDs atomically on the server. RLS must derive user identity from auth.uid(), limit
-memberships/votes/reactions to their owner, preserve idea/reply authorship, and
-reserve lifecycle changes and poll creation for garden owners. No service-role key
-belongs in the client. Define garden-owner authorization when owner functionality
-is introduced. Test those policies with two real accounts before shipping.
+The migration enforces relationships, uniqueness, valid reaction/reply targets,
+and poll choices. RLS restricts individual interactions to their owner, and column
+grants prevent clients from setting lifecycle state or rewriting authorship.
+Garden content is readable by signed-in users. Owner operations require trusted
+administrative access until an owner interface and its authorization are added.
+Shared counts come from `garden_engagement(garden_id)`, not other users’ private
+interaction rows. Test the integration with two real accounts before shipping.
 
 Run `npm run typecheck` and `npm run test:home` for the data/service regression suite.

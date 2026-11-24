@@ -16,7 +16,6 @@ const reply = (id: string, authorId: string, text: string, upvotes = 0): Reply =
 
 export function createDemoContent() {
   return {
-    currentUserId: "dom",
     users: [
       { id: "dom", name: "Dominic Cheng", initials: "DC" },
       { id: "kelly", name: "Kelly Su", initials: "KS" },
@@ -25,8 +24,6 @@ export function createDemoContent() {
       { id: "sophie", name: "Sophie Diaz", initials: "SD" },
     ],
     joinedIds: [...new Set([coffee.id, tea.id, ...homeGardens.slice(0, 4).map(g => g.id)])].slice(0, 4),
-    lastViewed: {}, votes: {}, watered: [],
-    feedIds: ["halloween-poll", "oat-milk", "topping-poll"],
     plants: [
       { id: "halloween-poll", restaurantId: coffee.id, kind: "poll", title: "What was your favorite item on our Halloween menu?", replies: [], options: [
         { id: "cookies", label: "Spooky sugar cookies", votes: 29 }, { id: "latte", label: "Pumpkin spice latte", votes: 21 }, { id: "cupcake", label: "Caramel apple cupcake", votes: 34 },
@@ -59,8 +56,6 @@ export function createDemoContent() {
       { id: "seed-7", restaurantId: tea.id, text: "Study tables by the window", createdAt: daysAgo(1), authorId: "anthony", upvotes: 6 },
       { id: "seed-8", restaurantId: tea.id, text: "Reusable cup discount", createdAt: daysAgo(5), authorId: "ryan", upvotes: 4 },
     ],
-    votedSeeds: [],
-    votedReplies: [],
     blooms: [
       { id: "bloom-1", restaurantId: coffee.id, title: "Seasonal veggie bowl", bloomedAt: timestamp },
       { id: "bloom-2", restaurantId: coffee.id, title: "Lavender honey latte", bloomedAt: daysAgo(5) },
@@ -76,7 +71,7 @@ export function createDemoContent() {
 
 
 
-/** Convert curated demo copy into relational records; counts are real mock users' rows. */
+/** Convert demo copy into records; counts come from generated fictional supporters. */
 export function createMockDatabase(): Database {
   const demo = createDemoContent();
   const now = new Date().toISOString();

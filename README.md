@@ -28,22 +28,19 @@ src/app/
     index.tsx                Home
     discover.tsx             Discover
     profile.tsx              Profile
-  garden/[gardenId].tsx      Garden placeholder
-  poll/[pollId].tsx          Poll placeholder
-  discussion/[discussionId].tsx  Discussion placeholder
+  garden/[gardenId].tsx      Garden details
+  poll/[pollId].tsx          Poll and replies
+  discussion/[discussionId].tsx  Idea discussion and watering
 src/components/              Shared screen and navigation card components
-src/data/                    Fictional navigation preview records
+src/data/                    Mock community data, shared store, and artwork
 src/types/                   Shared TypeScript types
 src/theme/                   Visual tokens
-src/state/                   Reserved for local state and persistence
-src/services/                Reserved for API adapters
-src/utils/                   Reserved for helpers
+src/services/                Async data service and Supabase client
 assets/                      Icons, plants, images, and fonts
 ```
 
 The detail screens open above the tabs. Back returns to the previous screen,
-including the Home or Discover tab where the journey began. Tab icons and final
-Figma styling will be added in the visual-system step.
+including the Home or Discover tab where the journey began.
 
 ## Move to your group's development build
 
@@ -171,3 +168,14 @@ The app now uses an asynchronous mock service with normalized user, garden, idea
 poll, and interaction records. Data is session-only. See [the data model and service
 guide](docs/data-model.md) for lifecycle rules, adapter boundaries, and the Supabase
 migration plan. Run `npm run test:home` to check this layer.
+
+## Supabase client configuration
+
+Copy `.env.example` to `.env.local` and fill in your project's URL and publishable
+key. Restart Expo after changing these values. The client is initialized in
+`src/services/supabase.ts`; the root layout manages mobile session refresh and
+cleans up its listener on unmount. Native sign-in sessions use AsyncStorage.
+
+The client is configured, but screens still use the mock service. Sign-in and
+live database operations are the next integration step. Never put a secret or
+service-role key in Expo public environment variables.
