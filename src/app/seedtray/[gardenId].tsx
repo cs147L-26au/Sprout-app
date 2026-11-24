@@ -6,7 +6,7 @@ import { BlurView } from "expo-blur";
 import { BackChevronIcon, ChevronDownIcon } from "../../components/TabIcon";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
-import { homeGardens, homeActions, useHomeData } from "../../data/homeGardens";
+import { homeActions, useHomeData } from "../../data/homeGardens";
 import { NavigationCard } from "../../components/NavigationCard";
 import { PlaceholderScreen } from "../../components/PlaceholderScreen";
 import { SeedRow } from "../../components/SeedRow";
@@ -27,7 +27,7 @@ export default function SeedTrayScreen() {
   const { gardenId, justSent } = useLocalSearchParams<{ gardenId: string; justSent?: string }>();
   const data = useHomeData();
   const insets = useSafeAreaInsets();
-  const garden = homeGardens.find(g => g.id === gardenId);
+  const garden = data.gardens.find(g => g.id === gardenId);
 
   const [showSheet, setShowSheet] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
@@ -73,10 +73,11 @@ export default function SeedTrayScreen() {
       : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
-  const handleSend = (text: string) => {
-    homeActions.addSeed(gardenId, text);
+  const handleSend = async (text: string) => {
+    if (!await homeActions.addSeed(gardenId, text)) return false;
     setShowSheet(false);
     setShowAlert(true);
+    return true;
   };
 
   return (

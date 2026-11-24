@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, router } from "expo-router";
 import { BlurView } from "expo-blur";
 import { SvgXml } from "react-native-svg";
-import { useHomeData, homeActions, homeGardens } from "../data/homeGardens";
+import { useHomeData, homeActions } from "../data/homeGardens";
 import { plantSvg } from "../data/plantSvg";
 import { openPlant } from "../components/PlantCard";
 import { BackChevronIcon } from "../components/TabIcon";

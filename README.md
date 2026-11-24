@@ -164,3 +164,10 @@ Keep passwords, signing files, and server-side keys out of the repository.
 
 See [server setup](server/README.md) for the server-only Geoapify environment
 variable and `npm run server`. The backend currently provides a health check only.
+
+## Mock data and future Supabase backend
+
+The app now uses an asynchronous mock service with normalized user, garden, idea,
+poll, and interaction records. Data is session-only. See [the data model and service
+guide](docs/data-model.md) for lifecycle rules, adapter boundaries, and the Supabase
+migration plan. Run `npm run test:home` to check this layer.

@@ -2,8 +2,8 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-n
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { SvgXml } from "react-native-svg";
-import { homeGardens, useHomeData } from "../../data/homeGardens";
-import { plantSvg } from "../../data/plantSvg";
+import { useHomeData } from "../../data/homeGardens";
+import { flowerSvg } from "../../data/plantSvg";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 
@@ -13,7 +13,7 @@ export default function CollectionScreen() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
-  const garden = homeGardens.find(g => g.id === gardenId);
+  const garden = data.gardens.find(g => g.id === gardenId);
   const blooms = data.blooms.filter(b => b.restaurantId === gardenId);
 
   const COLS = 3;
@@ -38,7 +38,7 @@ export default function CollectionScreen() {
               {blooms.map(bloom => (
                 <View key={bloom.id} style={[styles.tile, { width: tileSize, height: tileSize }]}>
                   <SvgXml
-                    xml={plantSvg.budding}
+                    xml={flowerSvg}
                     width={tileSize * 0.65}
                     height={tileSize * 0.75}
                     pointerEvents="none"

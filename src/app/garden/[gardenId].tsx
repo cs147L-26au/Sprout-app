@@ -12,9 +12,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import { BlurView } from "expo-blur";
 import { SvgXml } from "react-native-svg";
-import { homeGardens, useHomeData, homeActions, type Plant } from "../../data/homeGardens";
+import { useHomeData, homeActions, type Plant } from "../../data/homeGardens";
 import { gardenImages } from "../../data/gardenImages";
-import { plantSvg } from "../../data/plantSvg";
+import { plantVisual } from "../../data/plantSvg";
 import { SuggestSheet } from "../../components/SuggestSheet";
 import { SeedSentAlert } from "../../components/SeedSentAlert";
 import { NavigationCard } from "../../components/NavigationCard";
@@ -23,19 +23,6 @@ import { BackChevronIcon, DotsIcon, ChevronRightIcon } from "../../components/Ta
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
 
-type Stage = keyof typeof plantSvg;
-
-function plantStage(plant: Plant): Stage {
-  if (plant.kind === "poll") {
-    const total = plant.options.reduce((n, o) => n + o.votes, 0);
-    if (total >= 50) return "budding";
-    if (total >= 20) return "growing";
-    return "sprout";
-  }
-  if (plant.waters >= 6) return "budding";
-  if (plant.waters >= 3) return "growing";
-  return "sprout";
-}
 
 function openPlant(plant: Plant) {
   if (plant.kind === "poll") {
@@ -60,9 +47,9 @@ export default function GardenScreen() {
   const data = useHomeData();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const garden = homeGardens.find(g => g.id === gardenId);
+  const garden = data.gardens.find(g => g.id === gardenId);
 
-  useEffect(() => { if (garden) homeActions.visit(garden.id); }, [garden]);
+  useEffect(() => { if (garden) homeActions.visit(garden.id); }, [garden?.id]);
 
   const [showSheet, setShowSheet] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
@@ -90,10 +77,11 @@ export default function GardenScreen() {
   const OUTER_PAD = 20;
   const tileSize = (width - OUTER_PAD * 2 - CARD_PAD * 2 - TILE_GAP * 3) / 4;
 
-  const handleSend = (text: string) => {
-    homeActions.addSeed(garden.id, text);
+  const handleSend = async (text: string) => {
+    if (!await homeActions.addSeed(garden.id, text)) return false;
     setShowSheet(false);
     setShowAlert(true);
+    return true;
   };
 
   return (
@@ -153,7 +141,7 @@ export default function GardenScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={plant.title}
                   >
-                    <SvgXml xml={plantSvg[plantStage(plant)]} width={tileSize * 0.75} height={tileSize * 0.9} pointerEvents="none" />
+                    <SvgXml xml={plantVisual(plant)} width={tileSize * 0.75} height={tileSize * 0.9} pointerEvents="none" />
                     <Text style={styles.tileLabel} numberOfLines={2}>{plant.title}</Text>
                   </Pressable>
                 ))}
@@ -186,7 +174,7 @@ export default function GardenScreen() {
                     accessibilityRole="button"
                   >
                     <View style={styles.plantThumb}>
-                      <SvgXml xml={plantSvg[plantStage(plant)]} width={40} height={48} pointerEvents="none" />
+                      <SvgXml xml={plantVisual(plant)} width={40} height={48} pointerEvents="none" />
                     </View>
                     <View style={styles.plantInfo}>
                       <Text style={styles.plantTitle} numberOfLines={2}>{plant.title}</Text>
