@@ -19,6 +19,20 @@ export const supabase = createClient(url, key, {
   },
 });
 
+let guestSessionRequest: Promise<void> | null = null;
+
+// Reuse the saved identity and share startup work across React remounts.
+export function ensureGuestSession(): Promise<void> {
+  return guestSessionRequest ??= (async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    if (!data.session) {
+      const { error } = await supabase.auth.signInAnonymously();
+      if (error) throw error;
+    }
+  })().finally(() => { guestSessionRequest = null; });
+}
+
 // Register from the root layout so remounts/Fast Refresh clean up the listener.
 export function startSupabaseSessionRefresh() {
   if (Platform.OS === 'web') return;

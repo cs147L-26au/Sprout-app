@@ -1,51 +1,80 @@
 import { useSyncExternalStore } from "react";
 import type { HomeState } from "../types/model.ts";
-import { createMockGardenService, type GardenCommand, type GardenService } from "../services/gardenService.ts";
+import { SavedMutationError, type GardenCommand, type GardenService } from "../services/gardenService.ts";
 export type { Person, Reply, Option, Plant, Activity, Seed, HomeState } from "../types/model.ts";
 
 
 export type StoreSnapshot = { data: HomeState | null; loading: boolean; pending: boolean; error: string | null };
 /** Serial writes prevent an older response from overwriting newer state. */
-export function createHomeStore(service: GardenService) {
+export function createHomeStore(initialService: GardenService) {
+  let service = initialService;
   let state: StoreSnapshot = { data: null, loading: false, pending: false, error: null };
   const listeners = new Set<() => void>();
   let queue: Promise<unknown> = Promise.resolve();
   let loadRequest: Promise<boolean> | null = null;
   let pendingCount = 0;
+  let generation = 0;
   const publish = (patch: Partial<StoreSnapshot>) => { state = { ...state, ...patch }; listeners.forEach(fn => fn()); };
-  const errorMessage = (error: unknown) => error instanceof Error ? error.message : "Something went wrong. Please try again.";
+  const message = (error: unknown) => error instanceof Error ? error.message : "Something went wrong. Please try again.";
   function load(): Promise<boolean> {
     if (loadRequest) return loadRequest;
+    const epoch = generation;
+    const adapter = service;
     publish({ loading: true, error: null });
     const task = queue.then(async () => {
-      try { publish({ data: await service.load(), error: null }); return true; }
-      catch (error) { publish({ error: errorMessage(error) }); return false; }
-      finally { publish({ loading: false }); loadRequest = null; }
+      if (epoch !== generation) return false;
+      try {
+        const data = await adapter.load();
+        if (epoch !== generation) return false;
+        publish({ data, error: null }); return true;
+      } catch (error) {
+        if (epoch === generation) publish({ error: message(error) });
+        return false;
+      } finally {
+        if (epoch === generation) { publish({ loading: false }); loadRequest = null; }
+      }
     });
-    queue = task;
-    loadRequest = task;
-    return task;
+    queue = task; loadRequest = task; return task;
   }
   function execute(command: GardenCommand): Promise<boolean> {
+    const epoch = generation;
+    const adapter = service;
     pendingCount++;
     publish({ pending: true, error: null });
     const task = queue.then(async () => {
-      try { publish({ data: await service.execute(command) }); return true; }
-      catch (error) { publish({ error: errorMessage(error) }); return false; }
-      finally { publish({ pending: --pendingCount > 0 }); }
+      if (epoch !== generation) return false;
+      try {
+        const data = await adapter.execute(command);
+        if (epoch !== generation) return false;
+        publish({ data }); return true;
+      } catch (error) {
+        if (epoch !== generation) return false;
+        publish({ error: message(error) });
+        return error instanceof SavedMutationError;
+      } finally {
+        if (epoch === generation) publish({ pending: --pendingCount > 0 });
+      }
     });
-    queue = task;
-    return task;
+    queue = task; return task;
   }
-  return { load, execute, getSnapshot: () => state,
+  function setService(next: GardenService) {
+    generation++;
+    service = next; queue = Promise.resolve(); loadRequest = null; pendingCount = 0;
+    publish({ data: null, loading: false, pending: false, error: null });
+  }
+  return { load, execute, setService, getSnapshot: () => state,
     dismissError: () => publish({ error: null }),
     subscribe: (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; },
   };
 }
 
-
-// Replace this adapter with Supabase when ready. Screens do not import fixtures.
-export const homeStore = createHomeStore(createMockGardenService());
+// The root layout supplies an account-bound Supabase service after sign-in.
+const signedOutService: GardenService = {
+  async load() { throw new Error("Please sign in."); },
+  async execute() { throw new Error("Please sign in."); },
+};
+export const homeStore = createHomeStore(signedOutService);
+export const clearHomeSession = () => homeStore.setService(signedOutService);
 export const useHomeRequest = () => useSyncExternalStore(homeStore.subscribe, homeStore.getSnapshot, homeStore.getSnapshot);
 export function useHomeData() {
   const state = useHomeRequest();

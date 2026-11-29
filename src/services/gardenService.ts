@@ -144,3 +144,120 @@ export function createMockGardenService(options: {
     },
   };
 }
+
+/** A write succeeded, but the following refresh failed. Do not resubmit drafts. */
+export class SavedMutationError extends Error {}
+
+/** Real database adapter; callers bind it to one authenticated account. */
+export function createSupabaseGardenService(client: import('@supabase/supabase-js').SupabaseClient, userId: string): GardenService {
+  const submissionIds = new Map<string, string>();
+  const check = (error: { message: string } | null) => { if (error) throw new Error(error.message); };
+  async function insertOnce(table: string, record: Record<string, unknown>) {
+    const { error } = await client.from(table).insert(record);
+    if (error?.code !== '23505') check(error);
+  }
+  async function ensureProfile() {
+    const { data: auth, error: authError } = await client.auth.getUser();
+    check(authError);
+    if (auth.user?.id !== userId) throw new Error('Please sign in again.');
+    const { data, error } = await client.from('profiles').select('id').eq('id', userId).maybeSingle();
+    check(error);
+    if (!data) {
+      const name = String(auth.user.user_metadata?.name || 'Gardener').trim().slice(0, 100) || 'Gardener';
+      const initials = name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+      await insertOnce('profiles', { id: userId, name, initials });
+    }
+  }
+  // Fetch complete pages rather than silently relying on the API's row limit.
+  async function rows(table: string, order: string, ownerColumn?: string) {
+    const all = [];
+    for (let offset = 0; ; offset += 500) {
+      let query = client.from(table).select('*').order(order).range(offset, offset + 499);
+      if (ownerColumn) query = query.eq(ownerColumn, userId);
+      const { data, error } = await query;
+      check(error);
+      all.push(...(data ?? []));
+      if (!data || data.length < 500) return all;
+    }
+  }
+  async function load(): Promise<HomeState> {
+    await ensureProfile();
+    const [profiles, gardens, memberships, ideas, polls, votes, replies, reactions] = await Promise.all([
+      rows('profiles', 'id'), rows('gardens', 'id'), rows('memberships', 'garden_id', 'user_id'),
+      rows('ideas', 'id'), rows('polls', 'id'), rows('poll_votes', 'poll_id', 'user_id'),
+      rows('replies', 'id'), rows('reactions', 'id', 'user_id'),
+    ]);
+    const db: Database = {
+      profiles: profiles.map(r => ({ id: r.id, name: r.name, initials: r.initials, avatarUrl: r.avatar_url ?? undefined })),
+      gardens: gardens.map(r => ({ id: r.id, name: r.name, categories: r.categories, price: r.price, description: r.description, photoUrl: r.photo_url })),
+      memberships: memberships.map(r => ({ userId: r.user_id, gardenId: r.garden_id, joinedAt: r.joined_at, lastVisitedAt: r.last_visited_at })),
+      ideas: ideas.map(r => ({ id: r.id, gardenId: r.garden_id, authorId: r.author_id, text: r.text, status: r.status,
+        createdAt: r.created_at, selectedAt: r.selected_at, implementedAt: r.implemented_at, flowerStyle: r.flower_style })),
+      polls: polls.map(r => ({ id: r.id, gardenId: r.garden_id, question: r.question, options: r.options, createdAt: r.created_at, closesAt: r.closes_at })),
+      pollVotes: votes.map(r => ({ userId: r.user_id, pollId: r.poll_id, optionId: r.option_id, updatedAt: r.updated_at })),
+      replies: replies.map(r => ({ id: r.id, authorId: r.author_id, text: r.text, createdAt: r.created_at, ideaId: r.idea_id, pollId: r.poll_id })),
+      reactions: reactions.map(r => ({ userId: r.user_id, kind: r.kind, ideaId: r.idea_id, replyId: r.reply_id, createdAt: r.created_at })),
+    };
+    const result = projectHome(db, userId);
+    // RLS only exposes my interaction rows. Counts must come from the aggregate RPC.
+    const totals = new Map<string, number>();
+    for (const garden of gardens) {
+      const { data, error } = await client.rpc('garden_engagement', { p_garden_id: garden.id });
+      check(error);
+      for (const row of data ?? []) totals.set(JSON.stringify([row.target_type, row.target_id, row.kind, row.option_id]), Number(row.total));
+    }
+    const count = (type: string, id: string, kind: string, option: string | null = null) => totals.get(JSON.stringify([type, id, kind, option])) ?? 0;
+    for (const plant of result.plants) {
+      if (plant.kind === 'discussion') plant.waters = count('idea', plant.id, 'water');
+      else for (const option of plant.options) option.votes = count('poll', plant.id, 'vote', option.id);
+      for (const reply of plant.replies) reply.upvotes = count('reply', reply.id, 'reply_upvote');
+    }
+    for (const seed of result.seeds) seed.upvotes = count('idea', seed.id, 'seed_upvote');
+    return result;
+  }
+  return {
+    load,
+    async execute(command) {
+      switch (command.type) {
+        case 'membership':
+          if (command.joined) await insertOnce('memberships', { user_id: userId, garden_id: command.gardenId });
+          else check((await client.from('memberships').delete().eq('user_id', userId).eq('garden_id', command.gardenId)).error);
+          break;
+        case 'visit':
+          check((await client.from('memberships').update({ last_visited_at: new Date().toISOString() }).eq('user_id', userId).eq('garden_id', command.gardenId)).error);
+          break;
+        case 'water': case 'seed_upvote': case 'reply_upvote': {
+          const target = command.type === 'reply_upvote' ? { reply_id: command.replyId } : { idea_id: command.ideaId };
+          if (command.active) await insertOnce('reactions', { user_id: userId, kind: command.type, ...target });
+          else check((await client.from('reactions').delete().match({ user_id: userId, kind: command.type, ...target })).error);
+          break;
+        }
+        case 'vote': {
+          // Column grants allow only option_id updates, so don't upsert a full row.
+          const { error } = await client.from('poll_votes').insert({ user_id: userId, poll_id: command.pollId, option_id: command.optionId });
+          if (error?.code === '23505') check((await client.from('poll_votes').update({ option_id: command.optionId }).eq('user_id', userId).eq('poll_id', command.pollId)).error);
+          else check(error);
+          break;
+        }
+        case 'addSeed': case 'reply': {
+          const text = command.text.trim();
+          if (!text || text.length > (command.type === 'addSeed' ? 280 : 2000)) throw new Error('Enter a valid message.');
+          const key = JSON.stringify(command);
+          const id = submissionIds.get(key) ?? `client-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          submissionIds.set(key, id); // Retain on ambiguous failure; retry uses the same ID.
+          if (command.type === 'addSeed') await insertOnce('ideas', { id, author_id: userId, garden_id: command.gardenId, text });
+          else {
+            const { data, error } = await client.from('ideas').select('id').eq('id', command.targetId).maybeSingle();
+            check(error);
+            await insertOnce('replies', { id, author_id: userId, text, ...(data ? { idea_id: command.targetId } : { poll_id: command.targetId }) });
+          }
+          submissionIds.delete(key);
+          break;
+        }
+        case 'read': break; // Live notifications are not implemented; no fake activity is loaded.
+      }
+      try { return await load(); }
+      catch { throw new SavedMutationError('Your change was saved, but the latest data could not load. Refresh to see it.'); }
+    },
+  };
+}

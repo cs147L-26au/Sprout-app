@@ -50,7 +50,7 @@ export default function HomeScreen() {
           </Pressable>)}
         </ScrollView>
       </View>
-      {gardens.length === 0 && <Pressable onPress={() => router.push("/gardens")} style={styles.card}><Text style={styles.body}>Join a garden to see its updates.</Text></Pressable>}
+      {gardens.length === 0 && <Pressable onPress={() => router.push("/discover")} style={styles.card}><Text style={styles.body}>Join a garden to see its updates.</Text></Pressable>}
       {homeFeed(data).map(plant => <PlantCard key={plant.id} plant={plant} />)}
       {gardens.length > 0 && homeFeed(data).length === 0 && <Text style={styles.small}>No conversations in your gardens yet.</Text>}
     </ScrollView>

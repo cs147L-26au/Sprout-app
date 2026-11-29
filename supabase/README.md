@@ -26,7 +26,8 @@ No URL, key, or password needs to be inserted into the SQL.
 | Replies | Read; post as themselves to a selected/implemented idea or poll |
 | Reactions | Read their own; add/remove their own waters or upvotes |
 
-Signed-out users have no access. Garden membership is not required to submit or
+Anonymous Auth users have the same permissions above; signed-out requests have
+no access. Garden membership is not required to submit or
 interact, matching the mock service. Ideas and replies are append-only for app
 users for now, since editing/deleting them isn't in the UI.
 
@@ -36,10 +37,13 @@ ideas. Selection requires `selected_at`; implementation also requires
 new seed upvotes require a seed. Historical reactions can be removed by their user
 without changing lifecycle status. Poll options cannot change once votes exist.
 
-## What the future app connection needs
+## App connection
 
-- Create a profile after sign-up using the Auth UUID; there is no automatic signup
-  trigger. Never use mock user IDs such as `dom` in the hosted database.
+- Enable anonymous sign-ins in Authentication settings. The app restores its saved
+  session or creates a guest automatically; no email/password or sign-out UI is used.
+  Clearing the session loses access to that identity. Another device gets a new guest.
+- The app creates a profile on first authenticated load using the Auth UUID; there
+  is no database signup trigger. Never use mock user IDs such as `dom` in the database.
 - Content IDs are text, preserving restaurant slugs. New ideas/replies receive
   generated IDs unless the app supplies one for safe retry. Dates use server defaults.
 - Read personal votes/reactions directly. For shared counts, call
@@ -60,3 +64,17 @@ an anonymous role, and an administrative role. Run only on a disposable/local
 Supabase database after the migration; test data is rolled back. The migration
 and 60 assertions passed in isolated PostgreSQL (PGlite) with Supabase Auth/role
 stubs. Hosted Auth and the mobile integration still need end-to-end testing.
+
+## Starter content and testing in the app
+
+`seed.sql` currently adds 11 gardens and two owner polls. Finalize demo content
+before running it in SQL Editor after the schema migration. It is safe to rerun
+and never overwrites existing rows. New guests start with no memberships or votes.
+Join a garden, post an idea, upvote it, restart, and check
+that the selection/count remain. In Table Editor, upvoting inserts a `reactions`
+row; removing the upvote deletes that row. Shared totals are calculated by the RPC.
+
+No mock ideas, fake supporters, or historical interactions are imported. Owner
+selection/implementation stays administrative. Notifications remain empty until
+a live activity system is added. Two-account tests against hosted Supabase are
+still needed; the adapter tests use the real SDK with a simulated HTTP backend.

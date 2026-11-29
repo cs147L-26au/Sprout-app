@@ -162,20 +162,28 @@ Keep passwords, signing files, and server-side keys out of the repository.
 See [server setup](server/README.md) for the server-only Geoapify environment
 variable and `npm run server`. The backend currently provides a health check only.
 
-## Mock data and future Supabase backend
+## Supabase backend
 
-The app now uses an asynchronous mock service with normalized user, garden, idea,
-poll, and interaction records. Data is session-only. See [the data model and service
-guide](docs/data-model.md) for lifecycle rules, adapter boundaries, and the Supabase
-migration plan. Run `npm run test:home` to check this layer.
-
-## Supabase client configuration
+The app automatically creates a guest account using Supabase anonymous authentication
+and restores its saved session on later launches. There is no login form.
+Memberships, submissions, replies, votes and reactions are saved in the database.
+Mock fixtures remain for tests; the live app does not load their fake interactions.
+See [database setup](supabase/README.md) and the [data model](docs/data-model.md).
+Run `npm run test:home` for mock and Supabase-adapter regression tests.
 
 Copy `.env.example` to `.env.local` and fill in your project's URL and publishable
-key. Restart Expo after changing these values. The client is initialized in
-`src/services/supabase.ts`; the root layout manages mobile session refresh and
-cleans up its listener on unmount. Native sign-in sessions use AsyncStorage.
+key. Restart Expo after changes. The client is in `src/services/supabase.ts`;
+native sign-in sessions use AsyncStorage, while interaction data lives in Supabase.
+Never put a secret or service-role key in Expo public environment variables.
 
-The client is configured, but screens still use the mock service. Sign-in and
-live database operations are the next integration step. Never put a secret or
-service-role key in Expo public environment variables.
+Enable anonymous sign-ins in your Supabase project's Authentication settings.
+A profile is created on first load. Clearing the saved session loses access to
+that guest identity; another device gets a separate account.
+
+`supabase/seed.sql` currently contains 11 gardens and two owner polls. Finalize the
+demo content before running it in SQL Editor; it has not been applied by this change.
+It is safe to rerun but skips existing rows. Once seeded, join a garden in Discover,
+submit an idea or vote, then restart the app to verify persistence.
+
+The Profile tab provides counts and refresh. Data refreshes on load and after
+writes; realtime subscriptions and live notifications are not implemented yet.

@@ -1,8 +1,9 @@
 # Data model and async service
 
-The app uses an asynchronous, session-only mock backend. It does not connect to
-Supabase or persist across app restarts. Owner selections, implementations and polls
-are predefined. No user command can promote an idea or mark it implemented.
+The app uses Supabase anonymous authentication for community data and interactions.
+It restores a saved guest session or creates one automatically, without a login form.
+The mock backend remains available for tests. Owner selections, implementations and
+polls are administrative. No user command can promote or implement an idea.
 
 ## Eight record collections
 
@@ -10,7 +11,7 @@ See `src/types/model.ts` for the exact TypeScript contracts.
 
 | Collection | Identity / uniqueness | Relationships |
 | --- | --- | --- |
-| profiles | id | Eventually the Supabase Auth user ID |
+| profiles | id | Supabase Auth user ID |
 | gardens | id | Restaurant community |
 | memberships | userId + gardenId | Profile and garden; joinedAt and lastVisitedAt |
 | ideas | id | Garden and author; seed/selected/implemented lifecycle |
@@ -44,10 +45,10 @@ personal selectors. Collection entries and engagement counts are derived as well
   creates individual mock supporters for every count.
 - `src/types/model.ts`: the eight record types, derived screen-data types, and
   configurable growth rules. The derived types are not extra database tables.
-- `src/services/gardenService.ts`: the async service contract, mock implementation,
-  validation, and conversion of records into screen data. It simulates latency and
-  returns detached snapshots. Tests can inject failures with beforeRequest and
-  choose a userId to exercise account isolation.
+- `src/services/gardenService.ts`: the async service contract, Supabase and mock
+  implementations, validation, and conversion of records into screen data. Mock
+  tests can inject failures with beforeRequest and choose a userId to exercise
+  account isolation.
 - `src/data/homeGardens.ts`: the existing screen-facing entry point, now containing
   the shared store, React hooks, actions and selectors. It serializes requests,
   exposes loading/pending/error states, and keeps successful data after failures.
@@ -56,18 +57,19 @@ Artwork selection lives alongside the existing SVGs in `src/data/plantSvg.ts`.
 Screens clear drafts and show success only after a successful service response.
 Commands never accept a user/author ID; the service resolves the session user.
 Memberships and reactions specify desired state so repeating a write does not
-accidentally toggle twice. New idea/reply requests must not be automatically retried
-after an ambiguous network failure without an idempotency key in a future backend.
+accidentally toggle twice. The live adapter retains a submission ID for retries
+after an ambiguous failure within the same service instance.
 
-Activity remains a demo fixture with session-only read flags; a real notification
-table and delivery are deferred. Flowers currently use the existing daisy SVG,
+Activity is a demo fixture in mock tests and empty in the live adapter; real
+notifications are deferred. Flowers currently use the existing daisy SVG,
 with flowerStyle reserved for more variants.
 
 ## Supabase migration
 
-Implement GardenService with authenticated queries and mutations, and replace the
-adapter at the composition point. Supply gardens through load(), not static screen
-imports. The initial SQL migration is in `supabase/migrations`; see `supabase/README.md`
+GardenService now has a Supabase adapter, selected by the root layout after
+sign-in. It maps database rows to screen data and fetches shared engagement counts
+through the RPC. The store clears on account changes and discards stale responses.
+Gardens come through load(), not static screen imports. The initial SQL migration is in `supabase/migrations`; see `supabase/README.md`
 for setup. Generate database types after applying it; these domain types are not
 a generated Supabase schema. A full screen snapshot is convenient for
 the prototype; pagination and targeted refreshes can be introduced as data grows.
