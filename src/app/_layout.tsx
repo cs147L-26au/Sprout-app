@@ -1,5 +1,8 @@
-import { useEffect } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { homeStore, useHomeRequest, clearHomeSession } from "../data/homeGardens";
+import { startSupabaseSessionRefresh, supabase, ensureGuestSession } from "../services/supabase";
+import { createSupabaseGardenService } from "../services/gardenService";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -38,6 +41,32 @@ function GlassBackButton() {
 }
 
 export default function RootLayout() {
+  useEffect(startSupabaseSessionRefresh, []);
+  const request = useHomeRequest();
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  const [sessionError, setSessionError] = useState<string | null>(null);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setSessionError(null);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // Keep callbacks synchronous; database work runs in the separate effect.
+      setUserId(session?.user.id ?? null);
+      if (event === "SIGNED_OUT") setSessionError("Your session ended. Try again to continue.");
+    });
+    void ensureGuestSession().catch(error => {
+      if (active) setSessionError(error instanceof Error ? error.message : "Unable to start your session.");
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [sessionAttempt]);
+  useEffect(() => {
+    clearHomeSession();
+    if (userId) {
+      homeStore.setService(createSupabaseGardenService(supabase, userId));
+      void homeStore.load();
+    }
+    return clearHomeSession;
+  }, [userId]);
   const [fontsLoaded, fontError] = useFonts({
     HostGrotesk_400Regular,
     HostGrotesk_500Medium,
@@ -52,6 +81,20 @@ export default function RootLayout() {
 
   if (fontError) throw fontError;
   if (!fontsLoaded) return null;
+
+  if (!userId) return <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 16 }}>
+    {sessionError ? <>
+      <Text accessibilityRole="alert">{sessionError}</Text>
+      <Pressable accessibilityRole="button" onPress={() => setSessionAttempt(value => value + 1)}><Text>Try again</Text></Pressable>
+    </> : <ActivityIndicator accessibilityLabel="Starting your session" />}
+  </View>;
+
+  if (!request.data || request.data.currentUserId !== userId) return <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 16 }}>
+    {request.loading || !request.error ? <ActivityIndicator accessibilityLabel="Loading gardens" /> : <>
+      <Text accessibilityRole="alert">{request.error ?? "Unable to load gardens."}</Text>
+      <Pressable accessibilityRole="button" onPress={() => homeStore.load()}><Text>Try again</Text></Pressable>
+    </>}
+  </View>;
 
   return (
     <>
@@ -77,6 +120,14 @@ export default function RootLayout() {
         <Stack.Screen name="poll/[pollId]" options={{ headerShown: false }} />
         <Stack.Screen name="discussion/[discussionId]" options={{ headerShown: false }} />
       </Stack>
+      {request.pending && <View pointerEvents="auto" style={[StyleSheet.absoluteFill, { backgroundColor: "#00000010", alignItems: "center", justifyContent: "center" }]}>
+        <ActivityIndicator accessibilityLabel="Saving changes" />
+      </View>}
+      {request.error && <View accessibilityRole="alert" style={{ position: "absolute", top: 60, left: 20, right: 20, padding: 16, borderRadius: 12, backgroundColor: "#fff0ed" }}>
+        <Text>{request.error}</Text>
+        <Pressable accessibilityRole="button" onPress={() => homeStore.load()}><Text>Refresh</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={homeStore.dismissError}><Text>Dismiss</Text></Pressable>
+      </View>}
     </>
   );
 }

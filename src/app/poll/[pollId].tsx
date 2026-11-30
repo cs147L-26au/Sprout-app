@@ -13,22 +13,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { BlurView } from "expo-blur";
 import { SvgXml } from "react-native-svg";
-import { useHomeData, homeGardens, homeActions, personName } from "../../data/homeGardens";
-import { plantSvg } from "../../data/plantSvg";
+import { useHomeData, useHomeRequest, homeActions, personName } from "../../data/homeGardens";
+import { plantVisual } from "../../data/plantSvg";
 import { NavigationCard } from "../../components/NavigationCard";
 import { BackChevronIcon, DotsIcon, UpvoteIcon } from "../../components/TabIcon";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
-import type { Plant } from "../../data/homeGardens";
-
-type Stage = keyof typeof plantSvg;
-function plantStage(plant: Plant): Stage {
-  if (plant.kind === "poll") {
-    const total = plant.options.reduce((n, o) => n + o.votes, 0);
-    return total >= 30 ? "growing" : "sprout";
-  }
-  return plant.waters >= 3 ? "growing" : "sprout";
-}
 
 function GlassBtn({ onPress, children, style }: { onPress: () => void; children: React.ReactNode; style?: object }) {
   return (
@@ -43,11 +33,12 @@ function GlassBtn({ onPress, children, style }: { onPress: () => void; children:
 export default function PollScreen() {
   const { pollId } = useLocalSearchParams<{ pollId: string }>();
   const data = useHomeData();
+  const { pending } = useHomeRequest();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState("");
 
   const plant = data.plants.find(p => p.id === pollId && p.kind === "poll");
-  const garden = plant ? homeGardens.find(g => g.id === plant.restaurantId) : null;
+  const garden = plant ? data.gardens.find(g => g.id === plant.restaurantId) : null;
 
   if (!plant || plant.kind !== "poll") {
     return (
@@ -65,9 +56,9 @@ export default function PollScreen() {
   const total = plant.options.reduce((n, o) => n + o.votes, 0);
   const currentUser = data.users.find(u => u.id === data.currentUserId);
 
-  const handlePost = () => {
-    if (!draft.trim()) return;
-    homeActions.reply(plant.id, draft.trim());
+  const handlePost = async () => {
+    if (pending || !draft.trim()) return;
+    if (!await homeActions.reply(plant.id, draft.trim())) return;
     setDraft("");
   };
 
@@ -104,7 +95,7 @@ export default function PollScreen() {
                 {/* Inset plant hero section */}
                 <View style={styles.plantHero}>
                   <SvgXml
-                    xml={plantSvg[plantStage(plant)]}
+                    xml={plantVisual(plant)}
                     width={88}
                     height={106}
                     pointerEvents="none"
@@ -213,7 +204,7 @@ export default function PollScreen() {
                 style={styles.composerInput}
                 placeholder="Add a reply…"
                 placeholderTextColor={colors.text.tertiary}
-                value={draft}
+                editable={!pending} value={draft}
                 onChangeText={setDraft}
                 returnKeyType="send"
                 onSubmitEditing={handlePost}
@@ -221,7 +212,7 @@ export default function PollScreen() {
                 maxLength={500}
               />
               {draft.trim().length > 0 && (
-                <Pressable onPress={handlePost} style={styles.postBtn} accessibilityRole="button">
+                <Pressable disabled={pending} onPress={handlePost} style={styles.postBtn} accessibilityRole="button">
                   <Text style={styles.postLabel}>Post</Text>
                 </Pressable>
               )}

@@ -6,7 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { SvgXml } from "react-native-svg";
 import { colors } from "../../theme/colors";
 import { typography } from "../../theme/typography";
-import { homeGardens, useHomeData, homeActions } from "../../data/homeGardens";
+import { useHomeData, homeActions } from "../../data/homeGardens";
 import { gardenImages } from "../../data/gardenImages";
 import { SearchIcon } from "../../components/TabIcon";
 import { plantSvg } from "../../data/plantSvg";
@@ -63,7 +63,7 @@ export default function DiscoverScreen() {
   const [activeChip, setActiveChip] = useState("All");
 
   const filtered = useMemo(() => {
-    return homeGardens.filter(garden => {
+    return data.gardens.filter(garden => {
       const cats = gardenCategoryMap.get(garden.id) ?? [];
       const matchesChip = activeChip === "All" || cats.includes(chipToCategory[activeChip] ?? "");
       const q = query.toLowerCase().trim();
@@ -73,7 +73,7 @@ export default function DiscoverScreen() {
         garden.categories.toLowerCase().includes(q);
       return matchesChip && matchesQuery;
     });
-  }, [query, activeChip]);
+  }, [query, activeChip, data.gardens]);
 
   const isSearching = query.trim().length > 0;
   const featured = !isSearching ? filtered.find(g => gardenImages[g.id]) : null;

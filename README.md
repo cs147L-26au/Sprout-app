@@ -28,22 +28,19 @@ src/app/
     index.tsx                Home
     discover.tsx             Discover
     profile.tsx              Profile
-  garden/[gardenId].tsx      Garden placeholder
-  poll/[pollId].tsx          Poll placeholder
-  discussion/[discussionId].tsx  Discussion placeholder
+  garden/[gardenId].tsx      Garden details
+  poll/[pollId].tsx          Poll and replies
+  discussion/[discussionId].tsx  Idea discussion and watering
 src/components/              Shared screen and navigation card components
-src/data/                    Fictional navigation preview records
+src/data/                    Mock community data, shared store, and artwork
 src/types/                   Shared TypeScript types
 src/theme/                   Visual tokens
-src/state/                   Reserved for local state and persistence
-src/services/                Reserved for API adapters
-src/utils/                   Reserved for helpers
+src/services/                Async data service and Supabase client
 assets/                      Icons, plants, images, and fonts
 ```
 
 The detail screens open above the tabs. Back returns to the previous screen,
-including the Home or Discover tab where the journey began. Tab icons and final
-Figma styling will be added in the visual-system step.
+including the Home or Discover tab where the journey began.
 
 ## Move to your group's development build
 
@@ -164,3 +161,42 @@ Keep passwords, signing files, and server-side keys out of the repository.
 
 See [server setup](server/README.md) for the server-only Geoapify environment
 variable and `npm run server`. The backend currently provides a health check only.
+
+## Supabase backend
+
+The app automatically creates a guest account using Supabase anonymous authentication
+and restores its saved session on later launches. There is no login form.
+Memberships, submissions, replies, votes and reactions are saved in the database.
+Mock fixtures remain for tests; the live app reads content and interactions from
+Supabase, including any demo content imported through the seed file.
+See [database setup](supabase/README.md) and the [data model](docs/data-model.md).
+Run `npm run test:home` for mock and Supabase-adapter regression tests.
+
+Copy `.env.example` to `.env.local` and fill in your project's URL and publishable
+key. Restart Expo after changes. The client is in `src/services/supabase.ts`;
+native sign-in sessions use AsyncStorage, while interaction data lives in Supabase.
+Never put a secret or service-role key in Expo public environment variables.
+
+Enable anonymous sign-ins in your Supabase project's Authentication settings.
+A profile is created on first load, using Dominic Cheng as the prototype name
+unless the account already has a name. Starter setup joins Blue Bottle, Boba Guys,
+Joe & The Juice, and Ramen Nagi once, so Home opens populated. Existing profiles
+and interactions are preserved. Clearing the saved session loses access to that
+guest identity; another device gets a separate account.
+
+`supabase/seed.sql` imports the existing demo content and counts: 11 gardens,
+13 ideas across all growth stages, two polls, four replies, and fictional supporters.
+See [seed contents and instructions](supabase/README.md#starter-content-and-testing-in-the-app).
+For a new project, run the whole file in SQL Editor after the schema migration.
+The seed has been applied to the shared Sprout Supabase project. Reruns preserve
+existing content and real guest interactions.
+Once seeded, open the app to initialize the starter gardens, submit an idea or
+vote, then restart to verify persistence. Leaving a starter garden stays saved.
+
+Live persistence was verified in the iOS simulator on 2026-11-30: joining a garden,
+adding/removing a water, and casting/changing a poll vote survived two full Expo Go
+close-and-reopen cycles. The corresponding Supabase records were checked directly.
+See [verification details](supabase/README.md#verification) for the tested scope.
+
+The Profile tab provides counts and refresh. Data refreshes on load and after
+writes; realtime subscriptions and live notifications are not implemented yet.

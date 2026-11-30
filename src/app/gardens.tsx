@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { homeGardens, joinedGardens, useHomeData, gardenSummary } from "../data/homeGardens";
+import { joinedGardens, useHomeData, gardenSummary } from "../data/homeGardens";
 import { gardenImages } from "../data/gardenImages";
 import { SearchIcon, ChevronRightIcon } from "../components/TabIcon";
 import { colors } from "../theme/colors";
