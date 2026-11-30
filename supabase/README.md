@@ -63,18 +63,70 @@ without changing lifecycle status. Poll options cannot change once votes exist.
 an anonymous role, and an administrative role. Run only on a disposable/local
 Supabase database after the migration; test data is rolled back. The migration
 and 60 assertions passed in isolated PostgreSQL (PGlite) with Supabase Auth/role
-stubs. Hosted Auth and the mobile integration still need end-to-end testing.
+stubs.
+
+On 2026-11-30, the seeded hosted project was tested through Expo Go in the iOS
+simulator. Anonymous sign-ins were enabled. Expo Go was fully closed from the app
+switcher and reopened twice; the saved guest session restored the interactions.
+Read-only SQL queries independently verified the corresponding database records.
+
+| Live test | Verified result |
+| --- | --- |
+| Join Boba Guys | Membership row saved and garden remained joined after restart |
+| Water Cold brew oolong | Own reaction row saved; total increased from 2 to 3 and remained watered after restart |
+| Remove that water | Own row removed; total returned to 2 and stayed removed after the second restart |
+| Vote for Taro balls | Vote row saved and selection restored after the first restart |
+| Change vote to Lychee jelly | Existing vote changed; total stayed at 28 and the new selection survived the second restart |
+
+The test left Boba Guys joined, Lychee jelly selected, and the test water removed.
+Live persistence of new ideas, replies, seed/reply upvotes, and two-device account
+isolation were not exercised in this session. These remain separate follow-up
+checks; local tests do not substitute for those hosted app tests.
 
 ## Starter content and testing in the app
 
-`seed.sql` currently adds 11 gardens and two owner polls. Finalize demo content
-before running it in SQL Editor after the schema migration. It is safe to rerun
-and never overwrites existing rows. New guests start with no memberships or votes.
-Join a garden, post an idea, upvote it, restart, and check
-that the selection/count remain. In Table Editor, upvoting inserts a `reactions`
-row; removing the upvote deletes that row. Shared totals are calculated by the RPC.
+`seed.sql` preserves the content and counts from `src/data/mockData.ts`:
 
-No mock ideas, fake supporters, or historical interactions are imported. Owner
-selection/implementation stays administrative. Notifications remain empty until
-a live activity system is added. Two-account tests against hosted Supabase are
-still needed; the adapter tests use the real SDK with a simulated HTTP backend.
+| Records | Count |
+| --- | --- |
+| Gardens | 11 |
+| Demo profiles | 89: 5 named authors + 84 generated supporters |
+| Demo memberships | 4, belonging to fictional Dominic |
+| Ideas | 13: 2 seeds, 7 selected plants, 4 implemented blooms |
+| Owner-created polls | 2 |
+| Poll votes | 111: Halloween 29/21/34; toppings 12/9/6 |
+| Replies | 4 |
+| Reactions | 101: 40 waters, 51 seed upvotes, 10 reply upvotes |
+
+The content is concentrated in Blue Bottle and Boba Guys. Some seed upvotes are
+historical support for ideas that were later selected or implemented, so only
+16 of the 51 seed upvotes appear on the two remaining seeds.
+
+Run the entire `seed.sql` in SQL Editor as `postgres` after the schema migration.
+It runs in one transaction. Temporary import tables disappear at commit; no new
+permanent tables or policies are needed. The project owner has applied this seed
+to the shared hosted project, and its content was used in the live tests above.
+
+Demo profiles need matching `auth.users` placeholder rows because of the existing
+foreign key. The script creates these with stable UUIDs and `sprout_demo: true`
+metadata, without emails, passwords, identities, or sessions. They are fictional
+data owners, separate from testers' guest accounts; the app never signs in as them.
+This follows Supabase's [placeholder seed user example](https://supabase.com/docs/guides/local-development/cli-workflows#step-4-add-seed-data).
+
+Rerunning skips existing content and does not reset owner decisions, timestamps,
+or real guests' interactions. Historical seed upvotes are inserted before newly
+created ideas are promoted, so validation stays enabled throughout the import.
+The script fills missing demo rows; it is not an update or reset script.
+
+New guests start with no memberships or votes. Join Blue Bottle or Boba Guys in
+Discover to see the demo content. Try watering Cold brew oolong: its two waters
+become three and it grows; removing your water returns it to two. Post an idea or
+vote, restart, and check that your activity remains. In Table Editor, upvoting
+inserts a `reactions` row; removing it deletes only your row. Shared totals come
+from the RPC.
+
+Owner selection/implementation stays administrative. The two fixture activity
+messages are not imported because notifications have no database table yet.
+Local seed checks verified all eight collections against the mock fixtures,
+repeat runs, guest watering permissions, and preservation of owner edits, blooms,
+and closed polls.

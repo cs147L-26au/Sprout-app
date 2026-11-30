@@ -167,7 +167,8 @@ variable and `npm run server`. The backend currently provides a health check onl
 The app automatically creates a guest account using Supabase anonymous authentication
 and restores its saved session on later launches. There is no login form.
 Memberships, submissions, replies, votes and reactions are saved in the database.
-Mock fixtures remain for tests; the live app does not load their fake interactions.
+Mock fixtures remain for tests; the live app reads content and interactions from
+Supabase, including any demo content imported through the seed file.
 See [database setup](supabase/README.md) and the [data model](docs/data-model.md).
 Run `npm run test:home` for mock and Supabase-adapter regression tests.
 
@@ -180,10 +181,19 @@ Enable anonymous sign-ins in your Supabase project's Authentication settings.
 A profile is created on first load. Clearing the saved session loses access to
 that guest identity; another device gets a separate account.
 
-`supabase/seed.sql` currently contains 11 gardens and two owner polls. Finalize the
-demo content before running it in SQL Editor; it has not been applied by this change.
-It is safe to rerun but skips existing rows. Once seeded, join a garden in Discover,
-submit an idea or vote, then restart the app to verify persistence.
+`supabase/seed.sql` imports the existing demo content and counts: 11 gardens,
+13 ideas across all growth stages, two polls, four replies, and fictional supporters.
+See [seed contents and instructions](supabase/README.md#starter-content-and-testing-in-the-app).
+For a new project, run the whole file in SQL Editor after the schema migration.
+The seed has been applied to the shared Sprout Supabase project. Reruns preserve
+existing content and real guest interactions.
+Once seeded, join Blue Bottle or Boba Guys in Discover, submit an idea or vote,
+then restart the app to verify persistence.
+
+Live persistence was verified in the iOS simulator on 2026-11-30: joining a garden,
+adding/removing a water, and casting/changing a poll vote survived two full Expo Go
+close-and-reopen cycles. The corresponding Supabase records were checked directly.
+See [verification details](supabase/README.md#verification) for the tested scope.
 
 The Profile tab provides counts and refresh. Data refreshes on load and after
 writes; realtime subscriptions and live notifications are not implemented yet.
