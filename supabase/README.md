@@ -44,6 +44,13 @@ without changing lifecycle status. Poll options cannot change once votes exist.
   Clearing the session loses access to that identity. Another device gets a new guest.
 - The app creates a profile on first authenticated load using the Auth UUID; there
   is no database signup trigger. Never use mock user IDs such as `dom` in the database.
+- Starter defaults live in `src/data/mockData.ts`: new profiles use Dominic Cheng
+  unless Auth supplies a name. Each account joins Blue Bottle, Boba Guys, Joe & The
+  Juice, and Ramen Nagi once. Existing profiles and votes/waters are preserved.
+  After all memberships save, Auth user metadata gets `sprout_starter_initialized`.
+  This is a setup marker, not a permission flag. A failed setup retries without
+  duplicates; later loads never rejoin gardens the user left. Existing guests
+  without the marker receive the same setup on their next load.
 - Content IDs are text, preserving restaurant slugs. New ideas/replies receive
   generated IDs unless the app supplies one for safe retry. Dates use server defaults.
 - Read personal votes/reactions directly. For shared counts, call
@@ -78,7 +85,12 @@ Read-only SQL queries independently verified the corresponding database records.
 | Vote for Taro balls | Vote row saved and selection restored after the first restart |
 | Change vote to Lychee jelly | Existing vote changed; total stayed at 28 and the new selection survived the second restart |
 
-The test left Boba Guys joined, Lychee jelly selected, and the test water removed.
+The persistence test left Boba Guys joined, Lychee jelly selected, and the test water removed.
+After adding starter setup, the simulator showed all four starting gardens and
+the intended Home feed order. A read-only database check confirmed four guest
+memberships, the saved initialization marker, and the unchanged Lychee jelly vote.
+Local tests cover fresh profiles, interrupted setup retries, and leaving all
+starter gardens without being automatically rejoined on a later load.
 Live persistence of new ideas, replies, seed/reply upvotes, and two-device account
 isolation were not exercised in this session. These remain separate follow-up
 checks; local tests do not substitute for those hosted app tests.
@@ -118,8 +130,15 @@ or real guests' interactions. Historical seed upvotes are inserted before newly
 created ideas are promoted, so validation stays enabled throughout the import.
 The script fills missing demo rows; it is not an update or reset script.
 
-New guests start with no memberships or votes. Join Blue Bottle or Boba Guys in
-Discover to see the demo content. Try watering Cold brew oolong: its two waters
+After the seed is applied, guests get four starter memberships on first load,
+with no preselected votes or waters. Home starts with the Halloween poll, Oat milk
+for every tea, then the topping poll, following the Figma Home's content order
+while retaining the real restaurant catalog. Shared ideas keep their original
+authors; initialization does not clone submissions or fabricate personal counts.
+Figma's full Profile layout, notification fixtures, and exact bloom totals are
+not implemented by this starter setup.
+
+Try watering Cold brew oolong: its two waters
 become three and it grows; removing your water returns it to two. Post an idea or
 vote, restart, and check that your activity remains. In Table Editor, upvoting
 inserts a `reactions` row; removing it deletes only your row. Shared totals come

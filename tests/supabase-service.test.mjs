@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
 import { createSupabaseGardenService } from '../src/services/gardenService.ts';
 import { createHomeStore } from '../src/data/homeGardens.ts';
+import { prototypeDefaults } from '../src/data/mockData.ts';
 
 // Exercise the actual SDK request shapes, ownership filters and aggregate mapping
 // with a fake HTTP boundary. Database policy coverage lives in supabase/tests.
 const userId = '10000000-0000-0000-0000-000000000001';
-function backend() {
+function backend({ initialized = true, hasProfile = true } = {}) {
   const requests = [];
-  const state = { reaction: false, vote: null, failWrite: false, failRead: false, failAfterWrite: false };
+  const state = { reaction: false, vote: null, failWrite: false, failRead: false, failAfterWrite: false,
+    metadata: initialized ? { sprout_starter_initialized: true } : {},
+    failMembershipFor: null, failSetupCompletion: false };
   const now = '2026-11-29T00:00:00Z';
   const tables = {
-    profiles: [{ id: userId, name: 'Tester', initials: 'TE' }],
+    profiles: hasProfile ? [{ id: userId, name: 'Tester', initials: 'TE' }] : [],
     gardens: [{ id: 'garden', name: 'Garden', categories: 'Coffee', price: '$' }],
     memberships: [],
     ideas: [{ id: 'seed', garden_id: 'garden', author_id: userId, text: 'An idea', status: 'seed', created_at: now, selected_at: null, implemented_at: null, flower_style: 'daisy' }],
@@ -43,6 +46,16 @@ function backend() {
         return response(tables[table] ?? []);
       }
       if (state.failWrite) return response({ message: 'Write denied', code: '42501' }, 403);
+      if (table === 'profiles' && method === 'POST') tables.profiles.push(body);
+      if (table === 'memberships') {
+        if (method === 'POST') {
+          if (body.garden_id === state.failMembershipFor) return response({ message: 'Membership unavailable', code: 'XX000' }, 500);
+          if (tables.memberships.some(m => m.user_id === body.user_id && m.garden_id === body.garden_id)) return response({ code: '23505', message: 'Duplicate' }, 409);
+          tables.memberships.push({ ...body, joined_at: now, last_visited_at: null });
+        } else if (method === 'DELETE') {
+          tables.memberships = tables.memberships.filter(m => `eq.${m.garden_id}` !== url.searchParams.get('garden_id') || `eq.${m.user_id}` !== url.searchParams.get('user_id'));
+        }
+      }
       if (table === 'reactions') {
         if (method === 'POST' && state.reaction) return response({ code: '23505', message: 'Duplicate' }, 409);
         state.reaction = method === 'POST';
@@ -56,9 +69,58 @@ function backend() {
     } },
   });
   // Session handling is tested in-app; bypass the SDK's local token requirement here.
-  client.auth.getUser = async () => ({ data: { user: { id: userId, user_metadata: {} } }, error: null });
-  return { client, requests, state };
+  client.auth.getUser = async () => ({ data: { user: { id: userId, user_metadata: { ...state.metadata } } }, error: null });
+  client.auth.updateUser = async ({ data }) => {
+    if (state.failSetupCompletion) return { data: { user: null }, error: new Error('Setup marker unavailable') };
+    Object.assign(state.metadata, data);
+    return { data: { user: { id: userId, user_metadata: state.metadata } }, error: null };
+  };
+  return { client, requests, state, tables };
 }
+
+test('a fresh guest gets the demo profile and memberships once, even after leaving every garden', async () => {
+  const { client, state, tables } = backend({ initialized: false, hasProfile: false });
+  const service = createSupabaseGardenService(client, userId);
+  const data = await service.load();
+  assert.deepEqual(data.joinedIds, prototypeDefaults.joinedIds);
+  assert.deepEqual(tables.profiles, [{ id: userId, name: 'Dominic Cheng', initials: 'DC' }]);
+  assert.ok(tables.memberships.every(m => m.user_id === userId));
+  assert.deepEqual(data.votes, {});
+  assert.deepEqual(data.watered, []);
+  assert.equal(state.metadata.sprout_starter_initialized, true);
+  for (const gardenId of data.joinedIds) await service.execute({ type: 'membership', gardenId, joined: false });
+  const restarted = await createSupabaseGardenService(client, userId).load();
+  assert.deepEqual(restarted.joinedIds, []);
+});
+
+test('initializing an existing guest preserves their name, membership history and interactions', async () => {
+  const { client, state, tables } = backend({ initialized: false });
+  const existing = { user_id: userId, garden_id: prototypeDefaults.joinedIds[1], joined_at: '2026-01-01', last_visited_at: '2026-02-01' };
+  tables.memberships.push(existing, { ...existing, garden_id: 'garden' });
+  state.vote = 'b'; state.reaction = true;
+  const data = await createSupabaseGardenService(client, userId).load();
+  assert.equal(data.users.find(u => u.id === userId).name, 'Tester');
+  assert.equal(data.joinedIds.length, 5);
+  assert.deepEqual(tables.memberships[0], existing);
+  assert.equal(data.votes.poll, 'b');
+  assert.deepEqual(data.votedSeeds, ['seed']);
+});
+
+test('partial starter setup retries without duplicate memberships or an early completion marker', async () => {
+  for (const failure of ['membership', 'marker']) {
+    const { client, state, tables } = backend({ initialized: false });
+    if (failure === 'membership') state.failMembershipFor = prototypeDefaults.joinedIds[1];
+    else state.failSetupCompletion = true;
+    await assert.rejects(createSupabaseGardenService(client, userId).load(), /unavailable/);
+    assert.equal(state.metadata.sprout_starter_initialized, undefined);
+    assert.equal(tables.memberships.length, failure === 'membership' ? 1 : 4);
+    state.failMembershipFor = null; state.failSetupCompletion = false;
+    const data = await createSupabaseGardenService(client, userId).load();
+    assert.deepEqual(data.joinedIds, prototypeDefaults.joinedIds);
+    assert.equal(tables.memberships.length, 4);
+    assert.equal(state.metadata.sprout_starter_initialized, true);
+  }
+});
 
 test('upvotes write personal reaction rows and display shared counts across service instances', async () => {
   const { client, requests, state } = backend();

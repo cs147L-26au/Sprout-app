@@ -178,8 +178,11 @@ native sign-in sessions use AsyncStorage, while interaction data lives in Supaba
 Never put a secret or service-role key in Expo public environment variables.
 
 Enable anonymous sign-ins in your Supabase project's Authentication settings.
-A profile is created on first load. Clearing the saved session loses access to
-that guest identity; another device gets a separate account.
+A profile is created on first load, using Dominic Cheng as the prototype name
+unless the account already has a name. Starter setup joins Blue Bottle, Boba Guys,
+Joe & The Juice, and Ramen Nagi once, so Home opens populated. Existing profiles
+and interactions are preserved. Clearing the saved session loses access to that
+guest identity; another device gets a separate account.
 
 `supabase/seed.sql` imports the existing demo content and counts: 11 gardens,
 13 ideas across all growth stages, two polls, four replies, and fictional supporters.
@@ -187,8 +190,8 @@ See [seed contents and instructions](supabase/README.md#starter-content-and-test
 For a new project, run the whole file in SQL Editor after the schema migration.
 The seed has been applied to the shared Sprout Supabase project. Reruns preserve
 existing content and real guest interactions.
-Once seeded, join Blue Bottle or Boba Guys in Discover, submit an idea or vote,
-then restart the app to verify persistence.
+Once seeded, open the app to initialize the starter gardens, submit an idea or
+vote, then restart to verify persistence. Leaving a starter garden stays saved.
 
 Live persistence was verified in the iOS simulator on 2026-11-30: joining a garden,
 adding/removing a water, and casting/changing a poll vote survived two full Expo Go

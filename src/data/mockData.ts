@@ -10,6 +10,13 @@ export const homeGardens = catalog.restaurants.map(restaurant => ({
 }));
 const coffee = catalog.restaurants.find(r => r.categories.includes("coffee")) ?? catalog.restaurants[0];
 const tea = catalog.restaurants.find(r => r.categories.includes("boba")) ?? coffee;
+// Figma's populated starting Home, using the existing restaurant catalog.
+// Only the profile and memberships are initialized; votes/waters start unselected.
+export const prototypeDefaults = {
+  name: "Dominic Cheng",
+  joinedIds: [...new Set([coffee.id, tea.id, ...homeGardens.slice(0, 4).map(g => g.id)])].slice(0, 4),
+  feedIds: ["halloween-poll", "oat-milk", "topping-poll"],
+};
 const timestamp = new Date().toISOString();
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
 const reply = (id: string, authorId: string, text: string, upvotes = 0): Reply => ({ id, authorId, text, upvotes, createdAt: new Date().toISOString() });
@@ -17,13 +24,13 @@ const reply = (id: string, authorId: string, text: string, upvotes = 0): Reply =
 export function createDemoContent() {
   return {
     users: [
-      { id: "dom", name: "Dominic Cheng", initials: "DC" },
+      { id: "dom", name: prototypeDefaults.name, initials: "DC" },
       { id: "kelly", name: "Kelly Su", initials: "KS" },
       { id: "anthony", name: "Anthony Shen", initials: "AS" },
       { id: "ryan", name: "Ryan Li", initials: "RL" },
       { id: "sophie", name: "Sophie Diaz", initials: "SD" },
     ],
-    joinedIds: [...new Set([coffee.id, tea.id, ...homeGardens.slice(0, 4).map(g => g.id)])].slice(0, 4),
+    joinedIds: [...prototypeDefaults.joinedIds],
     plants: [
       { id: "halloween-poll", restaurantId: coffee.id, kind: "poll", title: "What was your favorite item on our Halloween menu?", replies: [], options: [
         { id: "cookies", label: "Spooky sugar cookies", votes: 29 }, { id: "latte", label: "Pumpkin spice latte", votes: 21 }, { id: "cupcake", label: "Caramel apple cupcake", votes: 34 },

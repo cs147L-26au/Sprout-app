@@ -1,5 +1,5 @@
 import type { Database, Reaction, Activity, HomeState, Plant } from "../types/model.ts";
-import { createMockDatabase, createDemoContent } from "../data/mockData.ts";
+import { createMockDatabase, createDemoContent, prototypeDefaults } from "../data/mockData.ts";
 
 /** Commands contain intent, never an author/user ID. The adapter obtains the session user. */
 export type GardenCommand =
@@ -33,6 +33,12 @@ export function projectHome(db: Database, userId: string, activity: Activity[] =
       status: i.status as "selected" | "implemented", flowerStyle: i.flowerStyle, replies: replies(i.id),
       waters: db.reactions.filter(r => r.kind === "water" && r.ideaId === i.id).length })),
   ];
+  const feedIds = plants.filter(p => p.kind === "poll" || p.status === "selected").map(p => p.id);
+  const feedRank = (id: string) => {
+    const index = prototypeDefaults.feedIds.indexOf(id);
+    return index < 0 ? prototypeDefaults.feedIds.length : index;
+  };
+  feedIds.sort((a, b) => feedRank(a) - feedRank(b));
   return {
     ideas: db.ideas, currentUserId: userId, gardens: db.gardens, users: db.profiles,
     joinedIds: memberships.map(m => m.gardenId),
@@ -41,7 +47,7 @@ export function projectHome(db: Database, userId: string, activity: Activity[] =
     watered: mine.filter(r => r.kind === "water").map(r => r.ideaId!),
     votedSeeds: mine.filter(r => r.kind === "seed_upvote").map(r => r.ideaId!),
     votedReplies: mine.filter(r => r.kind === "reply_upvote").map(r => r.replyId!),
-    plants, feedIds: plants.filter(p => p.kind === "poll" || p.status === "selected").map(p => p.id),
+    plants, feedIds,
     seeds: db.ideas.filter(i => i.status === "seed").map(i => ({ id: i.id, restaurantId: i.gardenId, text: i.text, authorId: i.authorId, createdAt: i.createdAt,
       upvotes: db.reactions.filter(r => r.kind === "seed_upvote" && r.ideaId === i.id).length })),
     blooms: db.ideas.filter(i => i.status === "implemented").map(i => ({ id: i.id, restaurantId: i.gardenId, title: i.text, bloomedAt: i.implementedAt! })),
@@ -163,9 +169,17 @@ export function createSupabaseGardenService(client: import('@supabase/supabase-j
     const { data, error } = await client.from('profiles').select('id').eq('id', userId).maybeSingle();
     check(error);
     if (!data) {
-      const name = String(auth.user.user_metadata?.name || 'Gardener').trim().slice(0, 100) || 'Gardener';
+      const name = String(auth.user.user_metadata?.name || prototypeDefaults.name).trim().slice(0, 100) || prototypeDefaults.name;
       const initials = name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
       await insertOnce('profiles', { id: userId, name, initials });
+    }
+    if (!auth.user.user_metadata?.sprout_starter_initialized) {
+      // Finish setup before exposing Home. Retrying a partial setup is harmless.
+      // The marker lives in Supabase so leaving all gardens later stays intentional.
+      for (const gardenId of prototypeDefaults.joinedIds) {
+        await insertOnce('memberships', { user_id: userId, garden_id: gardenId });
+      }
+      check((await client.auth.updateUser({ data: { sprout_starter_initialized: true } })).error);
     }
   }
   // Fetch complete pages rather than silently relying on the API's row limit.

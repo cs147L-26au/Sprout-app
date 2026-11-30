@@ -9,6 +9,11 @@ import { homeFeed } from '../src/data/homeGardens.ts';
 
 const service = (options = {}) => createMockGardenService({ latencyMs: 0, ...options });
 
+test('the populated Home starts with the Figma poll, discussion, and topping poll', async () => {
+  const data = await service().load();
+  assert.deepEqual(homeFeed(data).slice(0, 3).map(p => p.id), ['halloween-poll', 'oat-milk', 'topping-poll']);
+});
+
 test('mock records have valid references and unique user interactions', () => {
   const db = createMockDatabase();
   const users = new Set(db.profiles.map(p => p.id));
