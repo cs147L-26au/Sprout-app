@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
   Pressable,
@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useTourTarget } from "../../tour/useTourTarget";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import { BlurView } from "expo-blur";
@@ -53,6 +54,12 @@ export default function GardenScreen() {
 
   const [showSheet, setShowSheet] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
+
+  // ScrollView ref used by tour targets below the fold so they can auto-scroll into view.
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const { ref: tileGridRef, onLayout: tileGridLayout } = useTourTarget('garden-tile-grid');
+  const { ref: seedTrayRef, onLayout: seedTrayLayout } = useTourTarget('garden-seed-tray', scrollRef);
+  const { ref: suggestRef, onLayout: suggestLayout } = useTourTarget('garden-suggest-btn', scrollRef);
 
   if (!garden) {
     return (
@@ -121,13 +128,14 @@ export default function GardenScreen() {
       {/* Beige content area overlapping the green info band */}
       <View style={styles.contentWrapper}>
         <ScrollView
+          ref={scrollRef}
           style={styles.scroll}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 24 }]}
           showsVerticalScrollIndicator={false}
         >
 
           {/* Garden card — "Garden" title is inside the card */}
-          <View style={styles.card}>
+          <View style={styles.card} ref={tileGridRef} onLayout={tileGridLayout}>
             <Text style={styles.cardTitle}>Garden</Text>
             {plants.length === 0 ? (
               <Text style={styles.emptyText}>No plants yet — suggest an idea below.</Text>
@@ -188,14 +196,16 @@ export default function GardenScreen() {
           )}
 
           {/* Seed tray */}
-          <View style={styles.card}>
+          <View style={styles.card} ref={seedTrayRef} onLayout={seedTrayLayout}>
             <Text style={styles.cardTitle}>Seed tray</Text>
             <Text style={styles.seedDesc}>
               {garden.name} picks seeds from here to plant. Upvote ideas you'd like to see.
             </Text>
-            <Pressable onPress={() => setShowSheet(true)} style={styles.suggestBtn} accessibilityRole="button">
-              <Text style={styles.suggestLabel}>Suggest an idea</Text>
-            </Pressable>
+            <View ref={suggestRef} onLayout={suggestLayout}>
+              <Pressable onPress={() => setShowSheet(true)} style={styles.suggestBtn} accessibilityRole="button">
+                <Text style={styles.suggestLabel}>Suggest an idea</Text>
+              </Pressable>
+            </View>
             <Pressable
               onPress={() => router.push({ pathname: "/seedtray/[gardenId]", params: { gardenId: garden.id } })}
               style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
