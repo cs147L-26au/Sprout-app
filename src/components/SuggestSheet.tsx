@@ -11,22 +11,31 @@ type Props = {
   userInitials: string;
   userName: string;
   onClose: () => void;
-  onSend: (text: string) => void;
+  onSend: (text: string) => Promise<boolean>;
 };
 
 export function SuggestSheet({ visible, gardenName, userInitials, userName, onClose, onSend }: Props) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState("");
-  const canSend = text.trim().length > 0;
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
+  const canSend = !sending && text.trim().length > 0;
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!canSend) return;
     const trimmed = text.trim();
-    setText("");
-    onSend(trimmed);
+    setSending(true);
+    setError(false);
+    try {
+      if (await onSend(trimmed)) setText("");
+      else setError(true);
+    } catch { setError(true); }
+    finally { setSending(false); }
   };
 
   const handleClose = () => {
+    if (sending) return;
+    setError(false);
     setText("");
     onClose();
   };
@@ -69,10 +78,11 @@ export function SuggestSheet({ visible, gardenName, userInitials, userName, onCl
                 accessibilityLabel="Send"
                 accessibilityState={{ disabled: !canSend }}
               >
-                <Text style={canSend ? styles.sendLabelActive : styles.sendLabel}>Send</Text>
+                <Text style={canSend ? styles.sendLabelActive : styles.sendLabel}>{sending ? "Sending…" : "Send"}</Text>
               </Pressable>
             </View>
 
+            {error && <Text accessibilityRole="alert">Could not send your idea. Please try again.</Text>}
             {/* Context */}
             <Text style={[styles.contextText, { marginTop: 12 }]}>
               Goes to <Text style={styles.contextBold}>{gardenName}</Text>'s seed tray. The owner decides which seeds to plant.
@@ -89,6 +99,7 @@ export function SuggestSheet({ visible, gardenName, userInitials, userName, onCl
                   style={styles.input}
                   placeholder={`What should ${gardenName} try?`}
                   placeholderTextColor={colors.text.tertiary}
+                  editable={!sending}
                   value={text}
                   onChangeText={setText}
                   multiline

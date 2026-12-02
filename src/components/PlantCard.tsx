@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Image, Pressable, Text, TextInput, View, StyleSheet } from "react-native";
 import { router } from "expo-router";
-import { homeActions, homeGardens, personName, useHomeData, type Plant } from "../data/homeGardens";
+import { homeActions, personName, useHomeData, useHomeRequest, type Plant } from "../data/homeGardens";
 import { gardenImages } from "../data/gardenImages";
 import { colors } from "../theme/colors";
 import { typography } from "../theme/typography";
@@ -13,8 +13,9 @@ export function openPlant(plant: Plant) {
 
 export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: boolean }) {
   const data = useHomeData();
+  const { pending } = useHomeRequest();
   const [draft, setDraft] = useState("");
-  const garden = homeGardens.find(g => g.id === plant.restaurantId);
+  const garden = data.gardens.find(g => g.id === plant.restaurantId);
   const selected = data.votes[plant.id];
   const topReply = [...plant.replies].sort((a, b) => b.upvotes - a.upvotes)[0];
   const replies = detail ? plant.replies : topReply ? [topReply] : [];
@@ -43,15 +44,15 @@ export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: bo
       <View style={styles.flex}><Text style={styles.author}>{personName(data, item.authorId)}</Text><Text style={styles.body}>{item.text}</Text></View>
     </View>)}
     <View style={styles.row}>
-      {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityState={{ selected: data.watered.includes(plant.id) }} onPress={() => homeActions.water(plant.id)} style={styles.action}>
+      {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityState={{ selected: data.watered.includes(plant.id) }} disabled={plant.status === "implemented"} onPress={() => homeActions.water(plant.id)} style={styles.action}>
         <Text style={styles.small}>{data.watered.includes(plant.id) ? "Watered" : "Water"} · {plant.waters}</Text>
       </Pressable>}
       <Pressable accessibilityRole="link" onPress={() => !detail && openPlant(plant)} style={styles.action}><Text style={styles.small}>{plant.replies.length} replies</Text></Pressable>
     </View>
     {detail && <View style={styles.options}>
-      <TextInput accessibilityLabel="Write a reply" placeholder="Write a reply…" placeholderTextColor={colors.text.tertiary} value={draft} onChangeText={setDraft} multiline maxLength={2000} style={[styles.option, styles.body]} />
-      <Pressable accessibilityRole="button" disabled={!draft.trim()} accessibilityState={{ disabled: !draft.trim() }}
-        onPress={() => { homeActions.reply(plant.id, draft); setDraft(""); }} style={[styles.option, !draft.trim() && { opacity: 0.5 }]}><Text style={styles.author}>Post reply</Text></Pressable>
+      <TextInput accessibilityLabel="Write a reply" placeholder="Write a reply…" placeholderTextColor={colors.text.tertiary} editable={!pending} value={draft} onChangeText={setDraft} multiline maxLength={2000} style={[styles.option, styles.body]} />
+      <Pressable accessibilityRole="button" disabled={pending || !draft.trim()} accessibilityState={{ disabled: !draft.trim() }}
+        onPress={async () => { if (await homeActions.reply(plant.id, draft)) setDraft(""); }} style={[styles.option, !draft.trim() && { opacity: 0.5 }]}><Text style={styles.author}>Post reply</Text></Pressable>
     </View>}
   </View>;
 }
