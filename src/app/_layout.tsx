@@ -87,6 +87,7 @@ function AppStack() {
       />
       <Stack.Screen name="seedtray/[gardenId]" options={{ headerShown: false }} />
       <Stack.Screen name="collection/[gardenId]" options={{ title: "Collection" }} />
+      <Stack.Screen name="settings" options={{ title: "Settings" }} />
       <Stack.Screen name="poll/[pollId]" options={{ headerShown: false }} />
       <Stack.Screen name="discussion/[discussionId]" options={{ headerShown: false }} />
     </Stack>

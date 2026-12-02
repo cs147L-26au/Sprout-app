@@ -11,6 +11,7 @@ import { typography } from "../../theme/typography";
 import { useHomeData, joinedGardens, homeFeed, gardenSummary, homeActions } from "../../data/homeGardens";
 import { PlantCard, openPlant } from "../../components/PlantCard";
 import { useTourTarget } from "../../tour/useTourTarget";
+import { useActivityBadge } from "../../hooks/usePreferences";
 
 
 export default function HomeScreen() {
@@ -22,6 +23,7 @@ export default function HomeScreen() {
   // Tour targets — purely additive, no visual or behavioral impact.
   const { ref: gardensCardRef, onLayout: gardensCardLayout } = useTourTarget('home-gardens-card');
   const { ref: firstPlantRef, onLayout: firstPlantLayout } = useTourTarget('home-first-plant');
+  const { enabled: badgeEnabled } = useActivityBadge();
 
   const feed = homeFeed(data);
 
@@ -34,7 +36,7 @@ export default function HomeScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="View activity" onPress={() => router.push("/activity")}
           style={({ pressed }) => [styles.bell, pressed && styles.pressed]}>
           <BellIcon color={colors.text.onBrand} size={22} />
-          {data.activity.some(item => !item.read) && <View style={styles.dot} />}
+          {badgeEnabled && data.activity.some(item => !item.read) && <View style={styles.dot} />}
         </Pressable>
       </View>
       <Text accessibilityRole="header" style={styles.title}>Home</Text>
