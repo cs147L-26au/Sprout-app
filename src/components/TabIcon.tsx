@@ -1,5 +1,7 @@
 import { Circle, Path, Polyline, Svg } from "react-native-svg";
 
+type Props = { color: string; size: number };
+
 export function GearIcon({ color, size }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -14,8 +16,6 @@ export function GearIcon({ color, size }: Props) {
     </Svg>
   );
 }
-
-type Props = { color: string; size: number };
 
 export function HomeIcon({ color, size }: Props) {
   return (
