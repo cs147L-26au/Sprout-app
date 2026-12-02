@@ -164,6 +164,12 @@ variable and `npm run server`. The backend currently provides a health check onl
 
 ## Supabase backend
 
+Email/password authentication is implemented as a reusable service, ready for
+future screens. See [auth service and setup](docs/email-password-auth.md) for
+signup/login, email verification, password recovery, and guest conversion.
+Email confirmation is disabled in the hosted project for development. Screens
+and navigation have not changed; the current startup behavior remains below.
+
 The app automatically creates a guest account using Supabase anonymous authentication
 and restores its saved session on later launches. There is no login form.
 Memberships, submissions, replies, votes and reactions are saved in the database.

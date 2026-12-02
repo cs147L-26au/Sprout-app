@@ -39,6 +39,12 @@ without changing lifecycle status. Poll options cannot change once votes exist.
 
 ## App connection
 
+The email/password service is available for future UI integration. See
+[the auth setup guide](../docs/email-password-auth.md) for provider settings,
+confirmation codes, recovery, and preserving existing guest identities. No schema
+change is required. The current app startup described below remains in place
+until login navigation is implemented.
+
 - Enable anonymous sign-ins in Authentication settings. The app restores its saved
   session or creates a guest automatically; no email/password or sign-out UI is used.
   Clearing the session loses access to that identity. Another device gets a new guest.

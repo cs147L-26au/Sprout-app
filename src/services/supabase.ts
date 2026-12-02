@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Platform } from 'react-native';
 import { createClient } from '@supabase/supabase-js';
+import { createAuthService } from './authService';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
@@ -19,9 +20,14 @@ export const supabase = createClient(url, key, {
   },
 });
 
+// Ready for future login/signup screens; importing this has no auth side effects.
+export const authService = createAuthService(supabase);
+
 let guestSessionRequest: Promise<void> | null = null;
 
 // Reuse the saved identity and share startup work across React remounts.
+// Legacy startup only. Replace this call with authService.restoreSession when
+// login navigation is implemented; do not disable hosted guest sign-ins yet.
 export function ensureGuestSession(): Promise<void> {
   return guestSessionRequest ??= (async () => {
     const { data, error } = await supabase.auth.getSession();
