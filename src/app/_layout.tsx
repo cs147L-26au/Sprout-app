@@ -13,6 +13,10 @@ import {
 } from "@expo-google-fonts/host-grotesk";
 import { colors } from "../theme/colors";
 import { fonts } from "../theme/typography";
+import { TourProvider, useTourContext } from "../tour/TourContext";
+import { TourOverlay } from "../tour/TourOverlay";
+import { hasCompletedTour } from "../tour/tourStorage";
+import { homeGardens, useHomeData } from "../data/homeGardens";
 
 void SplashScreen.preventAutoHideAsync().catch(console.warn);
 
@@ -37,6 +41,55 @@ function GlassBackButton() {
   );
 }
 
+// Checks AsyncStorage once after fonts load and starts the tour if unseen.
+function TourStarter() {
+  const { startTour } = useTourContext();
+  const data = useHomeData();
+
+  useEffect(() => {
+    const gardenId = data.joinedIds[0] ?? homeGardens[0]?.id ?? "";
+    hasCompletedTour().then((done) => {
+      if (!done) startTour(gardenId);
+    });
+  // Run once on mount only.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return null;
+}
+
+// Wraps the Stack so it can read tour state via context.
+function AppStack() {
+  const { isActive } = useTourContext();
+  return (
+    <Stack
+      screenOptions={{
+        // Dark green header — same as home screen band
+        headerStyle: { backgroundColor: colors.brand.forest },
+        headerTintColor: colors.text.onBrand,
+        headerTitleStyle: { fontFamily: fonts.semibold, color: colors.text.onBrand },
+        contentStyle: { backgroundColor: colors.bg.page },
+        headerShadowVisible: false,
+        headerLeft: ({ canGoBack }) =>
+          canGoBack ? <GlassBackButton /> : null,
+      }}
+    >
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="activity" options={{ headerShown: false }} />
+      <Stack.Screen name="gardens" options={{ title: "Your gardens" }} />
+      {/* Disable swipe-back while the tour is active so users can't accidentally exit. */}
+      <Stack.Screen
+        name="garden/[gardenId]"
+        options={{ headerShown: false, gestureEnabled: !isActive }}
+      />
+      <Stack.Screen name="seedtray/[gardenId]" options={{ headerShown: false }} />
+      <Stack.Screen name="collection/[gardenId]" options={{ title: "Collection" }} />
+      <Stack.Screen name="poll/[pollId]" options={{ headerShown: false }} />
+      <Stack.Screen name="discussion/[discussionId]" options={{ headerShown: false }} />
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     HostGrotesk_400Regular,
@@ -54,30 +107,14 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <>
+    <TourProvider>
+      {/* Headless: fires first-launch check after fonts are ready. */}
+      <TourStarter />
       <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          // Dark green header — same as home screen band
-          headerStyle: { backgroundColor: colors.brand.forest },
-          headerTintColor: colors.text.onBrand,
-          headerTitleStyle: { fontFamily: fonts.semibold, color: colors.text.onBrand },
-          contentStyle: { backgroundColor: colors.bg.page },
-          headerShadowVisible: false,
-          headerLeft: ({ canGoBack }) =>
-            canGoBack ? <GlassBackButton /> : null,
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="activity" options={{ headerShown: false }} />
-        <Stack.Screen name="gardens" options={{ title: "Your gardens" }} />
-        <Stack.Screen name="garden/[gardenId]" options={{ headerShown: false }} />
-        <Stack.Screen name="seedtray/[gardenId]" options={{ headerShown: false }} />
-        <Stack.Screen name="collection/[gardenId]" options={{ title: "Collection" }} />
-        <Stack.Screen name="poll/[pollId]" options={{ headerShown: false }} />
-        <Stack.Screen name="discussion/[discussionId]" options={{ headerShown: false }} />
-      </Stack>
-    </>
+      <AppStack />
+      {/* Rendered after AppStack so it sits above all navigation screens in z-order. */}
+      <TourOverlay />
+    </TourProvider>
   );
 }
 

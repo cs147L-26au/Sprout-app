@@ -10,6 +10,7 @@ import { typography } from "../../theme/typography";
 
 import { useHomeData, joinedGardens, homeFeed, gardenSummary, homeActions } from "../../data/homeGardens";
 import { PlantCard, openPlant } from "../../components/PlantCard";
+import { useTourTarget } from "../../tour/useTourTarget";
 
 
 export default function HomeScreen() {
@@ -17,6 +18,13 @@ export default function HomeScreen() {
   const pathname = usePathname();
   const data = useHomeData();
   const gardens = joinedGardens(data);
+
+  // Tour targets — purely additive, no visual or behavioral impact.
+  const { ref: gardensCardRef, onLayout: gardensCardLayout } = useTourTarget('home-gardens-card');
+  const { ref: firstPlantRef, onLayout: firstPlantLayout } = useTourTarget('home-first-plant');
+
+  const feed = homeFeed(data);
+
   return <View style={styles.screen}>
     {pathname === "/" && <StatusBar style="light" />}
     <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + 110 }]}>
@@ -30,7 +38,11 @@ export default function HomeScreen() {
         </Pressable>
       </View>
       <Text accessibilityRole="header" style={styles.title}>Home</Text>
-      <View style={styles.gardensCard}>
+      <View
+        ref={gardensCardRef}
+        onLayout={gardensCardLayout}
+        style={styles.gardensCard}
+      >
         <View style={styles.cardHeader}>
           <Text accessibilityRole="header" style={styles.heading}>Your gardens</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push("/gardens")} hitSlop={10} style={styles.seeAll}>
@@ -51,8 +63,16 @@ export default function HomeScreen() {
         </ScrollView>
       </View>
       {gardens.length === 0 && <Pressable onPress={() => router.push("/gardens")} style={styles.card}><Text style={styles.body}>Join a garden to see its updates.</Text></Pressable>}
-      {homeFeed(data).map(plant => <PlantCard key={plant.id} plant={plant} />)}
-      {gardens.length > 0 && homeFeed(data).length === 0 && <Text style={styles.small}>No conversations in your gardens yet.</Text>}
+      {feed.map((plant, i) => (
+        <View
+          key={plant.id}
+          ref={i === 0 ? firstPlantRef : undefined}
+          onLayout={i === 0 ? firstPlantLayout : undefined}
+        >
+          <PlantCard plant={plant} />
+        </View>
+      ))}
+      {gardens.length > 0 && feed.length === 0 && <Text style={styles.small}>No conversations in your gardens yet.</Text>}
     </ScrollView>
   </View>;
 }

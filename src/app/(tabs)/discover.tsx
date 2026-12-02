@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useTourTarget } from "../../tour/useTourTarget";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -62,6 +63,8 @@ export default function DiscoverScreen() {
   const [query, setQuery] = useState("");
   const [activeChip, setActiveChip] = useState("All");
 
+  const { ref: headerRef, onLayout: headerLayout } = useTourTarget('discover-header');
+
   const filtered = useMemo(() => {
     return homeGardens.filter(garden => {
       const cats = gardenCategoryMap.get(garden.id) ?? [];
@@ -87,7 +90,11 @@ export default function DiscoverScreen() {
       <StatusBar style="light" />
 
       {/* Dark green header */}
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
+      <View
+        ref={headerRef}
+        onLayout={headerLayout}
+        style={[styles.header, { paddingTop: insets.top + 10 }]}
+      >
         <Text style={styles.kicker}>Explore gardens near you</Text>
         <Text style={styles.pageTitle}>Discover</Text>
 
