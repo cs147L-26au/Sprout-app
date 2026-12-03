@@ -164,8 +164,15 @@ variable and `npm run server`. The backend currently provides a health check onl
 
 ## Supabase backend
 
-The app automatically creates a guest account using Supabase anonymous authentication
-and restores its saved session on later launches. There is no login form.
+Welcome, email/password login, and a three-step signup are connected to the
+reusable auth service. See [auth service and setup](docs/email-password-auth.md) for
+signup/login, email verification, password recovery, and guest conversion.
+Email confirmation is disabled in the hosted project for development.
+
+The app restores saved sessions and shows Welcome when signed out. It no longer
+creates guest accounts. Existing guests can keep using their saved session or
+explicitly leave it before signup/login. Profile provides sign-out for registered
+accounts. The first-run tour starts after account data loads and is saved per user.
 Memberships, submissions, replies, votes and reactions are saved in the database.
 Mock fixtures remain for tests; the live app reads content and interactions from
 Supabase, including any demo content imported through the seed file.
@@ -177,12 +184,12 @@ key. Restart Expo after changes. The client is in `src/services/supabase.ts`;
 native sign-in sessions use AsyncStorage, while interaction data lives in Supabase.
 Never put a secret or service-role key in Expo public environment variables.
 
-Enable anonymous sign-ins in your Supabase project's Authentication settings.
-A profile is created on first load, using Dominic Cheng as the prototype name
-unless the account already has a name. Starter setup joins Blue Bottle, Boba Guys,
+Enable the Email provider and email signups in Supabase Authentication settings.
+A profile is created on first load using the signup name, with Dominic Cheng as
+the legacy guest fallback. Starter setup joins Blue Bottle, Boba Guys,
 Joe & The Juice, and Ramen Nagi once, so Home opens populated. Existing profiles
-and interactions are preserved. Clearing the saved session loses access to that
-guest identity; another device gets a separate account.
+and interactions are preserved. Registered users can log in on another device
+with the same credentials. Clearing a guest session loses access to that identity.
 
 `supabase/seed.sql` imports the existing demo content and counts: 11 gardens,
 13 ideas across all growth stages, two polls, four replies, and fictional supporters.

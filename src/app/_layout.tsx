@@ -1,7 +1,7 @@
 import { homeStore, useHomeRequest, clearHomeSession } from "../data/homeGardens";
-import { startSupabaseSessionRefresh, supabase, ensureGuestSession } from "../services/supabase";
+import { startSupabaseSessionRefresh, supabase } from "../services/supabase";
 import { createSupabaseGardenService } from "../services/gardenService";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -20,6 +20,11 @@ import { TourProvider, useTourContext } from "../tour/TourContext";
 import { TourOverlay } from "../tour/TourOverlay";
 import { hasCompletedTour } from "../tour/tourStorage";
 import { useHomeData } from "../data/homeGardens";
+import { AuthProvider, useAuth } from "../auth/AuthContext";
+import { AuthFlow } from "../auth/AuthFlow";
+import { AuthButton } from "../auth/AuthUI";
+import { typography } from "../theme/typography";
+import { space } from "../theme/layout";
 
 void SplashScreen.preventAutoHideAsync().catch(console.warn);
 
@@ -45,18 +50,18 @@ function GlassBackButton() {
 }
 
 // Checks AsyncStorage once after fonts load and starts the tour if unseen.
-function TourStarter() {
+function TourStarter({ userId }: { userId: string }) {
   const { startTour } = useTourContext();
   const data = useHomeData();
 
   useEffect(() => {
+    let active = true;
     const gardenId = data.joinedIds[0] ?? data.gardens[0]?.id ?? "";
-    hasCompletedTour().then((done) => {
-      if (!done) startTour(gardenId);
+    hasCompletedTour(userId).then((done) => {
+      if (active && !done) startTour(gardenId);
     });
-  // Run once on mount only.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => { active = false; };
+  }, [userId, startTour]);
 
   return null;
 }
@@ -95,31 +100,6 @@ function AppStack() {
 
 export default function RootLayout() {
   useEffect(startSupabaseSessionRefresh, []);
-  const request = useHomeRequest();
-  const [userId, setUserId] = useState<string | null | undefined>(undefined);
-  const [sessionError, setSessionError] = useState<string | null>(null);
-  const [sessionAttempt, setSessionAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setSessionError(null);
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      // Keep callbacks synchronous; database work runs in the separate effect.
-      setUserId(session?.user.id ?? null);
-      if (event === "SIGNED_OUT") setSessionError("Your session ended. Try again to continue.");
-    });
-    void ensureGuestSession().catch(error => {
-      if (active) setSessionError(error instanceof Error ? error.message : "Unable to start your session.");
-    });
-    return () => { active = false; subscription.unsubscribe(); };
-  }, [sessionAttempt]);
-  useEffect(() => {
-    clearHomeSession();
-    if (userId) {
-      homeStore.setService(createSupabaseGardenService(supabase, userId));
-      void homeStore.load();
-    }
-    return clearHomeSession;
-  }, [userId]);
   const [fontsLoaded, fontError] = useFonts({
     HostGrotesk_400Regular,
     HostGrotesk_500Medium,
@@ -135,24 +115,45 @@ export default function RootLayout() {
   if (fontError) throw fontError;
   if (!fontsLoaded) return null;
 
-  if (!userId) return <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 16 }}>
-    {sessionError ? <>
-      <Text accessibilityRole="alert">{sessionError}</Text>
-      <Pressable accessibilityRole="button" onPress={() => setSessionAttempt(value => value + 1)}><Text>Try again</Text></Pressable>
-    </> : <ActivityIndicator accessibilityLabel="Starting your session" />}
-  </View>;
+  return <AuthProvider><SessionGate /></AuthProvider>;
+}
 
-  if (!request.data || request.data.currentUserId !== userId) return <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 16 }}>
-    {request.loading || !request.error ? <ActivityIndicator accessibilityLabel="Loading gardens" /> : <>
-      <Text accessibilityRole="alert">{request.error ?? "Unable to load gardens."}</Text>
-      <Pressable accessibilityRole="button" onPress={() => homeStore.load()}><Text>Try again</Text></Pressable>
+function GateStatus({ label, error, onRetry }: { label: string; error?: string | null; onRetry: () => void }) {
+  return <View style={styles.gate}>
+    <StatusBar style="dark" />
+    {error ? <>
+      <Text accessibilityRole="alert" style={styles.gateText}>{error}</Text>
+      <AuthButton label="Try again" onPress={onRetry} />
+    </> : <>
+      <ActivityIndicator color={colors.brand.forest} accessibilityLabel={label} />
+      <Text style={styles.gateText}>{label}</Text>
     </>}
   </View>;
+}
+
+function SessionGate() {
+  const { session, canEnterApp, loading, error, retry } = useAuth();
+  const request = useHomeRequest();
+  const userId = canEnterApp ? session?.user.id : null;
+  useEffect(() => {
+    clearHomeSession();
+    if (userId) {
+      homeStore.setService(createSupabaseGardenService(supabase, userId));
+      void homeStore.load();
+    }
+    return clearHomeSession;
+  }, [userId]);
+
+  if (loading || error) return <GateStatus label="Opening Sprout…" error={error} onRetry={retry} />;
+  if (!userId) return <AuthFlow />;
+
+  if (!request.data || request.data.currentUserId !== userId) return <GateStatus
+    label="Loading your gardens…" error={request.loading ? null : request.error} onRetry={() => { void homeStore.load(); }} />;
 
   return (
-    <TourProvider>
+    <TourProvider key={userId} userId={userId}>
       {/* Headless: fires first-launch check after fonts are ready. */}
-      <TourStarter />
+      <TourStarter userId={userId} />
       <StatusBar style="light" />
       <AppStack />
       {/* TourOverlay sits above all navigation screens in z-order. */}
@@ -170,6 +171,9 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  gate: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.lg,
+    padding: space.screen, backgroundColor: colors.bg.page },
+  gateText: { ...typography.body, color: colors.text.secondary, textAlign: 'center' },
   backOuter: {
     marginLeft: 4,
     shadowColor: "#000",

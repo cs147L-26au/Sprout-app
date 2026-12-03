@@ -1,0 +1,39 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Sprout">
+<path id="Vector" d="M111 27H97V41H111V27Z" fill="#8DBA55"/>
+<path id="Vector_2" d="M125 27H111V41H125V27Z" fill="#8DBA55"/>
+<path id="Vector_3" d="M97 41H83V55H97V41Z" fill="#8DBA55"/>
+<path id="Vector_4" d="M111 41H97V55H111V41Z" fill="#8DBA55"/>
+<path id="Vector_5" d="M125 41H111V55H125V41Z" fill="#8DBA55"/>
+<path id="Vector_6" d="M139 41H125V55H139V41Z" fill="#6E9E3F"/>
+<path id="Vector_7" d="M55 55H41V69H55V55Z" fill="#8DBA55"/>
+<path id="Vector_8" d="M69 55H55V69H69V55Z" fill="#8DBA55"/>
+<path id="Vector_9" d="M97 55H83V69H97V55Z" fill="#5E8C3A"/>
+<path id="Vector_10" d="M111 55H97V69H111V55Z" fill="#6E9E3F"/>
+<path id="Vector_11" d="M125 55H111V69H125V55Z" fill="#6E9E3F"/>
+<path id="Vector_12" d="M139 55H125V69H139V55Z" fill="#4C7A2E"/>
+<path id="Vector_13" d="M41 69H27V83H41V69Z" fill="#8DBA55"/>
+<path id="Vector_14" d="M55 69H41V83H55V69Z" fill="#8DBA55"/>
+<path id="Vector_15" d="M69 69H55V83H69V69Z" fill="#8DBA55"/>
+<path id="Vector_16" d="M83 69H69V83H83V69Z" fill="#6E9E3F"/>
+<path id="Vector_17" d="M97 69H83V83H97V69Z" fill="#5E8C3A"/>
+<path id="Vector_18" d="M41 83H27V97H41V83Z" fill="#6E9E3F"/>
+<path id="Vector_19" d="M55 83H41V97H55V83Z" fill="#6E9E3F"/>
+<path id="Vector_20" d="M69 83H55V97H69V83Z" fill="#4C7A2E"/>
+<path id="Vector_21" d="M83 83H69V97H83V83Z" fill="#5E8C3A"/>
+<path id="Vector_22" d="M97 83H83V97H97V83Z" fill="#5E8C3A"/>
+<path id="Vector_23" d="M125 83H111V97H125V83Z" fill="#8DBA55"/>
+<path id="Vector_24" d="M139 83H125V97H139V83Z" fill="#8DBA55"/>
+<path id="Vector_25" d="M97 97H83V111H97V97Z" fill="#5E8C3A"/>
+<path id="Vector_26" d="M111 97H97V111H111V97Z" fill="#8DBA55"/>
+<path id="Vector_27" d="M125 97H111V111H125V97Z" fill="#8DBA55"/>
+<path id="Vector_28" d="M139 97H125V111H139V97Z" fill="#8DBA55"/>
+<path id="Vector_29" d="M153 97H139V111H153V97Z" fill="#6E9E3F"/>
+<path id="Vector_30" d="M97 111H83V125H97V111Z" fill="#5E8C3A"/>
+<path id="Vector_31" d="M111 111H97V125H111V111Z" fill="#6E9E3F"/>
+<path id="Vector_32" d="M125 111H111V125H125V111Z" fill="#6E9E3F"/>
+<path id="Vector_33" d="M139 111H125V125H139V111Z" fill="#4C7A2E"/>
+<path id="Vector_34" d="M97 125H83V139H97V125Z" fill="#5E8C3A"/>
+<path id="Vector_35" d="M97 139H83V153H97V139Z" fill="#5E8C3A"/>
+</g>
+</svg>
