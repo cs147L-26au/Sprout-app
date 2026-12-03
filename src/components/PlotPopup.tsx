@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { homeActions, personName, useHomeData, type Plant } from "../data/homeGardens";
@@ -16,13 +16,11 @@ export function PlotPopup({ plantId, visible, onClose, onOpenPlant }: {
   plantId: string | null; visible: boolean; onClose: () => void; onOpenPlant: (plant: Plant) => void;
 }) {
   const data = useHomeData();
-  const [fullStory, setFullStory] = useState(false);
   const [watering, setWatering] = useState(false);
   const [optimisticWater, setOptimisticWater] = useState<boolean | null>(null);
   const plant = data.plants.find(p => p.id === plantId);
   const idea = data.ideas.find(i => i.id === plantId);
   const garden = data.gardens.find(g => g.id === plant?.restaurantId);
-  useEffect(() => { if (visible) setFullStory(false); }, [plantId, visible]);
   if (!plant) return null;
   const bloomed = plant.kind === "discussion" && plant.status === "implemented";
   const watered = optimisticWater ?? data.watered.includes(plant.id);
@@ -50,22 +48,12 @@ export function PlotPopup({ plantId, visible, onClose, onOpenPlant }: {
         {bloomed ? "Bloomed" : "Planted"}{stageDate ? ` ${dateLabel(stageDate)}` : ""} · Suggested by {author}
       </AppText>}
       {!!plant.ownerStory && <View style={styles.note}>
-        <AppText numberOfLines={fullStory ? undefined : metrics.storyPreviewLines} ellipsizeMode="tail">
+        <AppText numberOfLines={metrics.storyPreviewLines} ellipsizeMode="tail">
           <AppText style={styles.strong}>{garden?.name}: </AppText>{plant.ownerStory}
         </AppText>
       </View>}
-      {fullStory && idea && <View style={styles.story}>
-        <AppText style={styles.heading}>How it grew</AppText>
-        <AppText style={styles.meta}>Suggested {dateLabel(idea.createdAt)} by {author}</AppText>
-        {idea.selectedAt && <AppText style={styles.meta}>Planted {dateLabel(idea.selectedAt)}</AppText>}
-        {idea.implementedAt && <AppText style={styles.meta}>Bloomed {dateLabel(idea.implementedAt)}</AppText>}
-        {plant.replies.map(reply => <View key={reply.id} style={styles.note}>
-          <AppText style={styles.strong}>{personName(data, reply.authorId)}</AppText>
-          <AppText>{reply.text}</AppText>
-        </View>)}
-      </View>}
-      {bloomed ? <Button label={fullStory ? "Done" : "See the full story"}
-        onPress={fullStory ? onClose : () => setFullStory(true)} /> : <View style={styles.actions}>
+      {bloomed ? <Button label="See the full story"
+        onPress={() => { onClose(); onOpenPlant(plant); }} /> : <View style={styles.actions}>
         {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={watered ? "Remove water" : "Water plant"}
           accessibilityState={{ selected: watered, disabled: watering }} disabled={watering} onPress={() => { void water(); }}
           style={[styles.water, watered && styles.watered]}>
@@ -88,10 +76,8 @@ const styles = StyleSheet.create({
   badge: { alignSelf: "flex-end", backgroundColor: colors.bg.inset, borderRadius: radius.inner, padding: space.sm },
   title: { ...typography.title, color: colors.text.primary },
   meta: { ...typography.small, color: colors.text.secondary },
-  heading: { ...typography.heading, color: colors.text.accent },
   strong: { ...typography.bodyStrong },
   note: { backgroundColor: colors.bg.inset, borderRadius: radius.inner, padding: space.md, gap: space.xs },
-  story: { gap: space.md },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   water: { minHeight: metrics.buttonHeight, justifyContent: "center", padding: space.sm, borderRadius: radius.inner, backgroundColor: colors.bg.inset,
     flexDirection: "row", alignItems: "center", gap: space.xs },

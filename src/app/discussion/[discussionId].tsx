@@ -45,6 +45,8 @@ export default function DiscussionScreen() {
   }
 
   const isWatered = data.watered.includes(plant.id);
+  const idea = data.ideas.find(item => item.id === plant.id);
+  const dateLabel = (date: string) => new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const currentUser = data.users.find(u => u.id === data.currentUserId);
 
   const handlePost = async () => {
@@ -97,6 +99,11 @@ export default function DiscussionScreen() {
                     Planted by {garden?.name ?? "Garden"}
                   </AppText>
                   <AppText style={styles.title}>{plant.title}</AppText>
+                  {!!plant.ownerStory && <View style={styles.ownerNote}>
+                    <AppText style={styles.replyText}>
+                      <AppText style={styles.author}>{garden?.name}: </AppText>{plant.ownerStory}
+                    </AppText>
+                  </View>}
 
                   {/* Water button */}
                   <Pressable
@@ -129,6 +136,13 @@ export default function DiscussionScreen() {
                   </View>
                 </View>
               </View>
+
+              {plant.status === "implemented" && idea && <View style={styles.card}>
+                <AppText style={styles.cardTitle}>How it grew</AppText>
+                <AppText style={styles.plantedBy}>Suggested {dateLabel(idea.createdAt)} by {personName(data, idea.authorId)}</AppText>
+                {idea.selectedAt && <AppText style={styles.plantedBy}>Planted {dateLabel(idea.selectedAt)}</AppText>}
+                {idea.implementedAt && <AppText style={styles.plantedBy}>Bloomed {dateLabel(idea.implementedAt)}</AppText>}
+              </View>}
 
               {/* Replies card */}
               <View style={styles.card}>
@@ -283,6 +297,7 @@ const styles = StyleSheet.create({
   },
 
   // Replies card
+  ownerNote: { backgroundColor: colors.bg.inset, borderRadius: radius.inner, padding: space.md },
   card: { backgroundColor: colors.bg.card, borderRadius: radius.card, padding: 16, gap: 12 },
   cardTitle: { ...typography.heading, color: colors.text.primary },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
