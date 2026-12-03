@@ -105,26 +105,15 @@ export default function DiscussionScreen() {
                     </AppText>
                   </View>}
 
-                  {/* Water button */}
-                  <Pressable
-                    disabled={plant.status === "implemented"}
-                    onPress={() => homeActions.water(plant.id)}
-                    style={styles.waterBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={isWatered ? "Remove water" : "Water this idea"}
-                  >
-                    <WaterIcon color={isWatered ? colors.state.positive : colors.text.secondary} filled={isWatered} size={iconSize.row} />
-                    <AppText style={[styles.waterCount, isWatered && styles.waterCountActive]}>
-                      {plant.waters}
-                    </AppText>
-                  </Pressable>
-
                   {/* Stats row */}
                   <View style={styles.statsRow}>
-                    <View style={styles.statItem}>
+                    <Pressable style={styles.statItem} hitSlop={space.sm}
+                      disabled={plant.status === "implemented"} onPress={() => homeActions.water(plant.id)}
+                      accessibilityRole="button" accessibilityLabel={isWatered ? "Remove water" : "Water this idea"}
+                      accessibilityState={{ selected: isWatered }}>
                       <WaterIcon color={isWatered ? colors.state.positive : colors.text.secondary} filled={isWatered} size={iconSize.stat} />
                       <AppText style={[styles.statText, isWatered && styles.waterCountActive]}>{plant.waters}</AppText>
-                    </View>
+                    </Pressable>
                     <View style={styles.statDot} />
                     <View style={styles.statItem}>
                       <CommentIcon color={colors.text.secondary} size={iconSize.stat} />
@@ -268,15 +257,6 @@ const styles = StyleSheet.create({
   plantedBy: { ...typography.small, color: colors.text.secondary },
   title: { ...typography.display, color: colors.text.primary },
 
-  // Water button
-  waterBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-  },
-  waterCount: { ...typography.body, color: colors.text.secondary },
   waterCountActive: { color: colors.state.positive, fontFamily: typography.bodyStrong.fontFamily },
 
   // Stats row
