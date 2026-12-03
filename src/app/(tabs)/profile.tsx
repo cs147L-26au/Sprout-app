@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useHomeData, homeActions } from '../../data/homeGardens';
-import { SeedRow } from '../../components/SeedRow';
-import { GearIcon } from '../../components/TabIcon';
+import { SvgXml } from 'react-native-svg';
+import { useHomeData } from '../../data/homeGardens';
+import { plantSvg } from '../../data/plantSvg';
 import { useProfileName } from '../../hooks/useProfileName';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
+
+type SeedFilter = 'All' | 'In tray' | 'Growing' | 'Bloomed';
+const FILTERS: SeedFilter[] = ['All', 'In tray', 'Growing', 'Bloomed'];
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -18,10 +20,22 @@ export default function ProfileScreen() {
   const { name, setName } = useProfileName(user?.name ?? 'You');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const [filter, setFilter] = useState<SeedFilter>('All');
 
   const mySeeds = data.seeds.filter(s => s.authorId === data.currentUserId);
-  const upvotesReceived = mySeeds.reduce((n, s) => n + s.upvotes, 0);
-  const watersGiven = data.watered.length;
+  const plantedCount = data.plants.filter(p => data.joinedIds.includes(p.restaurantId)).length;
+  const bloomedCount = data.blooms.filter(b => data.joinedIds.includes(b.restaurantId)).length;
+
+  const bloomTitles = new Set(data.blooms.map(b => b.title.toLowerCase()));
+  const plantTitles = new Set(data.plants.map(p => p.title.toLowerCase()));
+  const seedStatus = (text: string): SeedFilter => {
+    const t = text.toLowerCase();
+    if (bloomTitles.has(t)) return 'Bloomed';
+    if (plantTitles.has(t)) return 'Growing';
+    return 'In tray';
+  };
+
+  const visibleSeeds = filter === 'All' ? mySeeds : mySeeds.filter(s => seedStatus(s.text) === filter);
 
   function startEdit() { setDraft(name); setEditing(true); }
   function saveEdit() { void setName(draft); setEditing(false); }
@@ -30,27 +44,12 @@ export default function ProfileScreen() {
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + 110 }]}
-      >
-        <View style={[styles.band, { height: insets.top + 190 }]} />
 
-        {/* Top row: kicker + gear */}
-        <View style={styles.topRow}>
-          <Text style={styles.kicker}>Your space</Text>
-          <Pressable
-            onPress={() => router.push('/settings')}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Open settings"
-          >
-            <GearIcon color={colors.text.onBrand} size={22} />
-          </Pressable>
-        </View>
+      {/* Green header — same pattern as Home/Discover */}
+      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
+        <Text style={styles.kicker}>Profile</Text>
 
-        {/* Avatar + name + edit */}
-        <View style={styles.profileHeader}>
+        <View style={styles.profileRow}>
           <View style={styles.avatar}>
             <Text style={styles.initials}>{user?.initials ?? '??'}</Text>
           </View>
@@ -72,11 +71,7 @@ export default function ProfileScreen() {
             )}
             {editing ? (
               <View style={styles.editActions}>
-                <Pressable
-                  onPress={saveEdit}
-                  style={styles.saveBtn}
-                  accessibilityRole="button"
-                >
+                <Pressable onPress={saveEdit} style={styles.saveBtn} accessibilityRole="button">
                   <Text style={styles.saveBtnLabel}>Save</Text>
                 </Pressable>
                 <Pressable onPress={cancelEdit} accessibilityRole="button" hitSlop={8}>
@@ -90,85 +85,118 @@ export default function ProfileScreen() {
             )}
           </View>
         </View>
+      </View>
 
-        {/* Impact */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Your impact</Text>
-          <View style={styles.statsRow}>
-            <View style={styles.stat}>
-              <Text style={styles.statNum}>{mySeeds.length}</Text>
-              <Text style={styles.statLabel}>Seeds{'\n'}submitted</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.stat}>
-              <Text style={styles.statNum}>{upvotesReceived}</Text>
-              <Text style={styles.statLabel}>Upvotes{'\n'}received</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.stat}>
-              <Text style={styles.statNum}>{watersGiven}</Text>
-              <Text style={styles.statLabel}>Ideas{'\n'}watered</Text>
+      {/* White content wrapper — same pattern as Discover/poll/discussion */}
+      <View style={[styles.contentWrapper, { marginBottom: Math.max(insets.bottom, 12) + 64 }]}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Stats card */}
+          <View style={styles.card}>
+            <View style={styles.statsRow}>
+              <View style={styles.stat}>
+                <Text style={styles.statNum}>{mySeeds.length}</Text>
+                <Text style={styles.statLabel}>Seeds{'\n'}sent</Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.stat}>
+                <Text style={styles.statNum}>{plantedCount}</Text>
+                <Text style={styles.statLabel}>Planted</Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.stat}>
+                <Text style={styles.statNum}>{bloomedCount}</Text>
+                <Text style={styles.statLabel}>Bloomed</Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        {/* My seeds */}
-        <View style={styles.card}>
-          <View style={styles.cardTitleRow}>
-            <Text style={styles.cardTitle}>My seeds</Text>
-            {mySeeds.length > 0 && (
-              <View style={styles.countPill}>
-                <Text style={styles.countText}>{mySeeds.length}</Text>
-              </View>
+          {/* Your seeds */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Your seeds</Text>
+
+            <View style={styles.chips}>
+              {FILTERS.map(f => (
+                <Pressable
+                  key={f}
+                  onPress={() => setFilter(f)}
+                  style={[styles.chip, filter === f && styles.chipActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: filter === f }}
+                >
+                  <Text style={[styles.chipText, filter === f && styles.chipTextActive]}>{f}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {visibleSeeds.length === 0 ? (
+              <Text style={styles.emptyText}>
+                {filter === 'All'
+                  ? "Submit your first idea in any garden's seed tray."
+                  : `No ${filter.toLowerCase()} seeds yet.`}
+              </Text>
+            ) : (
+              visibleSeeds.map((seed, i) => {
+                const status = seedStatus(seed.text);
+                const garden = data.gardens.find(g => g.id === seed.restaurantId);
+                const svgKey = status === 'Bloomed' ? 'budding' : status === 'Growing' ? 'growing' : 'seed';
+                return (
+                  <View key={seed.id}>
+                    {i > 0 && <View style={styles.separator} />}
+                    <View style={styles.seedRow}>
+                      <View style={styles.seedTile}>
+                        <SvgXml xml={plantSvg[svgKey]} width={32} height={40} />
+                      </View>
+                      <View style={styles.seedCopy}>
+                        <Text style={styles.seedText} numberOfLines={2}>{seed.text}</Text>
+                        <Text style={styles.seedMeta} numberOfLines={1}>
+                          {garden?.name ?? 'Garden'}
+                          {status !== 'In tray' && (
+                            <Text style={status === 'Bloomed' ? styles.bloomBadge : styles.growBadge}>
+                              {' · '}{status}
+                            </Text>
+                          )}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })
             )}
           </View>
-          {mySeeds.length === 0 ? (
-            <Text style={styles.emptyText}>
-              Submit your first idea in any garden's seed tray.
-            </Text>
-          ) : (
-            mySeeds.map((seed, i) => (
-              <View key={seed.id}>
-                {i > 0 && <View style={styles.separator} />}
-                <SeedRow
-                  seed={seed}
-                  data={data}
-                  onUpvote={() => homeActions.upvoteSeed(seed.id)}
-                />
-              </View>
-            ))
-          )}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.brand.forest },
-  scroll: { flex: 1, backgroundColor: colors.bg.page },
-  content: { paddingHorizontal: 20, gap: 14 },
-  band: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.brand.forest },
-  topRow: { height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  kicker: { ...typography.small, color: colors.text.onBrand },
-  iconBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: colors.glass.fill,
-    alignItems: 'center', justifyContent: 'center',
+
+  // Green header
+  header: {
+    backgroundColor: colors.brand.forest,
+    paddingHorizontal: 20,
+    paddingBottom: 28,
+    gap: 14,
   },
-  pressed: { opacity: 0.65 },
-  profileHeader: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingBottom: 6 },
+  kicker: { ...typography.small, color: colors.text.onBrandSecondary },
+  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: {
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: colors.state.positiveBg,
+    width: 72, height: 72, borderRadius: 36,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)',
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  initials: { ...typography.titleSmall, color: colors.state.positive },
-  nameBlock: { flex: 1, gap: 6 },
-  displayName: { ...typography.title, color: colors.text.onBrand },
+  initials: { ...typography.title, color: colors.text.onBrand },
+  nameBlock: { flex: 1, gap: 4 },
+  displayName: { ...typography.display, color: colors.text.onBrand },
   nameInput: {
-    ...typography.title,
+    ...typography.display,
     color: colors.text.onBrand,
     borderBottomWidth: 1,
     borderBottomColor: colors.glass.strong,
@@ -182,19 +210,54 @@ const styles = StyleSheet.create({
   saveBtnLabel: { ...typography.smallStrong, color: colors.text.onBrand },
   cancelLabel: { ...typography.small, color: colors.text.onBrandSecondary },
   editLabel: { ...typography.small, color: colors.text.onBrandSecondary },
-  card: { backgroundColor: colors.bg.card, padding: 16, borderRadius: 12, gap: 12 },
-  cardTitle: { ...typography.heading, color: colors.text.accent },
-  cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  countPill: {
-    backgroundColor: colors.state.positiveBg,
-    borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2,
+
+  // White content wrapper (same pattern as Discover)
+  contentWrapper: {
+    flex: 1,
+    backgroundColor: colors.bg.page,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    marginTop: -24,
+    overflow: 'hidden',
   },
-  countText: { ...typography.caption, color: colors.state.positive },
+  scroll: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 20, gap: 14 },
+
+  // Cards
+  card: { backgroundColor: colors.bg.card, borderRadius: 16, padding: 16, gap: 12 },
+  cardTitle: { ...typography.heading, color: colors.text.primary },
+
+  // Stats
   statsRow: { flexDirection: 'row', alignItems: 'center' },
   stat: { flex: 1, alignItems: 'center', gap: 4 },
   statNum: { ...typography.stat, color: colors.text.primary },
   statLabel: { ...typography.small, color: colors.text.secondary, textAlign: 'center' },
   statDivider: { width: 1, height: 48, backgroundColor: colors.separator },
-  separator: { height: 1, backgroundColor: colors.separator, marginHorizontal: -16 },
+
+  // Filter chips
+  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  chip: {
+    paddingHorizontal: 14, paddingVertical: 7,
+    borderRadius: 20, backgroundColor: colors.bg.inset,
+  },
+  chipActive: { backgroundColor: colors.brand.forest },
+  chipText: { ...typography.smallStrong, color: colors.text.secondary },
+  chipTextActive: { color: colors.text.onBrand },
+
+  // Seed rows
+  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
+  seedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  seedTile: {
+    width: 44, height: 52, borderRadius: 10,
+    backgroundColor: colors.bg.inset,
+    alignItems: 'center', justifyContent: 'center',
+    flexShrink: 0,
+  },
+  seedCopy: { flex: 1, gap: 3 },
+  seedText: { ...typography.bodyStrong, color: colors.text.primary },
+  seedMeta: { ...typography.small, color: colors.text.secondary },
+  bloomBadge: { ...typography.small, color: colors.state.bloom },
+  growBadge: { ...typography.small, color: colors.state.positive },
+
   emptyText: { ...typography.body, color: colors.text.secondary },
 });
