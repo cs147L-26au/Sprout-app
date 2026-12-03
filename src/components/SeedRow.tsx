@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AppText } from "./AppText";
+import { colors, typography, radius } from "../theme";
+import { Pressable, StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { plantSvg } from "../data/plantSvg";
 import { UpvoteIcon } from "./TabIcon";
-import { colors } from "../theme/colors";
-import { typography } from "../theme/typography";
 import { personName, type HomeState, type Seed } from "../data/homeGardens";
 
 export function relativeTime(iso: string): string {
@@ -38,10 +38,10 @@ export function SeedRow({ seed, data, onUpvote }: Props) {
         <SvgXml xml={plantSvg.seed} width={28} height={34} />
       </View>
       <View style={styles.copy}>
-        <Text style={styles.text} numberOfLines={3}>{seed.text}</Text>
+        <AppText style={styles.text} numberOfLines={3}>{seed.text}</AppText>
         <View style={styles.metaRow}>
-          {isOwn && <View style={styles.youTag}><Text style={styles.youText}>You</Text></View>}
-          <Text style={styles.meta}>{metaText}</Text>
+          {isOwn && <View style={styles.youTag}><AppText style={styles.youText}>You</AppText></View>}
+          <AppText style={styles.meta}>{metaText}</AppText>
         </View>
       </View>
       <Pressable
@@ -52,7 +52,7 @@ export function SeedRow({ seed, data, onUpvote }: Props) {
         accessibilityState={{ selected: voted }}
       >
         <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} size={18} />
-        <Text style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>{seed.upvotes}</Text>
+        <AppText style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>{seed.upvotes}</AppText>
       </Pressable>
     </View>
   );
@@ -61,10 +61,10 @@ export function SeedRow({ seed, data, onUpvote }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", paddingVertical: 12, gap: 12 },
   tile: { width: 36, height: 44, alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  copy: { flex: 1, gap: 4 },
+  copy: { flex: 1, minWidth: 0, gap: 4 },
   text: { ...typography.body, color: colors.text.primary },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  youTag: { backgroundColor: colors.state.positiveBg, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
+  youTag: { backgroundColor: colors.state.positiveBg, borderRadius: radius.full, paddingHorizontal: 6, paddingVertical: 2 },
   youText: { ...typography.caption, color: colors.state.positive },
   meta: { ...typography.small, color: colors.text.secondary, flexShrink: 1 },
   upvote: { alignItems: "center", gap: 2, paddingHorizontal: 4, paddingVertical: 8, minWidth: 36 },

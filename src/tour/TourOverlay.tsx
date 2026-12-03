@@ -1,9 +1,10 @@
+import { AppText } from "../components/AppText";
+import { colors, typography, radius } from "../theme";
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -12,8 +13,6 @@ import { Svg, Path } from 'react-native-svg';
 import { SvgXml } from 'react-native-svg';
 import { useTourContext } from './TourContext';
 import { plantSvg } from '../data/plantSvg';
-import { colors } from '../theme/colors';
-import { typography } from '../theme/typography';
 
 // ---------------------------------------------------------------------------
 // Spotlight path helpers
@@ -65,8 +64,8 @@ function Dots({ total, current }: { total: number; current: number }) {
 
 const dotStyles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 5, alignItems: 'center' },
-  dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: colors.border },
-  active: { width: 14, borderRadius: 3.5, backgroundColor: colors.text.accent },
+  dot: { width: 7, height: 7, borderRadius: radius.full, backgroundColor: colors.border },
+  active: { width: 14, borderRadius: radius.full, backgroundColor: colors.text.accent },
 });
 
 // ---------------------------------------------------------------------------
@@ -227,7 +226,7 @@ export function TourOverlay() {
           pointerEvents="none"
         >
           <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
-            <Path d={dimPath} fill="rgba(10, 18, 10, 0.50)" fillRule="evenodd" />
+            <Path d={dimPath} fill={colors.overlay.tourSpotlight} fillRule="evenodd" />
           </Svg>
         </Animated.View>
       </Animated.View>
@@ -256,14 +255,14 @@ export function TourOverlay() {
 
           <View style={styles.titleCol}>
             <Dots total={steps.length} current={stepIndex} />
-            <Text style={styles.title} numberOfLines={2}>
+            <AppText style={styles.title} numberOfLines={2}>
               {currentStep?.title ?? ''}
-            </Text>
+            </AppText>
           </View>
         </View>
 
         {/* Body */}
-        <Text style={styles.body}>{currentStep?.body ?? ''}</Text>
+        <AppText style={styles.body}>{currentStep?.body ?? ''}</AppText>
 
         {/* Button row */}
         <View style={styles.btnRow}>
@@ -274,7 +273,7 @@ export function TourOverlay() {
             accessibilityRole="button"
             accessibilityLabel="Skip tour"
           >
-            <Text style={styles.skipLabel}>Skip</Text>
+            <AppText style={styles.skipLabel}>Skip</AppText>
           </Pressable>
 
           <View style={styles.navBtns}>
@@ -286,7 +285,7 @@ export function TourOverlay() {
                 accessibilityRole="button"
                 accessibilityLabel="Previous step"
               >
-                <Text style={styles.backLabel}>‹ Back</Text>
+                <AppText style={styles.backLabel}>‹ Back</AppText>
               </Pressable>
             )}
 
@@ -296,9 +295,9 @@ export function TourOverlay() {
               accessibilityRole="button"
               accessibilityLabel={isLastStep ? 'Get started' : 'Next step'}
             >
-              <Text style={styles.nextLabel}>
+              <AppText style={styles.nextLabel}>
                 {isLastStep ? 'Get started' : 'Next ›'}
-              </Text>
+              </AppText>
             </Pressable>
           </View>
         </View>
@@ -314,17 +313,17 @@ export function TourOverlay() {
 const styles = StyleSheet.create({
   // Faint always-on dim — provides context even before the spotlight fades in.
   baseDim: {
-    backgroundColor: 'rgba(10, 18, 10, 0.18)',
+    backgroundColor: colors.overlay.tourBase,
   },
 
   // Card
   card: {
     position: 'absolute',
     backgroundColor: colors.bg.card,
-    borderRadius: 20,
+    borderRadius: radius.inner,
     padding: 16,
     gap: 12,
-    shadowColor: '#000',
+    shadowColor: colors.shadow.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.22,
     shadowRadius: 20,
@@ -340,14 +339,14 @@ const styles = StyleSheet.create({
   artBlock: {
     width: 52,
     height: 62,
-    borderRadius: 12,
+    borderRadius: radius.card,
     backgroundColor: colors.state.positiveBg,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   titleCol: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     gap: 6,
     paddingTop: 2,
   },
@@ -360,7 +359,7 @@ const styles = StyleSheet.create({
   body: {
     ...typography.body,
     color: colors.text.secondary,
-    lineHeight: 22,
+    lineHeight: typography.heading.lineHeight,
   },
 
   // Buttons
@@ -370,7 +369,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   skipBtn: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     paddingVertical: 10,
     paddingRight: 8,
   },
@@ -386,7 +385,7 @@ const styles = StyleSheet.create({
   backBtn: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: radius.inner,
     backgroundColor: colors.bg.inset,
   },
   backLabel: {
@@ -396,7 +395,7 @@ const styles = StyleSheet.create({
   nextBtn: {
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: radius.inner,
     backgroundColor: colors.brand.forest,
   },
   nextLabel: {

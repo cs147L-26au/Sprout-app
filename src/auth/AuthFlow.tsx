@@ -1,11 +1,10 @@
+import { AppText, AppTextInput } from "../components/AppText";
+import { colors, typography, space } from "../theme";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { authService } from '../services/supabase';
-import { colors } from '../theme/colors';
-import { typography } from '../theme/typography';
-import { space } from '../theme/layout';
 import { useAuth } from './AuthContext';
 import { AuthBack, AuthButton, AuthError, AuthField, SproutBrand } from './AuthUI';
 
@@ -49,8 +48,8 @@ export function AuthFlow() {
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
-  const lastNameInput = useRef<ComponentRef<typeof TextInput>>(null);
+  const passwordInput = useRef<ComponentRef<typeof AppTextInput>>(null);
+  const lastNameInput = useRef<ComponentRef<typeof AppTextInput>>(null);
   const isGuest = !!session?.user.is_anonymous;
 
   const go = useCallback((next: Step) => {
@@ -126,24 +125,24 @@ export function AuthFlow() {
         {isWelcome ? <>
           <View style={styles.welcomeHero}>
             <SproutBrand />
-            <Text accessibilityRole="header" style={styles.welcomeTitle}>Grow local, together.</Text>
-            <Text style={styles.welcomeDescription}>Discover places, share feedback, and help your community grow.</Text>
+            <AppText accessibilityRole="header" style={styles.welcomeTitle}>Grow local, together.</AppText>
+            <AppText style={styles.welcomeDescription}>Discover places, share feedback, and help your community grow.</AppText>
           </View>
           <View style={styles.welcomeActions}>
             <AuthButton label="Get Started" onPress={() => begin('email')} />
             <Pressable accessibilityRole="button" accessibilityLabel="Already have an account? Log in" onPress={() => begin('login')} style={styles.link}>
-              <Text style={styles.small}>Already have an account? <Text style={styles.linkText}>Log in</Text></Text>
+              <AppText style={styles.small}>Already have an account? <AppText style={styles.linkText}>Log in</AppText></AppText>
             </Pressable>
             {isGuest && <Pressable accessibilityRole="button" onPress={continueGuest} style={styles.link}>
-              <Text style={styles.linkText}>Continue existing guest session</Text>
+              <AppText style={styles.linkText}>Continue existing guest session</AppText>
             </Pressable>}
           </View>
         </> : <>
           <AuthBack onPress={back} disabled={busy} />
           <View style={styles.form}>
             <View style={styles.heading}>
-              <Text accessibilityRole="header" style={styles.title}>{title?.[0]}</Text>
-              <Text style={styles.description}>{title?.[1]}</Text>
+              <AppText accessibilityRole="header" style={styles.title}>{title?.[0]}</AppText>
+              <AppText style={styles.description}>{title?.[1]}</AppText>
             </View>
             <View style={styles.fields}>
               {(step === 'email' || step === 'login') && <AuthField label="Email" placeholder="you@example.com" value={email} onChangeText={editEmail}
@@ -168,7 +167,7 @@ export function AuthFlow() {
                 </View>
                 <AuthError message={errors.name ?? null} />
               </>}
-              {step === 'confirmation' && <Text style={styles.email}>{email.trim()}</Text>}
+              {step === 'confirmation' && <AppText style={styles.email}>{email.trim()}</AppText>}
             </View>
             <View style={styles.actions}>
               <AuthError message={error} />
@@ -176,10 +175,10 @@ export function AuthFlow() {
                 : <AuthButton label={label} onPress={() => void submit()} disabled={empty} busy={busy} />}
               {step === 'guest' && <AuthButton label="Keep using guest" onPress={continueGuest} secondary disabled={busy} />}
               {step === 'login' && <Pressable accessibilityRole="button" onPress={() => begin('email')} disabled={busy} style={styles.link}>
-                <Text style={styles.small}>New to Sprout? <Text style={styles.linkText}>Create an account</Text></Text>
+                <AppText style={styles.small}>New to Sprout? <AppText style={styles.linkText}>Create an account</AppText></AppText>
               </Pressable>}
               {step === 'name' && !!error && <Pressable accessibilityRole="button" onPress={() => go('login')} style={styles.link}>
-                <Text style={styles.linkText}>Already have an account? Log in</Text>
+                <AppText style={styles.linkText}>Already have an account? Log in</AppText>
               </Pressable>}
             </View>
           </View>
@@ -190,9 +189,9 @@ export function AuthFlow() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.page },
+  screen: { flex: 1, minWidth: 0, backgroundColor: colors.bg.page },
   scroll: { flexGrow: 1, paddingHorizontal: space.screen, alignItems: 'center' },
-  content: { flex: 1, width: '100%', maxWidth: 480 },
+  content: { flex: 1, minWidth: 0, width: '100%', maxWidth: 480 },
   welcomeHero: { alignItems: 'center', paddingTop: space.section, paddingBottom: space.xxl },
   welcomeTitle: { ...typography.display, color: colors.text.accent, textAlign: 'center', marginTop: space.section },
   welcomeDescription: { ...typography.body, color: colors.text.secondary, textAlign: 'center', marginTop: space.md, maxWidth: 300 },
@@ -203,7 +202,7 @@ const styles = StyleSheet.create({
   description: { ...typography.body, color: colors.text.secondary },
   fields: { marginTop: space.xl, gap: space.lg },
   nameRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  nameField: { flex: 1 },
+  nameField: { flex: 1, minWidth: 0 },
   actions: { marginTop: space.section, gap: space.md, paddingBottom: space.xl },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm },
   small: { ...typography.small, color: colors.text.secondary, textAlign: 'center' },

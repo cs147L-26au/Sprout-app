@@ -5,6 +5,8 @@ export type Membership = { userId: string; gardenId: string; joinedAt: string; l
 export type Idea = {
   id: string; gardenId: string; authorId: string; text: string; createdAt: string;
   flowerStyle: string;
+  ownerStory?: string;
+  photoUrl?: string;
 } & (
   | { status: "seed"; selectedAt: null; implementedAt: null }
   | { status: "selected"; selectedAt: string; implementedAt: null }
@@ -36,6 +38,7 @@ export type Reply = { id: string; authorId: string; text: string; createdAt: str
 export type Option = { id: string; label: string; votes: number };
 export type Plant = {
   id: string; restaurantId: string; title: string; replies: Reply[];
+  ownerStory?: string; photoUrl?: string;
 } & ({ kind: "poll"; options: Option[] } | { kind: "discussion"; waters: number; status: "selected" | "implemented"; flowerStyle: string });
 export type Activity = { id: string; text: string; createdAt: string; plantId: string; read: boolean };
 export type Seed = { id: string; restaurantId: string; createdAt: string; text: string; authorId: string; upvotes: number };

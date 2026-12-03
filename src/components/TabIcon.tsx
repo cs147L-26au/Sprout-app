@@ -1,4 +1,5 @@
 import { Circle, Path, Polyline, Svg } from "react-native-svg";
+import { Image } from "react-native";
 
 type Props = { color: string; size: number };
 
@@ -107,17 +108,17 @@ export function ChevronRightIcon({ color, size }: Props) {
 }
 
 export function UpvoteIcon({ color, size }: Props) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 4L4 12H8V20H16V12H20L12 4Z"
-        stroke={color}
-        strokeWidth={1.75}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
+  return <WaterIcon color={color} size={size} />;
+}
+
+export function WaterIcon({ color, size }: Props) {
+  return <Image source={require("../../assets/icons/water.png")} accessible={false}
+    resizeMode="contain" style={{ width: size, height: size, tintColor: color }} />;
+}
+
+export function CommentIcon({ color, size }: Props) {
+  return <Image source={require("../../assets/icons/reply.png")} accessible={false}
+    resizeMode="contain" style={{ width: size, height: size, tintColor: color }} />;
 }
 
 export function ChevronDownIcon({ color, size }: Props) {

@@ -23,8 +23,6 @@ export function useTourTarget(
 ) {
   const { isActive, waitingForTarget, registerTarget, unregisterTarget } = useTourContext();
   const viewRef = useRef<ViewRef | null>(null);
-  // y relative to the scroll-content container (from onLayout); used for scrollTo.
-  const layoutYRef = useRef(0);
 
   const measure = useCallback(() => {
     viewRef.current?.measureInWindow((x, y, width, height) => {
@@ -34,10 +32,9 @@ export function useTourTarget(
     });
   }, [id, registerTarget]);
 
-  // Store the layout-relative y, then trigger an initial measurement.
+  // Layout y is relative to the immediate parent, which may be nested in a card.
   const onLayout = useCallback(
-    (e: LayoutChangeEvent) => {
-      layoutYRef.current = e.nativeEvent.layout.y;
+    (_e: LayoutChangeEvent) => {
       requestAnimationFrame(measure);
     },
     [measure],
@@ -56,10 +53,14 @@ export function useTourTarget(
       const isBelow = y + height > screenH * 0.82;
 
       if ((isAbove || isBelow) && scrollViewRef?.current) {
-        const scrollY = Math.max(0, layoutYRef.current - 120);
-        scrollViewRef.current.scrollTo({ y: scrollY, animated: true });
-        // Re-measure after the scroll animation settles.
-        setTimeout(measure, 380);
+        const scroll = scrollViewRef.current;
+        const content = scroll.getInnerViewRef();
+        content?.measureInWindow((_contentX: number, contentY: number) => {
+          const scrollY = Math.max(0, y - contentY - 120);
+          scroll.scrollTo({ y: scrollY, animated: true });
+          // Re-measure after the scroll animation settles.
+          setTimeout(measure, 380);
+        });
       } else {
         measure();
       }

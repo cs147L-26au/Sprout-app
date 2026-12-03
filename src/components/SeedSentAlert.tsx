@@ -1,8 +1,8 @@
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { AppText } from "./AppText";
+import { colors, typography, radius } from "../theme";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { plantSvg } from "../data/plantSvg";
-import { colors } from "../theme/colors";
-import { typography } from "../theme/typography";
 
 type Props = {
   visible: boolean;
@@ -23,10 +23,10 @@ export function SeedSentAlert({ visible, gardenName, onViewTray, onDone }: Props
 
           {/* Copy */}
           <View style={styles.copy}>
-            <Text style={styles.title}>Seed sent to {gardenName}</Text>
-            <Text style={styles.body}>
+            <AppText style={styles.title}>Seed sent to {gardenName}</AppText>
+            <AppText style={styles.body}>
               It's in the seed tray now. If {gardenName} plants it, you'll get a notification and people can start watering and replying.
-            </Text>
+            </AppText>
           </View>
 
           {/* Buttons */}
@@ -36,14 +36,14 @@ export function SeedSentAlert({ visible, gardenName, onViewTray, onDone }: Props
               style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Text style={styles.secondaryLabel}>View seed tray</Text>
+              <AppText style={styles.secondaryLabel}>View seed tray</AppText>
             </Pressable>
             <Pressable
               onPress={onDone}
               style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Text style={styles.primaryLabel}>Done</Text>
+              <AppText style={styles.primaryLabel}>Done</AppText>
             </Pressable>
           </View>
         </View>
@@ -54,7 +54,7 @@ export function SeedSentAlert({ visible, gardenName, onViewTray, onDone }: Props
 
 const styles = StyleSheet.create({
   backdrop: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     backgroundColor: colors.overlay.scrim,
     alignItems: "center",
     justifyContent: "center",
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.bg.card,
-    borderRadius: 24,
+    borderRadius: radius.popup,
     padding: 24,
     width: "100%",
     gap: 16,
@@ -74,23 +74,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.state.positiveBg,
-    borderRadius: 16,
+    borderRadius: radius.card,
   },
   copy: { gap: 8, alignItems: "center" },
   title: { ...typography.title, color: colors.text.primary, textAlign: "center" },
-  body: { ...typography.body, color: colors.text.secondary, textAlign: "center", lineHeight: 22 },
+  body: { ...typography.body, color: colors.text.secondary, textAlign: "center", lineHeight: typography.heading.lineHeight },
   buttons: { flexDirection: "row", gap: 12, width: "100%" },
   secondaryBtn: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: radius.card,
     backgroundColor: colors.bg.inset,
     alignItems: "center",
   },
   primaryBtn: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: radius.card,
     backgroundColor: colors.brand.forest,
     alignItems: "center",
   },

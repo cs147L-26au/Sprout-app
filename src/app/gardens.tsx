@@ -1,20 +1,13 @@
+import { AppText, AppTextInput } from "../components/AppText";
+import { colors, typography, radius } from "../theme";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  Image,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Photo } from "../components/Photo";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { joinedGardens, useHomeData, gardenSummary } from "../data/homeGardens";
 import { gardenImages } from "../data/gardenImages";
 import { SearchIcon, ChevronRightIcon } from "../components/TabIcon";
-import { colors } from "../theme/colors";
-import { typography } from "../theme/typography";
 
 export default function GardensScreen() {
   const data = useHomeData();
@@ -29,7 +22,7 @@ export default function GardensScreen() {
       <View style={styles.searchSection}>
         <View style={styles.searchRow}>
           <SearchIcon color={colors.text.tertiary} size={18} />
-          <TextInput
+          <AppTextInput
             accessibilityLabel="Search your gardens"
             placeholder="Search your gardens"
             placeholderTextColor={colors.text.tertiary}
@@ -49,11 +42,11 @@ export default function GardensScreen() {
         {/* Joined gardens card */}
         <View style={styles.card}>
           {joined.length === 0 ? (
-            <Text style={styles.empty}>
+            <AppText style={styles.empty}>
               {query
                 ? "No gardens match your search."
                 : "You haven't joined any gardens yet."}
-            </Text>
+            </AppText>
           ) : (
             joined.map((garden, i) => {
               const summary = gardenSummary(data, garden.id);
@@ -71,19 +64,11 @@ export default function GardensScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Open ${garden.name}`}
                   >
-                    {gardenImages[garden.id] ? (
-                      <Image
-                        source={gardenImages[garden.id]}
-                        style={styles.photo}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <View style={styles.photo} />
-                    )}
+                    <Photo source={gardenImages[garden.id]} style={styles.photo} />
                     <View style={styles.rowText}>
-                      <Text style={styles.gardenName}>{garden.name}</Text>
-                      <Text style={styles.statusLine}>{summary.update}</Text>
-                      <Text style={styles.statusLine}>{summary.blooms}</Text>
+                      <AppText style={styles.gardenName} numberOfLines={1} ellipsizeMode="tail">{garden.name}</AppText>
+                      <AppText style={styles.statusLine}>{summary.update}</AppText>
+                      <AppText style={styles.statusLine}>{summary.blooms}</AppText>
                     </View>
                     <ChevronRightIcon color={colors.text.tertiary} size={18} />
                   </Pressable>
@@ -99,7 +84,7 @@ export default function GardensScreen() {
             style={({ pressed }) => [styles.findRow, pressed && styles.pressed]}
             accessibilityRole="button"
           >
-            <Text style={styles.findLabel}>Find more gardens</Text>
+            <AppText style={styles.findLabel}>Find more gardens</AppText>
             <ChevronRightIcon color={colors.text.tertiary} size={18} />
           </Pressable>
         </View>
@@ -109,7 +94,7 @@ export default function GardensScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.page },
+  screen: { flex: 1, minWidth: 0, backgroundColor: colors.bg.page },
 
   // Dark green search area (extends header)
   searchSection: {
@@ -122,25 +107,25 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.bg.card,
-    borderRadius: 14,
+    borderRadius: radius.card,
     paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 8,
   },
   searchInput: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     ...typography.body,
     color: colors.text.primary,
   },
 
   // Scroll
-  scroll: { flex: 1 },
+  scroll: { flex: 1, minWidth: 0 },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
 
   // Gardens card
   card: {
     backgroundColor: colors.bg.card,
-    borderRadius: 16,
+    borderRadius: radius.card,
     overflow: "hidden",
   },
   separator: {
@@ -160,11 +145,11 @@ const styles = StyleSheet.create({
   photo: {
     width: 56,
     height: 56,
-    borderRadius: 10,
+    borderRadius: radius.inner,
     overflow: "hidden",
     backgroundColor: colors.bg.inset,
   },
-  rowText: { flex: 1, gap: 2 },
+  rowText: { flex: 1, minWidth: 0, gap: 2 },
   gardenName: { ...typography.bodyStrong, color: colors.text.primary },
   statusLine: { ...typography.small, color: colors.text.secondary },
   pressed: { opacity: 0.65 },

@@ -31,6 +31,7 @@ export function projectHome(db: Database, userId: string, activity: Activity[] =
       options: p.options.map(o => ({ ...o, votes: db.pollVotes.filter(v => v.pollId === p.id && v.optionId === o.id).length })) })),
     ...db.ideas.filter(i => i.status !== "seed").map(i => ({ id: i.id, restaurantId: i.gardenId, title: i.text, kind: "discussion" as const,
       status: i.status as "selected" | "implemented", flowerStyle: i.flowerStyle, replies: replies(i.id),
+      ownerStory: i.ownerStory, photoUrl: i.photoUrl,
       waters: db.reactions.filter(r => r.kind === "water" && r.ideaId === i.id).length })),
   ];
   const feedIds = plants.filter(p => p.kind === "poll" || p.status === "selected").map(p => p.id);
@@ -206,7 +207,8 @@ export function createSupabaseGardenService(client: import('@supabase/supabase-j
       gardens: gardens.map(r => ({ id: r.id, name: r.name, categories: r.categories, price: r.price, description: r.description, photoUrl: r.photo_url })),
       memberships: memberships.map(r => ({ userId: r.user_id, gardenId: r.garden_id, joinedAt: r.joined_at, lastVisitedAt: r.last_visited_at })),
       ideas: ideas.map(r => ({ id: r.id, gardenId: r.garden_id, authorId: r.author_id, text: r.text, status: r.status,
-        createdAt: r.created_at, selectedAt: r.selected_at, implementedAt: r.implemented_at, flowerStyle: r.flower_style })),
+        createdAt: r.created_at, selectedAt: r.selected_at, implementedAt: r.implemented_at, flowerStyle: r.flower_style,
+        ownerStory: r.owner_story ?? undefined, photoUrl: r.photo_url ?? undefined })),
       polls: polls.map(r => ({ id: r.id, gardenId: r.garden_id, question: r.question, options: r.options, createdAt: r.created_at, closesAt: r.closes_at })),
       pollVotes: votes.map(r => ({ userId: r.user_id, pollId: r.poll_id, optionId: r.option_id, updatedAt: r.updated_at })),
       replies: replies.map(r => ({ id: r.id, authorId: r.author_id, text: r.text, createdAt: r.created_at, ideaId: r.idea_id, pollId: r.poll_id })),
