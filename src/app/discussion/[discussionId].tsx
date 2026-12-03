@@ -113,7 +113,7 @@ export default function DiscussionScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={isWatered ? "Remove water" : "Water this idea"}
                   >
-                    <WaterIcon color={isWatered ? colors.text.accent : colors.text.secondary} size={iconSize.row} />
+                    <WaterIcon color={isWatered ? colors.state.positive : colors.text.secondary} filled={isWatered} size={iconSize.row} />
                     <AppText style={[styles.waterLabel, isWatered && styles.waterLabelActive]}>
                       {plant.status === "implemented" ? "Implemented · Bloomed" : isWatered ? "You watered this" : "Water this idea"}
                     </AppText>
@@ -125,8 +125,8 @@ export default function DiscussionScreen() {
                   {/* Stats row */}
                   <View style={styles.statsRow}>
                     <View style={styles.statItem}>
-                      <WaterIcon color={isWatered ? colors.text.accent : colors.text.secondary} size={iconSize.stat} />
-                      <AppText style={styles.statText}>{plant.waters}</AppText>
+                      <WaterIcon color={isWatered ? colors.state.positive : colors.text.secondary} filled={isWatered} size={iconSize.stat} />
+                      <AppText style={[styles.statText, isWatered && styles.waterCountActive]}>{plant.waters}</AppText>
                     </View>
                     <View style={styles.statDot} />
                     <View style={styles.statItem}>
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   waterBtnActive: { backgroundColor: colors.state.positiveBg },
-  waterLabel: { ...typography.body, color: colors.text.primary, flex: 1, minWidth: 0 },
+  waterLabel: { ...typography.body, color: colors.text.secondary, flex: 1, minWidth: 0 },
   waterLabelActive: { color: colors.state.positive },
   waterCount: { ...typography.bodyStrong, color: colors.text.secondary },
   waterCountActive: { color: colors.state.positive },

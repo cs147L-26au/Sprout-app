@@ -57,8 +57,8 @@ export function PlotPopup({ plantId, visible, onClose, onOpenPlant }: {
         {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={watered ? "Remove water" : "Water plant"}
           accessibilityState={{ selected: watered, disabled: watering }} disabled={watering} onPress={() => { void water(); }}
           style={[styles.water, watered && styles.watered]}>
-          <WaterIcon color={watered ? colors.text.accent : colors.text.secondary} size={iconSize.row} />
-          <AppText style={styles.waterText}>{count}</AppText>
+          <WaterIcon color={watered ? colors.state.positive : colors.text.secondary} filled={watered} size={iconSize.row} />
+          <AppText style={[styles.waterText, watered && styles.waterTextActive]}>{count}</AppText>
         </Pressable>}
         <Button style={styles.openButton} label={plant.kind === "poll" ? "Open poll" : "Open discussion"}
           onPress={() => { onClose(); onOpenPlant(plant); }} />
@@ -82,6 +82,7 @@ const styles = StyleSheet.create({
   water: { minHeight: metrics.buttonHeight, justifyContent: "center", padding: space.sm, borderRadius: radius.inner, backgroundColor: colors.bg.inset,
     flexDirection: "row", alignItems: "center", gap: space.xs },
   watered: { backgroundColor: colors.state.positiveBg },
-  waterText: { ...typography.smallStrong, color: colors.text.accent },
+  waterText: { ...typography.smallStrong, color: colors.text.secondary },
+  waterTextActive: { color: colors.state.positive },
   openButton: { flex: 1, minWidth: 0 },
 });

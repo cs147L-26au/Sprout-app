@@ -110,10 +110,10 @@ export function UpvoteIcon({ color, size }: Props) {
   return <WaterIcon color={color} size={size} />;
 }
 
-export function WaterIcon({ color, size }: Props) {
+export function WaterIcon({ color, size, filled = false }: Props & { filled?: boolean }) {
   return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path d="M12 2c0 5-7 7-7 13a7 7 0 0 0 14 0c0-6-7-8-7-13Z"
-      stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      fill={filled ? color : "none"} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
   </Svg>;
 }
 
