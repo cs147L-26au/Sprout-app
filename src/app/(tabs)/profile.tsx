@@ -3,9 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { SvgXml } from 'react-native-svg';
+import { router } from 'expo-router';
 import { useHomeData } from '../../data/homeGardens';
 import { plantSvg } from '../../data/plantSvg';
 import { useProfileName } from '../../hooks/useProfileName';
+import { ChevronRightIcon } from '../../components/TabIcon';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 
@@ -25,6 +27,7 @@ export default function ProfileScreen() {
   const mySeeds = data.seeds.filter(s => s.authorId === data.currentUserId);
   const plantedCount = data.plants.filter(p => data.joinedIds.includes(p.restaurantId)).length;
   const bloomedCount = data.blooms.filter(b => data.joinedIds.includes(b.restaurantId)).length;
+  const joinedGardens = data.joinedIds.map(id => data.gardens.find(g => g.id === id)).filter(Boolean) as typeof data.gardens;
 
   const bloomTitles = new Set(data.blooms.map(b => b.title.toLowerCase()));
   const plantTitles = new Set(data.plants.map(p => p.title.toLowerCase()));
@@ -45,10 +48,9 @@ export default function ProfileScreen() {
     <View style={styles.screen}>
       <StatusBar style="light" />
 
-      {/* Green header — same pattern as Home/Discover */}
+      {/* Green header */}
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <Text style={styles.kicker}>Profile</Text>
-
         <View style={styles.profileRow}>
           <View style={styles.avatar}>
             <Text style={styles.initials}>{user?.initials ?? '??'}</Text>
@@ -63,7 +65,6 @@ export default function ProfileScreen() {
                 maxLength={40}
                 returnKeyType="done"
                 onSubmitEditing={saveEdit}
-                accessibilityLabel="Edit your name"
                 selectionColor={colors.glass.strong}
               />
             ) : (
@@ -71,30 +72,31 @@ export default function ProfileScreen() {
             )}
             {editing ? (
               <View style={styles.editActions}>
-                <Pressable onPress={saveEdit} style={styles.saveBtn} accessibilityRole="button">
+                <Pressable onPress={saveEdit} style={styles.saveBtn}>
                   <Text style={styles.saveBtnLabel}>Save</Text>
                 </Pressable>
-                <Pressable onPress={cancelEdit} accessibilityRole="button" hitSlop={8}>
+                <Pressable onPress={cancelEdit} hitSlop={8}>
                   <Text style={styles.cancelLabel}>Cancel</Text>
                 </Pressable>
               </View>
             ) : (
-              <Pressable onPress={startEdit} accessibilityRole="button" hitSlop={8}>
-                <Text style={styles.editLabel}>Edit profile</Text>
+              <Pressable onPress={startEdit} hitSlop={8}>
+                <Text style={styles.editLabel}>Edit name</Text>
               </Pressable>
             )}
           </View>
         </View>
       </View>
 
-      {/* White content wrapper — same pattern as Discover/poll/discussion */}
-      <View style={[styles.contentWrapper, { marginBottom: Math.max(insets.bottom, 12) + 64 }]}>
+      {/* White content */}
+      <View style={styles.contentWrapper}>
         <ScrollView
           style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 110 }]}
           showsVerticalScrollIndicator={false}
         >
-          {/* Stats card */}
+
+          {/* Stats */}
           <View style={styles.card}>
             <View style={styles.statsRow}>
               <View style={styles.stat}>
@@ -114,24 +116,43 @@ export default function ProfileScreen() {
             </View>
           </View>
 
+          {/* Joined gardens */}
+          {joinedGardens.length > 0 && (
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Your gardens</Text>
+              {joinedGardens.map((garden, i) => (
+                <View key={garden.id}>
+                  {i > 0 && <View style={styles.separator} />}
+                  <Pressable
+                    onPress={() => router.push({ pathname: '/garden/[gardenId]', params: { gardenId: garden.id } })}
+                    style={({ pressed }) => [styles.gardenRow, pressed && styles.pressed]}
+                  >
+                    <View style={styles.gardenDot} />
+                    <View style={styles.gardenCopy}>
+                      <Text style={styles.gardenName}>{garden.name}</Text>
+                      <Text style={styles.gardenCats} numberOfLines={1}>{garden.categories}</Text>
+                    </View>
+                    <ChevronRightIcon color={colors.text.tertiary} size={16} />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          )}
+
           {/* Your seeds */}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Your seeds</Text>
-
             <View style={styles.chips}>
               {FILTERS.map(f => (
                 <Pressable
                   key={f}
                   onPress={() => setFilter(f)}
                   style={[styles.chip, filter === f && styles.chipActive]}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: filter === f }}
                 >
                   <Text style={[styles.chipText, filter === f && styles.chipTextActive]}>{f}</Text>
                 </Pressable>
               ))}
             </View>
-
             {visibleSeeds.length === 0 ? (
               <Text style={styles.emptyText}>
                 {filter === 'All'
@@ -148,7 +169,7 @@ export default function ProfileScreen() {
                     {i > 0 && <View style={styles.separator} />}
                     <View style={styles.seedRow}>
                       <View style={styles.seedTile}>
-                        <SvgXml xml={plantSvg[svgKey]} width={32} height={40} />
+                        <SvgXml xml={plantSvg[svgKey]} width={30} height={38} />
                       </View>
                       <View style={styles.seedCopy}>
                         <Text style={styles.seedText} numberOfLines={2}>{seed.text}</Text>
@@ -167,6 +188,30 @@ export default function ProfileScreen() {
               })
             )}
           </View>
+
+          {/* Settings */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Settings</Text>
+            {[
+              { label: 'Notifications', onPress: () => {} },
+              { label: 'Help & feedback', onPress: () => {} },
+              { label: 'Sign out', onPress: () => {}, destructive: true },
+            ].map((item, i) => (
+              <View key={item.label}>
+                {i > 0 && <View style={styles.separator} />}
+                <Pressable
+                  onPress={item.onPress}
+                  style={({ pressed }) => [styles.settingsRow, pressed && styles.pressed]}
+                >
+                  <Text style={[styles.settingsLabel, item.destructive && styles.destructive]}>
+                    {item.label}
+                  </Text>
+                  {!item.destructive && <ChevronRightIcon color={colors.text.tertiary} size={16} />}
+                </Pressable>
+              </View>
+            ))}
+          </View>
+
         </ScrollView>
       </View>
     </View>
@@ -176,42 +221,38 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.brand.forest },
 
-  // Green header
   header: {
     backgroundColor: colors.brand.forest,
     paddingHorizontal: 20,
     paddingBottom: 28,
-    gap: 14,
+    gap: 16,
   },
   kicker: { ...typography.small, color: colors.text.onBrandSecondary },
-  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+
+  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: {
-    width: 72, height: 72, borderRadius: 36,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)',
+    width: 64, height: 64, borderRadius: 32,
+    backgroundColor: colors.state.positiveBg,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  initials: { ...typography.title, color: colors.text.onBrand },
+  initials: { ...typography.titleSmall, color: colors.state.positive },
   nameBlock: { flex: 1, gap: 4 },
-  displayName: { ...typography.display, color: colors.text.onBrand },
+  displayName: { ...typography.title, color: colors.text.onBrand },
   nameInput: {
-    ...typography.display,
-    color: colors.text.onBrand,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.glass.strong,
+    ...typography.title, color: colors.text.onBrand,
+    borderBottomWidth: 1, borderBottomColor: colors.glass.strong,
     paddingVertical: 2,
   },
   editActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   saveBtn: {
     backgroundColor: colors.glass.fill,
-    paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8,
+    paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8,
   },
   saveBtnLabel: { ...typography.smallStrong, color: colors.text.onBrand },
   cancelLabel: { ...typography.small, color: colors.text.onBrandSecondary },
   editLabel: { ...typography.small, color: colors.text.onBrandSecondary },
 
-  // White content wrapper (same pattern as Discover)
   contentWrapper: {
     flex: 1,
     backgroundColor: colors.bg.page,
@@ -221,43 +262,46 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 20, gap: 14 },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 20, gap: 12 },
 
-  // Cards
   card: { backgroundColor: colors.bg.card, borderRadius: 16, padding: 16, gap: 12 },
   cardTitle: { ...typography.heading, color: colors.text.primary },
+  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
+  pressed: { opacity: 0.65 },
 
-  // Stats
   statsRow: { flexDirection: 'row', alignItems: 'center' },
   stat: { flex: 1, alignItems: 'center', gap: 4 },
   statNum: { ...typography.stat, color: colors.text.primary },
   statLabel: { ...typography.small, color: colors.text.secondary, textAlign: 'center' },
   statDivider: { width: 1, height: 48, backgroundColor: colors.separator },
 
-  // Filter chips
+  gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  gardenDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.state.positiveBg, flexShrink: 0 },
+  gardenCopy: { flex: 1 },
+  gardenName: { ...typography.bodyStrong, color: colors.text.primary },
+  gardenCats: { ...typography.small, color: colors.text.secondary },
+
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip: {
-    paddingHorizontal: 14, paddingVertical: 7,
-    borderRadius: 20, backgroundColor: colors.bg.inset,
-  },
+  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: colors.bg.inset },
   chipActive: { backgroundColor: colors.brand.forest },
   chipText: { ...typography.smallStrong, color: colors.text.secondary },
   chipTextActive: { color: colors.text.onBrand },
 
-  // Seed rows
-  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
   seedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   seedTile: {
     width: 44, height: 52, borderRadius: 10,
     backgroundColor: colors.bg.inset,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0,
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   seedCopy: { flex: 1, gap: 3 },
   seedText: { ...typography.bodyStrong, color: colors.text.primary },
   seedMeta: { ...typography.small, color: colors.text.secondary },
   bloomBadge: { ...typography.small, color: colors.state.bloom },
   growBadge: { ...typography.small, color: colors.state.positive },
+
+  settingsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 },
+  settingsLabel: { ...typography.body, color: colors.text.primary },
+  destructive: { color: colors.state.destructive },
 
   emptyText: { ...typography.body, color: colors.text.secondary },
 });
