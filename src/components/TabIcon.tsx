@@ -106,8 +106,8 @@ export function ChevronRightIcon({ color, size }: Props) {
   );
 }
 
-export function UpvoteIcon({ color, size }: Props) {
-  return <WaterIcon color={color} size={size} />;
+export function UpvoteIcon({ color, size, filled = false }: Props & { filled?: boolean }) {
+  return <WaterIcon color={color} size={size} filled={filled} />;
 }
 
 export function WaterIcon({ color, size, filled = false }: Props & { filled?: boolean }) {

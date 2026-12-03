@@ -45,12 +45,12 @@ export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: bo
       <View style={styles.flex}><AppText style={styles.author}>{personName(data, item.authorId)}</AppText><AppText style={styles.body}>{item.text}</AppText></View>
     </View>)}
     <View style={styles.row}>
-      {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={`${watered ? "Remove water" : "Water"}. ${plant.waters} waters`} accessibilityState={{ selected: watered }} disabled={plant.status === "implemented"} onPress={() => homeActions.water(plant.id)} style={[styles.action, styles.waterAction, watered && styles.selected]}>
+      {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={`${watered ? "Remove water" : "Water"}. ${plant.waters} waters`} accessibilityState={{ selected: watered }} disabled={plant.status === "implemented"} onPress={() => homeActions.water(plant.id)} style={[styles.action, styles.waterAction]}>
         <WaterIcon color={watered ? colors.state.positive : colors.text.secondary} filled={watered} size={iconSize.row} />
         <AppText style={[styles.waterCount, watered && styles.waterCountActive]}>{plant.waters}</AppText>
       </Pressable>}
       <Pressable accessibilityRole="link" accessibilityLabel={`${plant.replies.length} replies`} onPress={() => !detail && openPlant(plant)} style={styles.action}>
-        <CommentIcon color={colors.text.tertiary} size={iconSize.row} />
+        <CommentIcon color={colors.text.secondary} size={iconSize.row} />
         <AppText style={styles.small}>{plant.replies.length}</AppText>
       </Pressable>
     </View>
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   avatar: { backgroundColor: colors.state.positiveBg, borderRadius: radius.card, width: 28, height: 28, alignItems: "center", justifyContent: "center" },
   initials: { ...typography.caption, color: colors.state.positive },
   action: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4, flexDirection: "row", alignItems: "center", gap: space.xs },
-  waterAction: { backgroundColor: colors.bg.inset, borderRadius: radius.inner, paddingHorizontal: space.sm },
-  waterCount: { ...typography.smallStrong, color: colors.text.secondary },
-  waterCountActive: { color: colors.state.positive },
+  waterAction: { paddingHorizontal: space.sm },
+  waterCount: { ...typography.small, color: colors.text.secondary },
+  waterCountActive: { color: colors.state.positive, fontFamily: typography.smallStrong.fontFamily },
 });

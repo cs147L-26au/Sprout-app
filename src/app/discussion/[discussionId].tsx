@@ -109,14 +109,11 @@ export default function DiscussionScreen() {
                   <Pressable
                     disabled={plant.status === "implemented"}
                     onPress={() => homeActions.water(plant.id)}
-                    style={[styles.waterBtn, isWatered && styles.waterBtnActive]}
+                    style={styles.waterBtn}
                     accessibilityRole="button"
                     accessibilityLabel={isWatered ? "Remove water" : "Water this idea"}
                   >
                     <WaterIcon color={isWatered ? colors.state.positive : colors.text.secondary} filled={isWatered} size={iconSize.row} />
-                    <AppText style={[styles.waterLabel, isWatered && styles.waterLabelActive]}>
-                      {plant.status === "implemented" ? "Implemented · Bloomed" : isWatered ? "You watered this" : "Water this idea"}
-                    </AppText>
                     <AppText style={[styles.waterCount, isWatered && styles.waterCountActive]}>
                       {plant.waters}
                     </AppText>
@@ -130,7 +127,7 @@ export default function DiscussionScreen() {
                     </View>
                     <View style={styles.statDot} />
                     <View style={styles.statItem}>
-                      <CommentIcon color={colors.text.tertiary} size={iconSize.stat} />
+                      <CommentIcon color={colors.text.secondary} size={iconSize.stat} />
                       <AppText style={styles.statText}>{plant.replies.length}</AppText>
                     </View>
                   </View>
@@ -174,7 +171,7 @@ export default function DiscussionScreen() {
                             accessibilityLabel={`Upvote. ${reply.upvotes} votes`}
                             accessibilityState={{ selected: voted }}
                           >
-                            <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} size={16} />
+                            <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} filled={voted} size={16} />
                             <AppText style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>
                               {reply.upvotes}
                             </AppText>
@@ -276,16 +273,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: colors.bg.inset,
-    borderRadius: radius.inner,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
-  waterBtnActive: { backgroundColor: colors.state.positiveBg },
-  waterLabel: { ...typography.body, color: colors.text.secondary, flex: 1, minWidth: 0 },
-  waterLabelActive: { color: colors.state.positive },
-  waterCount: { ...typography.bodyStrong, color: colors.text.secondary },
-  waterCountActive: { color: colors.state.positive },
+  waterCount: { ...typography.body, color: colors.text.secondary },
+  waterCountActive: { color: colors.state.positive, fontFamily: typography.bodyStrong.fontFamily },
 
   // Stats row
   statsRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 2 },
@@ -320,7 +312,7 @@ const styles = StyleSheet.create({
     minWidth: 32, flexShrink: 0,
   },
   upvoteCount: { ...typography.caption, color: colors.text.secondary },
-  upvoteCountActive: { color: colors.state.positive },
+  upvoteCountActive: { color: colors.state.positive, fontFamily: typography.smallStrong.fontFamily },
 
   // Composer
   composer: {

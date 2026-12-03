@@ -51,7 +51,7 @@ export function SeedRow({ seed, data, onUpvote }: Props) {
         accessibilityLabel={`Upvote. ${seed.upvotes} votes`}
         accessibilityState={{ selected: voted }}
       >
-        <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} size={18} />
+        <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} filled={voted} size={18} />
         <AppText style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>{seed.upvotes}</AppText>
       </Pressable>
     </View>
@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   meta: { ...typography.small, color: colors.text.secondary, flexShrink: 1 },
   upvote: { alignItems: "center", gap: 2, paddingHorizontal: 4, paddingVertical: 8, minWidth: 36 },
   upvoteCount: { ...typography.caption, color: colors.text.secondary },
-  upvoteCountActive: { color: colors.state.positive },
+  upvoteCountActive: { color: colors.state.positive, fontFamily: typography.smallStrong.fontFamily },
 });
