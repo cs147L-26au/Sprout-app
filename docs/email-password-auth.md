@@ -1,10 +1,17 @@
 # Email and password authentication
 
-The auth service is ready for UI integration. This branch adds no screens or
-navigation changes. Email confirmation was disabled in the hosted project for
-development on 2026-12-02. The existing app still starts
-with `ensureGuestSession()`; removing that call before adding a signed-out screen
-would leave new users at the loading screen.
+The app restores the saved Supabase session on startup. Signed-out users see
+Welcome, with email/password login and a three-step signup (email → password →
+name). Email confirmation was disabled in the hosted project for development on
+2026-12-02, so new accounts enter the app immediately. Startup no longer creates
+anonymous accounts.
+
+`src/auth/AuthFlow.tsx` retains the earlier Figma onboarding layout and uses the
+Final Design System's original pixel sprout, back icon, Host Grotesk type,
+semantic colors, 20-point side padding, and 52-point buttons with 12-point corners.
+Passwords stay in component memory and are cleared on successful submission or
+when switching between signup and login. The signup request runs only after the
+name step, so abandoning an earlier step does not create an account.
 
 `src/services/authService.ts` contains the UI-independent implementation.
 `src/services/supabase.ts` exports `authService`, bound to the existing Supabase
@@ -31,7 +38,7 @@ New passwords must have at least eight characters; Supabase may enforce a strict
 project policy. Existing passwords are accepted at login without applying the new
 password minimum. Passwords are never trimmed, logged, or persisted by this
 service. Input mistakes throw `AuthInputError`; Supabase errors retain their
-`code` and `status` so the eventual UI can handle expired codes, unconfirmed
+`code` and `status` so the UI can handle expired codes, unconfirmed
 emails, invalid credentials, and rate limits.
 
 `restoreSession()` is client session state, not a replacement for server-side
@@ -55,10 +62,10 @@ setup below is for enabling those flows and preparing for rollout.
    accepts the configured 6–10 digit code. A confirmation-link-only template
    cannot be used with the code entry method. Use an appropriate configured
    mail sender for the intended test recipients; hosted mail limits still apply.
-4. Keep anonymous sign-ins enabled while the current app still calls
-   `ensureGuestSession()`. Disable new anonymous sign-ins only when the UI has
-   switched to registered accounts. Disabling guest creation does not convert
-   existing guests or revoke their existing database permissions.
+4. The app no longer calls `signInAnonymously()`. New anonymous sign-ins can be
+   disabled after older app versions have switched to registered accounts.
+   Disabling guest creation does not convert existing guests or revoke their
+   existing database permissions. No hosted setting is changed by this UI update.
 
 Code verification avoids needing a deep-link route for testing. If the future UI
 uses email links instead, construct the service with `emailRedirectTo` and
@@ -71,7 +78,25 @@ References: [password authentication](https://supabase.com/docs/guides/auth/pass
 [email templates](https://supabase.com/docs/guides/auth/auth-email-templates), and
 [OTP configuration](https://supabase.com/docs/guides/local-development/cli/config#auth.email.otp_length).
 
-## Flows for the eventual UI
+## UI integration
+
+`AuthProvider` subscribes to auth events and restores existing sessions without
+creating users. The root gate shows the auth screens before loading account data.
+After authentication, the garden service initializes the profile and memberships;
+only then does the app and tour mount. Account changes clear the previous garden
+store and remount the tour. Tour completion is saved per user ID on this device.
+Profile has a sign-out action for registered users.
+
+Existing guests see a choice: continue their saved session, or explicitly leave
+it before signup/login. The latter warns that guest data will not transfer and
+access cannot be recovered. Profile lets guests return to that choice without
+signing them out. There is no new guest creation or automatic guest conversion.
+
+The UI includes loading, disabled, validation, and server-error states, password
+visibility controls, native autofill, keyboard avoidance, and back navigation.
+If signup returns no session, it shows a check-email message and a return-to-login
+action. Email verification, guest conversion, and password recovery remain
+service-only flows until mail delivery and callback/code screens are configured.
 
 ### New account
 
@@ -114,15 +139,6 @@ reset flow and call `updatePassword`. Do not route straight to Home merely
 because the verification returned a session. SDK session persistence and token
 refresh use the existing client configuration.
 
-### App integration still to do
-
-Replace the root layout's `ensureGuestSession()` call with `restoreSession()` and
-handle the signed-out and guest states explicitly. Connect login, signup,
-verification, password update, and logout actions. Retain the existing account
-change cleanup in the garden store and keep auth event callbacks synchronous.
-The root currently shows a session error on logout and a loading screen when
-signed out; these navigation behaviors are intentionally deferred with the UI.
-
 ## Verification
 
 On 2026-12-02, eight live checks passed against the configured Supabase project:
@@ -131,6 +147,14 @@ signup logout, incorrect-password rejection, fresh-client login with the same
 user ID, SDK session restoration, and final logout. No frontend screens or app
 data were changed. The temporary auth test scripts were removed after validation.
 
-Actual email delivery, password recovery, guest conversion, native AsyncStorage
-restoration, and data isolation between two registered users still need live
-verification before rollout. Run `npm run typecheck` to check the service types.
+After connecting the screens on 2026-12-02, the native iOS flow was checked in an
+isolated simulator: first-launch Welcome, invalid-email feedback, password minimum,
+signup, the supplied profile name and starter gardens, first-run tour, sign-out,
+incorrect-password feedback, login, and AsyncStorage restoration after reload.
+The completed tour did not repeat on login/reload. The preview account was signed
+out, and the original simulator's guest session was preserved. No test scripts or
+test credentials are included in the codebase.
+
+Actual email delivery, password recovery, guest conversion, Android device
+behavior, and data isolation between two registered users still need live
+verification before rollout. Run `npm run typecheck` to check the app and service types.

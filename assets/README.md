@@ -2,6 +2,9 @@
 
 Original exports from Sprout Final Design System in Figma. Photos are fictional prototype imagery, not verified real restaurant photos.
 
+- assets/brand/sprout.svg — Figma node 1668:6184, the 180 × 180 pixel sprout in App icon / Cream (1668:6183). Used on Welcome with the final system's cream icon tile; the earlier paper flower is not used.
+- assets/icons/auth-back.svg — Figma node 1541:4530, original 24 × 24 chevron-left export for the auth screens.
+
 - assets/images/cafe.jpeg — Figma node 1568:2761
 - assets/images/bloom.jpeg — Figma node 1568:2762
 - assets/images/boba.jpeg — Figma node 1568:2763

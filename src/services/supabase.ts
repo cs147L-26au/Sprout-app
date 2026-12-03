@@ -20,24 +20,8 @@ export const supabase = createClient(url, key, {
   },
 });
 
-// Ready for future login/signup screens; importing this has no auth side effects.
+// Importing this has no auth side effects. AuthProvider restores saved sessions.
 export const authService = createAuthService(supabase);
-
-let guestSessionRequest: Promise<void> | null = null;
-
-// Reuse the saved identity and share startup work across React remounts.
-// Legacy startup only. Replace this call with authService.restoreSession when
-// login navigation is implemented; do not disable hosted guest sign-ins yet.
-export function ensureGuestSession(): Promise<void> {
-  return guestSessionRequest ??= (async () => {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
-    if (!data.session) {
-      const { error } = await supabase.auth.signInAnonymously();
-      if (error) throw error;
-    }
-  })().finally(() => { guestSessionRequest = null; });
-}
 
 // Register from the root layout so remounts/Fast Refresh clean up the listener.
 export function startSupabaseSessionRefresh() {
