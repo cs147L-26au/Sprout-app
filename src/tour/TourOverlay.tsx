@@ -1,8 +1,9 @@
-import { AppText } from "../components/AppText";
-import { colors, typography, radius } from "../theme";
+import { AppText } from '../components/AppText';
+import { colors, typography, radius } from '../theme';
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -22,10 +23,6 @@ function fullDimPath(w: number, h: number): string {
   return `M 0 0 H ${w} V ${h} H 0 Z`;
 }
 
-/**
- * Screen-sized rectangle with an evenodd rounded-rect hole cut out at the
- * target element position (padded by `pad`, corner radius `r`).
- */
 function spotlightPath(
   sw: number, sh: number,
   x: number, y: number, w: number, h: number,
@@ -73,154 +70,148 @@ const dotStyles = StyleSheet.create({
 // ---------------------------------------------------------------------------
 
 export function TourOverlay() {
-  const { isActive, stepIndex, steps, layouts, waitingForTarget, next, back, skip } =
-    useTourContext();
+  const { isActive, stepIndex, steps, layouts, next, back, skip } = useTourContext();
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
 
-  // ---- animation values (all stable refs — never recreated during render) ----
-  const dimAnim = useRef(new Animated.Value(0)).current;   // whole overlay opacity
-  const cardAnim = useRef(new Animated.Value(0)).current;  // card opacity
-  const cardSlide = useRef(new Animated.Value(16)).current; // card translateY
-  const spotAnim = useRef(new Animated.Value(0)).current;  // spotlight layer opacity
-  const plantScale = useRef(new Animated.Value(0.7)).current;
+  // Animation values
+  const dimAnim  = useRef(new Animated.Value(0)).current;
+  const cardAnim = useRef(new Animated.Value(0)).current;
+  const spotAnim = useRef(new Animated.Value(0)).current;
+  const plantScale   = useRef(new Animated.Value(0.8)).current;
   const plantOpacity = useRef(new Animated.Value(0)).current;
 
-  const prevStageRef = useRef<string | null>(null);
-  const prevStepRef = useRef(-1);
+  // displayedIdx is what actually drives the card's rendered content.
+  // It lags behind stepIndex: we fade everything out, THEN update it, THEN fade in.
+  // This prevents visible content from changing while the card is still on screen.
+  const [displayedIdx, setDisplayedIdx] = useState(0);
+  const displayedIdxRef = useRef(0);
 
-  // `visible` lets us fade out the overlay before fully unmounting it.
+  const prevStageRef = useRef<string | null>(null);
   const [visible, setVisible] = useState(false);
 
-  // ---- Tour show / hide ----
+  // ---- Tour show / hide ------------------------------------------------
   useEffect(() => {
     if (isActive) {
       setVisible(true);
-      prevStepRef.current = -1;
+      displayedIdxRef.current = 0;
+      setDisplayedIdx(0);
       prevStageRef.current = null;
       dimAnim.setValue(0);
-      Animated.timing(dimAnim, { toValue: 1, duration: 280, useNativeDriver: true }).start();
+      cardAnim.setValue(0);
+      spotAnim.setValue(0);
+      plantScale.setValue(0.75);
+      plantOpacity.setValue(0);
+
+      Animated.timing(dimAnim, { toValue: 1, duration: 260, useNativeDriver: true }).start(() => {
+        const stage = steps[0]?.plantStage ?? 'seed';
+        prevStageRef.current = stage;
+        Animated.parallel([
+          Animated.timing(cardAnim, { toValue: 1, duration: 240, useNativeDriver: true }),
+          Animated.timing(plantOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+          Animated.timing(plantScale, {
+            toValue: 1, duration: 300,
+            easing: Easing.out(Easing.back(1.1)),
+            useNativeDriver: true,
+          }),
+        ]).start();
+      });
     } else if (visible) {
-      Animated.timing(dimAnim, { toValue: 0, duration: 260, useNativeDriver: true }).start(() =>
+      Animated.timing(dimAnim, { toValue: 0, duration: 240, useNativeDriver: true }).start(() =>
         setVisible(false),
       );
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive]);
 
-  // ---- Step transitions ----
+  // ---- Step transitions -----------------------------------------------
   useEffect(() => {
-    if (!isActive || prevStepRef.current === stepIndex) return;
-    prevStepRef.current = stepIndex;
+    if (!isActive || stepIndex === displayedIdxRef.current) return;
 
-    // Reset spotlight immediately (new step = need a fresh measurement).
-    spotAnim.setValue(0);
-
-    // Cross-fade card: fade out → slide reset → fade in.
-    Animated.timing(cardAnim, { toValue: 0, duration: 100, useNativeDriver: true }).start(() => {
-      cardSlide.setValue(10);
-      Animated.parallel([
-        Animated.timing(cardAnim, { toValue: 1, duration: 220, useNativeDriver: true }),
-        Animated.spring(cardSlide, { toValue: 0, tension: 80, friction: 12, useNativeDriver: true }),
-      ]).start();
-    });
-
-    // Animate the plant when its stage changes.
     const newStage = steps[stepIndex]?.plantStage ?? 'seed';
-    if (prevStageRef.current === null) {
-      // First step — intro animation.
-      plantScale.setValue(0.7);
-      plantOpacity.setValue(0);
-      cardAnim.setValue(0);
-      cardSlide.setValue(16);
-      Animated.parallel([
-        Animated.spring(plantScale, { toValue: 1, tension: 80, friction: 10, useNativeDriver: true }),
-        Animated.timing(plantOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
-        Animated.timing(cardAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
-        Animated.spring(cardSlide, { toValue: 0, useNativeDriver: true }),
-      ]).start();
-    } else if (prevStageRef.current !== newStage) {
-      // Plant grew to the next stage — spring it in.
-      plantScale.setValue(0.6);
-      plantOpacity.setValue(0);
-      Animated.parallel([
-        Animated.spring(plantScale, { toValue: 1, tension: 100, friction: 10, useNativeDriver: true }),
-        Animated.timing(plantOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
-      ]).start();
-    }
-    prevStageRef.current = newStage;
+    const stageChanged = prevStageRef.current !== null && prevStageRef.current !== newStage;
+
+    // Phase 1: fade out card + spotlight
+    Animated.parallel([
+      Animated.timing(cardAnim, { toValue: 0, duration: 110, useNativeDriver: true }),
+      Animated.timing(spotAnim, { toValue: 0, duration: 80,  useNativeDriver: true }),
+    ]).start(() => {
+      // Phase 2: swap content while invisible
+      displayedIdxRef.current = stepIndex;
+      setDisplayedIdx(stepIndex);
+      prevStageRef.current = newStage;
+
+      if (stageChanged) {
+        plantScale.setValue(0.7);
+        plantOpacity.setValue(0);
+      }
+
+      // Phase 3: fade card back in
+      Animated.timing(cardAnim, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+
+      if (stageChanged) {
+        Animated.parallel([
+          Animated.timing(plantOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
+          Animated.timing(plantScale, {
+            toValue: 1, duration: 260,
+            easing: Easing.out(Easing.back(1.1)),
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex, isActive]);
 
-  // ---- Spotlight reveal once layout is known ----
-  const currentStep = steps[stepIndex];
-  const currentLayout = currentStep ? layouts[currentStep.targetId] : undefined;
+  // ---- Spotlight reveal -----------------------------------------------
+  const displayedStep   = steps[displayedIdx];
+  const displayedLayout = displayedStep ? layouts[displayedStep.targetId] : undefined;
 
   useEffect(() => {
     if (!isActive) return;
-    if (currentLayout) {
-      Animated.timing(spotAnim, { toValue: 1, duration: 260, useNativeDriver: true }).start();
-    } else {
-      spotAnim.setValue(0);
+    if (displayedLayout) {
+      Animated.timing(spotAnim, { toValue: 1, duration: 240, useNativeDriver: true }).start();
     }
-  // Track individual layout fields so we re-animate after a scroll-then-remeasure,
-  // and also reset cleanly on each step change (stepIndex in deps).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     isActive,
-    stepIndex,
-    currentLayout?.x,
-    currentLayout?.y,
-    currentLayout?.width,
-    currentLayout?.height,
+    displayedIdx,
+    displayedLayout?.x,
+    displayedLayout?.y,
+    displayedLayout?.width,
+    displayedLayout?.height,
   ]);
 
   if (!visible) return null;
 
-  // ---- Build SVG path ----
-  const dimPath = currentLayout
-    ? spotlightPath(
-        W, H,
-        currentLayout.x, currentLayout.y,
-        currentLayout.width, currentLayout.height,
-        10, 14,
-      )
+  const dimPath = displayedLayout
+    ? spotlightPath(W, H,
+        displayedLayout.x, displayedLayout.y,
+        displayedLayout.width, displayedLayout.height,
+        10, 14)
     : fullDimPath(W, H);
 
-  // ---- Card position: opposite vertical half from the highlight ----
-  const highlightMidY = currentLayout
-    ? currentLayout.y + currentLayout.height / 2
+  const highlightMidY = displayedLayout
+    ? displayedLayout.y + displayedLayout.height / 2
     : H * 0.5;
   const cardAtBottom = highlightMidY < H * 0.52;
-
   const cardPositionStyle = cardAtBottom
     ? { bottom: insets.bottom + 24 }
     : { top: insets.top + 16 };
 
-  const isFirstStep = stepIndex === 0;
-  const isLastStep = stepIndex === steps.length - 1;
-  const plantStage = currentStep?.plantStage ?? 'seed';
+  const isFirstStep = displayedIdx === 0;
+  const isLastStep  = displayedIdx === steps.length - 1;
+  const plantStage  = displayedStep?.plantStage ?? 'seed';
 
   return (
-    // pointerEvents="box-none": root View passes all touches to its children.
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
 
-      {/* ── Dim layers (visual only, touch-transparent) ── */}
+      {/* Dim layers */}
       <Animated.View
         style={[StyleSheet.absoluteFill, { opacity: dimAnim }]}
         pointerEvents="none"
       >
-        {/*
-          Layer 1 — faint base dim, always present so there's context during navigation
-          (while waitingForTarget, before the spotlight appears).
-        */}
         <View style={[StyleSheet.absoluteFill, styles.baseDim]} />
-
-        {/*
-          Layer 2 — spotlight SVG: evenodd cut-out that deepens the dim outside the
-          highlight and leaves the highlighted element gently visible through layer 1.
-          Fades in via spotAnim once the layout is measured.
-        */}
         <Animated.View
           style={[StyleSheet.absoluteFill, { opacity: spotAnim }]}
           pointerEvents="none"
@@ -231,18 +222,17 @@ export function TourOverlay() {
         </Animated.View>
       </Animated.View>
 
-      {/* ── Touch absorber — blocks everything except the floating card ── */}
+      {/* Touch absorber */}
       <Pressable style={StyleSheet.absoluteFill} onPress={() => {}} />
 
-      {/* ── Floating card ── */}
+      {/* Floating card */}
       <Animated.View
         style={[
           styles.card,
           { left: 20, right: 20, ...cardPositionStyle },
-          { opacity: cardAnim, transform: [{ translateY: cardSlide }] },
+          { opacity: cardAnim },
         ]}
       >
-        {/* Top row: animated plant + progress dots + title */}
         <View style={styles.topRow}>
           <Animated.View
             style={[
@@ -254,27 +244,30 @@ export function TourOverlay() {
           </Animated.View>
 
           <View style={styles.titleCol}>
-            <Dots total={steps.length} current={stepIndex} />
+            <Dots total={steps.length} current={displayedIdx} />
             <AppText style={styles.title} numberOfLines={2}>
-              {currentStep?.title ?? ''}
+              {displayedStep?.title ?? ''}
             </AppText>
           </View>
         </View>
 
-        {/* Body */}
-        <AppText style={styles.body}>{currentStep?.body ?? ''}</AppText>
+        <AppText style={styles.body}>{displayedStep?.body ?? ''}</AppText>
 
-        {/* Button row */}
         <View style={styles.btnRow}>
-          <Pressable
-            onPress={skip}
-            hitSlop={8}
-            style={({ pressed }) => [styles.skipBtn, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Skip tour"
-          >
-            <AppText style={styles.skipLabel}>Skip</AppText>
-          </Pressable>
+          {/* Skip always on the left — disappears on the last step */}
+          {!isLastStep ? (
+            <Pressable
+              onPress={skip}
+              hitSlop={8}
+              style={({ pressed }) => [styles.skipBtn, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Skip tour"
+            >
+              <AppText style={styles.skipLabel}>Skip</AppText>
+            </Pressable>
+          ) : (
+            <View />
+          )}
 
           <View style={styles.navBtns}>
             {!isFirstStep && (
@@ -288,7 +281,6 @@ export function TourOverlay() {
                 <AppText style={styles.backLabel}>‹ Back</AppText>
               </Pressable>
             )}
-
             <Pressable
               onPress={next}
               style={({ pressed }) => [styles.nextBtn, pressed && styles.pressed]}
@@ -296,7 +288,7 @@ export function TourOverlay() {
               accessibilityLabel={isLastStep ? 'Get started' : 'Next step'}
             >
               <AppText style={styles.nextLabel}>
-                {isLastStep ? 'Get started' : 'Next ›'}
+                {isLastStep ? 'Get started' : 'Next →'}
               </AppText>
             </Pressable>
           </View>
@@ -311,16 +303,12 @@ export function TourOverlay() {
 // ---------------------------------------------------------------------------
 
 const styles = StyleSheet.create({
-  // Faint always-on dim — provides context even before the spotlight fades in.
-  baseDim: {
-    backgroundColor: colors.overlay.tourBase,
-  },
+  baseDim: { backgroundColor: colors.overlay.tourBase },
 
-  // Card
   card: {
     position: 'absolute',
     backgroundColor: colors.bg.card,
-    borderRadius: radius.inner,
+    borderRadius: radius.popup,
     padding: 16,
     gap: 12,
     shadowColor: colors.shadow.black,
@@ -330,77 +318,36 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
 
-  // Top row
-  topRow: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-  },
+  topRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   artBlock: {
-    width: 52,
-    height: 62,
+    width: 52, height: 62,
     borderRadius: radius.card,
     backgroundColor: colors.state.positiveBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  titleCol: {
-    flex: 1, minWidth: 0,
-    gap: 6,
-    paddingTop: 2,
-  },
-  title: {
-    ...typography.titleSmall,
-    color: colors.text.primary,
-  },
+  titleCol: { flex: 1, minWidth: 0, gap: 6, paddingTop: 2 },
+  title: { ...typography.titleSmall, color: colors.text.primary },
 
-  // Body
-  body: {
-    ...typography.body,
-    color: colors.text.secondary,
-    lineHeight: typography.heading.lineHeight,
-  },
+  body: { ...typography.body, color: colors.text.secondary, lineHeight: 22 },
 
-  // Buttons
   btnRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 2,
   },
-  skipBtn: {
-    flex: 1, minWidth: 0,
-    paddingVertical: 10,
-    paddingRight: 8,
-  },
-  skipLabel: {
-    ...typography.small,
-    color: colors.text.tertiary,
-  },
-  navBtns: {
-    flexDirection: 'row',
-    gap: 8,
-    alignItems: 'center',
-  },
+  skipBtn: { paddingVertical: 10, paddingHorizontal: 4 },
+  skipLabel: { ...typography.small, color: colors.text.tertiary },
+  navBtns: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: radius.inner,
-    backgroundColor: colors.bg.inset,
+    paddingHorizontal: 14, paddingVertical: 10,
+    borderRadius: radius.inner, backgroundColor: colors.bg.inset,
   },
-  backLabel: {
-    ...typography.smallStrong,
-    color: colors.text.secondary,
-  },
+  backLabel: { ...typography.smallStrong, color: colors.text.secondary },
   nextBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: radius.inner,
-    backgroundColor: colors.brand.forest,
+    paddingHorizontal: 20, paddingVertical: 11,
+    borderRadius: radius.inner, backgroundColor: colors.brand.forest,
   },
-  nextLabel: {
-    ...typography.smallStrong,
-    color: colors.text.onBrand,
-  },
+  nextLabel: { ...typography.bodyStrong, color: colors.text.onBrand },
   pressed: { opacity: 0.65 },
 });
