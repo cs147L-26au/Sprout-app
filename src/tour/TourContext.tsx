@@ -69,6 +69,7 @@ export function TourProvider({ children, userId }: { children: React.ReactNode; 
     if (idx >= s.steps.length) {
       void markTourComplete(userId);
       set({ ...s, isActive: false, waitingForTarget: null });
+      router.navigate('/(tabs)/' as never);
       return;
     }
     // Navigate before the state update so the new screen starts loading immediately.
