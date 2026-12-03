@@ -136,7 +136,7 @@ export default function PollScreen() {
                     </View>
                     <View style={styles.statDot} />
                     <View style={styles.statItem}>
-                      <CommentIcon color={colors.text.tertiary} size={iconSize.stat} />
+                      <CommentIcon color={colors.text.secondary} size={iconSize.stat} />
                       <AppText style={styles.statText}>{plant.replies.length}</AppText>
                     </View>
                   </View>
@@ -173,7 +173,7 @@ export default function PollScreen() {
                             accessibilityLabel={`Upvote. ${reply.upvotes} votes`}
                             accessibilityState={{ selected: voted }}
                           >
-                            <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} size={16} />
+                            <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} filled={voted} size={16} />
                             <AppText style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>
                               {reply.upvotes}
                             </AppText>
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
     minWidth: 32, flexShrink: 0,
   },
   upvoteCount: { ...typography.caption, color: colors.text.secondary },
-  upvoteCountActive: { color: colors.state.positive },
+  upvoteCountActive: { color: colors.state.positive, fontFamily: typography.smallStrong.fontFamily },
 
   // Composer
   composer: {

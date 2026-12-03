@@ -44,7 +44,7 @@ export function createHomeStore(initialService: GardenService) {
     const task = queue.then(async () => {
       if (epoch !== generation) return false;
       try {
-        const data = await adapter.execute(command);
+        const data = await adapter.execute(command, state.data ?? undefined);
         if (epoch !== generation) return false;
         publish({ data }); return true;
       } catch (error) {

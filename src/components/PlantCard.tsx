@@ -19,6 +19,7 @@ export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: bo
   const [draft, setDraft] = useState("");
   const garden = data.gardens.find(g => g.id === plant.restaurantId);
   const selected = data.votes[plant.id];
+  const watered = data.watered.includes(plant.id);
   const topReply = [...plant.replies].sort((a, b) => b.upvotes - a.upvotes)[0];
   const replies = detail ? plant.replies : topReply ? [topReply] : [];
   const total = plant.kind === "poll" ? plant.options.reduce((n, o) => n + o.votes, 0) : 0;
@@ -37,19 +38,19 @@ export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: bo
         <AppText style={[styles.body, styles.flex]}>{option.label}</AppText>
         {selected && <AppText style={styles.small}>{selected === option.id ? "✓ " : ""}{total ? Math.round(option.votes / total * 100) : 0}%</AppText>}
       </Pressable>)}
-      {selected && <AppText accessibilityLiveRegion="polite" style={styles.small}>{total} votes · Tap another option to change your vote</AppText>}
+      {detail && selected && <AppText accessibilityLiveRegion="polite" style={styles.small}>{total} votes · Tap another option to change your vote</AppText>}
     </View>}
     {(detail || plant.kind === "discussion") && replies.map(item => <View key={item.id} style={styles.reply}>
       <View style={styles.avatar}><AppText style={styles.initials}>{data.users.find(u => u.id === item.authorId)?.initials ?? "?"}</AppText></View>
       <View style={styles.flex}><AppText style={styles.author}>{personName(data, item.authorId)}</AppText><AppText style={styles.body}>{item.text}</AppText></View>
     </View>)}
     <View style={styles.row}>
-      {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={`${data.watered.includes(plant.id) ? "Remove water" : "Water"}. ${plant.waters} waters`} accessibilityState={{ selected: data.watered.includes(plant.id) }} disabled={plant.status === "implemented"} onPress={() => homeActions.water(plant.id)} style={styles.action}>
-        <WaterIcon color={data.watered.includes(plant.id) ? colors.state.positive : colors.text.secondary} size={iconSize.row} />
-        <AppText style={styles.small}>{plant.waters}</AppText>
+      {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={`${watered ? "Remove water" : "Water"}. ${plant.waters} waters`} accessibilityState={{ selected: watered }} disabled={plant.status === "implemented"} onPress={() => homeActions.water(plant.id)} style={[styles.action, styles.waterAction]}>
+        <WaterIcon color={watered ? colors.state.positive : colors.text.secondary} filled={watered} size={iconSize.row} />
+        <AppText style={[styles.waterCount, watered && styles.waterCountActive]}>{plant.waters}</AppText>
       </Pressable>}
       <Pressable accessibilityRole="link" accessibilityLabel={`${plant.replies.length} replies`} onPress={() => !detail && openPlant(plant)} style={styles.action}>
-        <CommentIcon color={colors.text.tertiary} size={iconSize.row} />
+        <CommentIcon color={colors.text.secondary} size={iconSize.row} />
         <AppText style={styles.small}>{plant.replies.length}</AppText>
       </Pressable>
     </View>
@@ -75,4 +76,7 @@ const styles = StyleSheet.create({
   avatar: { backgroundColor: colors.state.positiveBg, borderRadius: radius.card, width: 28, height: 28, alignItems: "center", justifyContent: "center" },
   initials: { ...typography.caption, color: colors.state.positive },
   action: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4, flexDirection: "row", alignItems: "center", gap: space.xs },
+  waterAction: { paddingHorizontal: space.sm },
+  waterCount: { ...typography.small, color: colors.text.secondary },
+  waterCountActive: { color: colors.state.positive, fontFamily: typography.smallStrong.fontFamily },
 });

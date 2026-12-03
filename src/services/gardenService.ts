@@ -14,7 +14,7 @@ export type GardenCommand =
 /** UI-facing async boundary. A Supabase adapter can query/project records behind it. */
 export interface GardenService {
   load(): Promise<HomeState>;
-  execute(command: GardenCommand): Promise<HomeState>;
+  execute(command: GardenCommand, current?: HomeState): Promise<HomeState>;
 }
 
 
@@ -231,9 +231,27 @@ export function createSupabaseGardenService(client: import('@supabase/supabase-j
     for (const seed of result.seeds) seed.upvotes = count('idea', seed.id, 'seed_upvote');
     return result;
   }
+  async function refreshWater(current: HomeState, ideaId: string, gardenId: string): Promise<HomeState> {
+    const [reaction, total] = await Promise.all([
+      client.from('reactions').select('idea_id').eq('user_id', userId)
+        .eq('kind', 'water').eq('idea_id', ideaId).maybeSingle(),
+      client.rpc('garden_engagement', { p_garden_id: gardenId })
+        .eq('target_type', 'idea').eq('target_id', ideaId).eq('kind', 'water'),
+    ]);
+    check(reaction.error);
+    check(total.error);
+    const watered = current.watered.filter(id => id !== ideaId);
+    if (reaction.data) watered.push(ideaId);
+    return {
+      ...current,
+      watered,
+      plants: current.plants.map(plant => plant.id === ideaId && plant.kind === 'discussion'
+        ? { ...plant, waters: Number(total.data?.[0]?.total ?? 0) } : plant),
+    };
+  }
   return {
     load,
-    async execute(command) {
+    async execute(command, current) {
       switch (command.type) {
         case 'membership':
           if (command.joined) await insertOnce('memberships', { user_id: userId, garden_id: command.gardenId });
@@ -272,7 +290,14 @@ export function createSupabaseGardenService(client: import('@supabase/supabase-j
         }
         case 'read': break; // Live notifications are not implemented; no fake activity is loaded.
       }
-      try { return await load(); }
+      try {
+        // A water toggle changes only this plant's count and my reaction.
+        if (command.type === 'water' && current?.currentUserId === userId) {
+          const plant = current.plants.find(p => p.id === command.ideaId && p.kind === 'discussion');
+          if (plant) return await refreshWater(current, plant.id, plant.restaurantId);
+        }
+        return await load();
+      }
       catch { throw new SavedMutationError('Your change was saved, but the latest data could not load. Refresh to see it.'); }
     },
   };
