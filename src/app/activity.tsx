@@ -1,24 +1,13 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppText } from "../components/AppText";
+import { colors, typography, radius } from "../theme";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, router } from "expo-router";
-import { BlurView } from "expo-blur";
 import { SvgXml } from "react-native-svg";
 import { useHomeData, homeActions } from "../data/homeGardens";
 import { plantSvg } from "../data/plantSvg";
 import { openPlant } from "../components/PlantCard";
-import { BackChevronIcon } from "../components/TabIcon";
-import { colors } from "../theme/colors";
-import { typography } from "../theme/typography";
-
-function GlassBtn({ onPress, children }: { onPress: () => void; children: React.ReactNode }) {
-  return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" style={styles.glassBtn}>
-      <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.glass.fill }]} />
-      {children}
-    </Pressable>
-  );
-}
+import { BackButton } from "../components/BackButton";
 
 function ActivityIcon({ plantId }: { plantId: string }) {
   // Show relevant plant SVG for each activity
@@ -61,10 +50,8 @@ export default function ActivityScreen() {
 
         {/* Dark green header */}
         <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-          <GlassBtn onPress={() => router.back()}>
-            <BackChevronIcon color={colors.text.onBrand} size={20} />
-          </GlassBtn>
-          <Text style={styles.pageTitle}>Activity</Text>
+          <BackButton onPress={() => router.back()} />
+          <AppText style={styles.pageTitle}>Activity</AppText>
         </View>
 
         {/* White content */}
@@ -76,13 +63,13 @@ export default function ActivityScreen() {
           >
             {data.activity.length === 0 && (
               <View style={styles.card}>
-                <Text style={styles.empty}>You're all caught up.</Text>
+                <AppText style={styles.empty}>You're all caught up.</AppText>
               </View>
             )}
 
             {today.length > 0 && (
               <View style={styles.card}>
-                <Text style={styles.sectionLabel}>Today</Text>
+                <AppText style={styles.sectionLabel}>Today</AppText>
                 {today.map((item, i) => (
                   <View key={item.id}>
                     {i > 0 && <View style={styles.separator} />}
@@ -93,8 +80,8 @@ export default function ActivityScreen() {
                     >
                       <ActivityIcon plantId={item.plantId} />
                       <View style={styles.rowBody}>
-                        <Text style={styles.rowText}>{item.text}</Text>
-                        <Text style={styles.rowTime}>{relTime(item.createdAt)}</Text>
+                        <AppText style={styles.rowText}>{item.text}</AppText>
+                        <AppText style={styles.rowTime}>{relTime(item.createdAt)}</AppText>
                       </View>
                       {!item.read && <View style={styles.unreadDot} />}
                     </Pressable>
@@ -105,7 +92,7 @@ export default function ActivityScreen() {
 
             {thisWeek.length > 0 && (
               <View style={styles.card}>
-                <Text style={styles.sectionLabel}>This week</Text>
+                <AppText style={styles.sectionLabel}>This week</AppText>
                 {thisWeek.map((item, i) => (
                   <View key={item.id}>
                     {i > 0 && <View style={styles.separator} />}
@@ -116,8 +103,8 @@ export default function ActivityScreen() {
                     >
                       <ActivityIcon plantId={item.plantId} />
                       <View style={styles.rowBody}>
-                        <Text style={styles.rowText}>{item.text}</Text>
-                        <Text style={styles.rowTime}>{relTime(item.createdAt)}</Text>
+                        <AppText style={styles.rowText}>{item.text}</AppText>
+                        <AppText style={styles.rowTime}>{relTime(item.createdAt)}</AppText>
                       </View>
                       {!item.read && <View style={styles.unreadDot} />}
                     </Pressable>
@@ -128,7 +115,7 @@ export default function ActivityScreen() {
 
             {older.length > 0 && (
               <View style={styles.card}>
-                <Text style={styles.sectionLabel}>Earlier</Text>
+                <AppText style={styles.sectionLabel}>Earlier</AppText>
                 {older.map((item, i) => (
                   <View key={item.id}>
                     {i > 0 && <View style={styles.separator} />}
@@ -139,8 +126,8 @@ export default function ActivityScreen() {
                     >
                       <ActivityIcon plantId={item.plantId} />
                       <View style={styles.rowBody}>
-                        <Text style={styles.rowText}>{item.text}</Text>
-                        <Text style={styles.rowTime}>{relTime(item.createdAt)}</Text>
+                        <AppText style={styles.rowText}>{item.text}</AppText>
+                        <AppText style={styles.rowTime}>{relTime(item.createdAt)}</AppText>
                       </View>
                       {!item.read && <View style={styles.unreadDot} />}
                     </Pressable>
@@ -155,7 +142,7 @@ export default function ActivityScreen() {
                 style={styles.markAllBtn}
                 accessibilityRole="button"
               >
-                <Text style={styles.markAllLabel}>Mark all as read</Text>
+                <AppText style={styles.markAllLabel}>Mark all as read</AppText>
               </Pressable>
             )}
           </ScrollView>
@@ -167,7 +154,7 @@ export default function ActivityScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flex: 1, minWidth: 0 },
 
   // Dark green header
   header: {
@@ -176,28 +163,22 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
     gap: 12,
   },
-  glassBtn: {
-    width: 38, height: 38, borderRadius: 19, overflow: "hidden",
-    alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.18, shadowRadius: 6, elevation: 4,
-  },
   pageTitle: { ...typography.display, color: colors.text.onBrand },
 
   // White content wrapper
   contentWrapper: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     backgroundColor: colors.bg.page,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
     marginTop: -24,
     overflow: "hidden",
   },
-  scroll: { flex: 1 },
+  scroll: { flex: 1, minWidth: 0 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 20, gap: 10 },
 
   // Cards
-  card: { backgroundColor: colors.bg.card, borderRadius: 16, padding: 16, gap: 4 },
+  card: { backgroundColor: colors.bg.card, borderRadius: radius.card, padding: 16, gap: 4 },
   sectionLabel: { ...typography.heading, color: colors.text.primary, marginBottom: 4 },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: 2 },
   empty: { ...typography.body, color: colors.text.secondary },
@@ -206,16 +187,16 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 10 },
   pressed: { opacity: 0.65 },
   iconBox: {
-    width: 44, height: 44, borderRadius: 10,
+    width: 44, height: 44, borderRadius: radius.inner,
     backgroundColor: colors.bg.inset,
     alignItems: "center", justifyContent: "center",
     flexShrink: 0,
   },
-  rowBody: { flex: 1, gap: 4 },
-  rowText: { ...typography.body, color: colors.text.primary, lineHeight: 22 },
+  rowBody: { flex: 1, minWidth: 0, gap: 4 },
+  rowText: { ...typography.body, color: colors.text.primary, lineHeight: typography.heading.lineHeight },
   rowTime: { ...typography.small, color: colors.text.tertiary },
   unreadDot: {
-    width: 8, height: 8, borderRadius: 4,
+    width: 8, height: 8, borderRadius: radius.full,
     backgroundColor: colors.state.alert,
     marginTop: 6, flexShrink: 0,
   },

@@ -107,17 +107,21 @@ export function ChevronRightIcon({ color, size }: Props) {
 }
 
 export function UpvoteIcon({ color, size }: Props) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 4L4 12H8V20H16V12H20L12 4Z"
-        stroke={color}
-        strokeWidth={1.75}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
+  return <WaterIcon color={color} size={size} />;
+}
+
+export function WaterIcon({ color, size }: Props) {
+  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M12 2c0 5-7 7-7 13a7 7 0 0 0 14 0c0-6-7-8-7-13Z"
+      stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>;
+}
+
+export function CommentIcon({ color, size }: Props) {
+  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"
+      stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>;
 }
 
 export function ChevronDownIcon({ color, size }: Props) {

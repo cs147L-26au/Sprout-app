@@ -1,27 +1,17 @@
+import { AppText } from "../../components/AppText";
+import { colors, typography, radius } from "../../theme";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useLocalSearchParams, router } from "expo-router";
-import { BlurView } from "expo-blur";
-import { BackChevronIcon, ChevronDownIcon } from "../../components/TabIcon";
-import { colors } from "../../theme/colors";
-import { typography } from "../../theme/typography";
+import { ChevronDownIcon } from "../../components/TabIcon";
+import { BackButton } from "../../components/BackButton";
 import { homeActions, useHomeData } from "../../data/homeGardens";
 import { NavigationCard } from "../../components/NavigationCard";
 import { PlaceholderScreen } from "../../components/PlaceholderScreen";
 import { SeedRow } from "../../components/SeedRow";
 import { SuggestSheet } from "../../components/SuggestSheet";
 import { SeedSentAlert } from "../../components/SeedSentAlert";
-
-function GlassBtn({ onPress, children }: { onPress: () => void; children: React.ReactNode }) {
-  return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" style={styles.glassBtn}>
-      <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.glass.fill }]} />
-      {children}
-    </Pressable>
-  );
-}
 
 export default function SeedTrayScreen() {
   const { gardenId, justSent } = useLocalSearchParams<{ gardenId: string; justSent?: string }>();
@@ -86,14 +76,12 @@ export default function SeedTrayScreen() {
 
       {/* Dark green header */}
       <View style={[styles.headerBand, { paddingTop: insets.top + 10 }]}>
-        <GlassBtn onPress={() => router.back()}>
-          <BackChevronIcon color={colors.text.onBrand} size={20} />
-        </GlassBtn>
-        <Text style={styles.gardenName}>{garden.name}</Text>
-        <Text style={styles.sectionHeading}>Seed tray</Text>
-        <Text style={styles.desc}>
+        <BackButton onPress={() => router.back()} />
+        <AppText style={styles.gardenName}>{garden.name}</AppText>
+        <AppText style={styles.sectionHeading}>Seed tray</AppText>
+        <AppText style={styles.desc}>
           Ideas waiting for the owner. {garden.name} plants the ones it wants to try, and upvotes help it decide.
-        </Text>
+        </AppText>
       </View>
 
       {/* White content area */}
@@ -108,7 +96,7 @@ export default function SeedTrayScreen() {
           {yourSeeds.length > 0 && (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle}>Yours</Text>
+                <AppText style={styles.cardTitle}>Yours</AppText>
               </View>
               {(yourExpanded ? yourSeeds : yourSeeds.slice(0, 3)).map((seed, i) => (
                 <View key={seed.id}>
@@ -126,7 +114,7 @@ export default function SeedTrayScreen() {
                   style={styles.toggleRow}
                   accessibilityRole="button"
                 >
-                  <Text style={styles.toggleLabel}>{yourExpanded ? "See less" : "See all"}</Text>
+                  <AppText style={styles.toggleLabel}>{yourExpanded ? "See less" : "See all"}</AppText>
                   <ChevronDownIcon
                     color={colors.text.secondary}
                     size={14}
@@ -139,7 +127,7 @@ export default function SeedTrayScreen() {
           {/* Card / All */}
           <View style={styles.card}>
             <View style={styles.cardHeader}>
-              <Text style={styles.cardTitle}>All</Text>
+              <AppText style={styles.cardTitle}>All</AppText>
               <View style={styles.sortRow}>
                 <Pressable
                   onPress={() => setSort("top")}
@@ -147,7 +135,7 @@ export default function SeedTrayScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: sort === "top" }}
                 >
-                  <Text style={[styles.sortLabel, sort === "top" && styles.sortLabelActive]}>Top</Text>
+                  <AppText style={[styles.sortLabel, sort === "top" && styles.sortLabelActive]}>Top</AppText>
                 </Pressable>
                 <Pressable
                   onPress={() => setSort("new")}
@@ -155,12 +143,12 @@ export default function SeedTrayScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: sort === "new" }}
                 >
-                  <Text style={[styles.sortLabel, sort === "new" && styles.sortLabelActive]}>New</Text>
+                  <AppText style={[styles.sortLabel, sort === "new" && styles.sortLabelActive]}>New</AppText>
                 </Pressable>
               </View>
             </View>
             {sortedAll.length === 0 && (
-              <Text style={styles.empty}>No seeds yet. Be the first to suggest an idea.</Text>
+              <AppText style={styles.empty}>No seeds yet. Be the first to suggest an idea.</AppText>
             )}
             {(allExpanded ? sortedAll : sortedAll.slice(0, 6)).map((seed, i) => (
               <View key={seed.id}>
@@ -178,7 +166,7 @@ export default function SeedTrayScreen() {
                 style={styles.toggleRow}
                 accessibilityRole="button"
               >
-                <Text style={styles.toggleLabel}>{allExpanded ? "See less" : "See all"}</Text>
+                <AppText style={styles.toggleLabel}>{allExpanded ? "See less" : "See all"}</AppText>
                 <ChevronDownIcon color={colors.text.secondary} size={14} />
               </Pressable>
             )}
@@ -188,7 +176,7 @@ export default function SeedTrayScreen() {
         {/* Sticky composer */}
         <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={styles.composerAvatar}>
-            <Text style={styles.composerInitials}>{currentUser?.initials ?? "?"}</Text>
+            <AppText style={styles.composerInitials}>{currentUser?.initials ?? "?"}</AppText>
           </View>
           <Pressable
             onPress={() => setShowSheet(true)}
@@ -196,7 +184,7 @@ export default function SeedTrayScreen() {
             accessibilityRole="button"
             accessibilityLabel="Suggest an idea"
           >
-            <Text style={styles.composerPlaceholder}>Suggest an idea…</Text>
+            <AppText style={styles.composerPlaceholder}>Suggest an idea…</AppText>
           </Pressable>
         </View>
       </View>
@@ -207,8 +195,8 @@ export default function SeedTrayScreen() {
           style={[styles.toast, { bottom: insets.bottom + 80, opacity: toastOpacity }]}
           pointerEvents="none"
         >
-          <Text style={styles.toastIcon}>✓</Text>
-          <Text style={styles.toastText}>Seed sent to {garden.name}</Text>
+          <AppText style={styles.toastIcon}>✓</AppText>
+          <AppText style={styles.toastText}>Seed sent to {garden.name}</AppText>
         </Animated.View>
       )}
 
@@ -235,17 +223,9 @@ export default function SeedTrayScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  scroll: { flex: 1 },
+  screen: { flex: 1, minWidth: 0 },
+  scroll: { flex: 1, minWidth: 0 },
   content: { paddingHorizontal: 20, paddingTop: 20, gap: 16 },
-
-  // Glass button
-  glassBtn: {
-    width: 38, height: 38, borderRadius: 19, overflow: "hidden",
-    alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.18, shadowRadius: 6, elevation: 4,
-  },
 
   // Dark green header
   headerBand: {
@@ -256,20 +236,20 @@ const styles = StyleSheet.create({
   },
   gardenName: { ...typography.small, color: colors.text.onBrandSecondary, marginTop: 10 },
   sectionHeading: { ...typography.display, color: colors.text.onBrand },
-  desc: { ...typography.body, color: colors.text.onBrandSecondary, lineHeight: 22, marginTop: 2 },
+  desc: { ...typography.body, color: colors.text.onBrandSecondary, lineHeight: typography.heading.lineHeight, marginTop: 2 },
 
   // White content wrapper
   contentWrapper: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     backgroundColor: colors.bg.page,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
     marginTop: -24,
     overflow: "hidden",
   },
 
   // Cards
-  card: { backgroundColor: colors.bg.card, borderRadius: 12, padding: 16, gap: 0 },
+  card: { backgroundColor: colors.bg.card, borderRadius: radius.card, padding: 16, gap: 0 },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
   cardTitle: { ...typography.heading, color: colors.text.accent },
   separator: { height: 1, backgroundColor: colors.separator, marginHorizontal: -4 },
@@ -277,7 +257,7 @@ const styles = StyleSheet.create({
 
   // Sort toggle
   sortRow: { flexDirection: "row", gap: 4 },
-  sortBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20 },
+  sortBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.inner },
   sortBtnActive: { backgroundColor: colors.brand.forest },
   sortLabel: { ...typography.smallStrong, color: colors.text.secondary },
   sortLabelActive: { color: colors.text.onBrand },
@@ -308,16 +288,16 @@ const styles = StyleSheet.create({
   composerAvatar: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.card,
     backgroundColor: colors.state.positiveBg,
     alignItems: "center",
     justifyContent: "center",
   },
   composerInitials: { ...typography.caption, color: colors.state.positive },
   composerField: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     backgroundColor: colors.bg.inset,
-    borderRadius: 20,
+    borderRadius: radius.inner,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
@@ -329,18 +309,18 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     backgroundColor: colors.brand.forest,
-    borderRadius: 12,
+    borderRadius: radius.card,
     paddingHorizontal: 16,
     paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    shadowColor: "#000",
+    shadowColor: colors.shadow.black,
     shadowOpacity: 0.12,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
   },
   toastIcon: { ...typography.bodyStrong, color: colors.text.onBrand },
-  toastText: { ...typography.smallStrong, color: colors.text.inverse, flex: 1 },
+  toastText: { ...typography.smallStrong, color: colors.text.inverse, flex: 1, minWidth: 0 },
 });

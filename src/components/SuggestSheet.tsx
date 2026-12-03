@@ -1,9 +1,9 @@
+import { AppText, AppTextInput } from "./AppText";
+import { colors, typography, radius } from "../theme";
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { CloseIcon } from "./TabIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "../theme/colors";
-import { typography } from "../theme/typography";
 
 type Props = {
   visible: boolean;
@@ -69,7 +69,7 @@ export function SuggestSheet({ visible, gardenName, userInitials, userName, onCl
               >
                 <CloseIcon color={colors.text.primary} size={16} />
               </Pressable>
-              <Text style={styles.headerTitle}>Suggest an idea</Text>
+              <AppText style={styles.headerTitle}>Suggest an idea</AppText>
               <Pressable
                 onPress={handleSend}
                 disabled={!canSend}
@@ -78,24 +78,24 @@ export function SuggestSheet({ visible, gardenName, userInitials, userName, onCl
                 accessibilityLabel="Send"
                 accessibilityState={{ disabled: !canSend }}
               >
-                <Text style={canSend ? styles.sendLabelActive : styles.sendLabel}>{sending ? "Sending…" : "Send"}</Text>
+                <AppText style={canSend ? styles.sendLabelActive : styles.sendLabel}>{sending ? "Sending…" : "Send"}</AppText>
               </Pressable>
             </View>
 
-            {error && <Text accessibilityRole="alert">Could not send your idea. Please try again.</Text>}
+            {error && <AppText accessibilityRole="alert">Could not send your idea. Please try again.</AppText>}
             {/* Context */}
-            <Text style={[styles.contextText, { marginTop: 12 }]}>
-              Goes to <Text style={styles.contextBold}>{gardenName}</Text>'s seed tray. The owner decides which seeds to plant.
-            </Text>
+            <AppText style={[styles.contextText, { marginTop: 12 }]}>
+              Goes to <AppText style={styles.contextBold}>{gardenName}</AppText>'s seed tray. The owner decides which seeds to plant.
+            </AppText>
 
             {/* Text box */}
             <View style={[styles.textBox, { marginTop: 12 }]}>
               <View style={styles.avatar}>
-                <Text style={styles.initials}>{userInitials}</Text>
+                <AppText style={styles.initials}>{userInitials}</AppText>
               </View>
               <View style={styles.fieldCol}>
-                <Text style={styles.userName}>{userName}</Text>
-                <TextInput
+                <AppText style={styles.userName}>{userName}</AppText>
+                <AppTextInput
                   style={styles.input}
                   placeholder={`What should ${gardenName} try?`}
                   placeholderTextColor={colors.text.tertiary}
@@ -109,9 +109,9 @@ export function SuggestSheet({ visible, gardenName, userInitials, userName, onCl
             </View>
 
             {/* Footer note */}
-            <Text style={[styles.footer, { marginTop: 12 }]}>
+            <AppText style={[styles.footer, { marginTop: 12 }]}>
               Your name shows on your seed. You can edit or delete it while it's in the tray.
-            </Text>
+            </AppText>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -120,23 +120,23 @@ export function SuggestSheet({ visible, gardenName, userInitials, userName, onCl
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   backdrop: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     backgroundColor: colors.overlay.scrim,
     justifyContent: "flex-end",
   },
   sheet: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: colors.bg.card,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
     paddingTop: 12,
     paddingHorizontal: 24,
   },
   grabber: {
     width: 36,
     height: 4,
-    borderRadius: 2,
+    borderRadius: radius.full,
     backgroundColor: colors.separator,
     alignSelf: "center",
     marginBottom: 8,
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.card,
     backgroundColor: colors.bg.inset,
     alignItems: "center",
     justifyContent: "center",
@@ -158,17 +158,17 @@ headerTitle: { ...typography.heading, color: colors.text.primary },
   sendBtn: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 16,
+    borderRadius: radius.card,
   },
   sendBtnActive: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 16,
+    borderRadius: radius.card,
     backgroundColor: colors.brand.forest,
   },
   sendLabel: { ...typography.smallStrong, color: colors.text.tertiary },
-  sendLabelActive: { ...typography.smallStrong, color: "#FFFFFF" },
-  contextText: { ...typography.small, color: colors.text.secondary, lineHeight: 20 },
+  sendLabelActive: { ...typography.smallStrong, color: colors.bg.card },
+  contextText: { ...typography.small, color: colors.text.secondary, lineHeight: typography.body.lineHeight },
   contextBold: { ...typography.smallStrong, color: colors.text.secondary },
   textBox: {
     flexDirection: "row",
@@ -177,7 +177,7 @@ headerTitle: { ...typography.heading, color: colors.text.primary },
   avatar: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.card,
     backgroundColor: colors.state.positiveBg,
     alignItems: "center",
     justifyContent: "center",
@@ -185,7 +185,7 @@ headerTitle: { ...typography.heading, color: colors.text.primary },
     marginTop: 2,
   },
   initials: { ...typography.caption, color: colors.state.positive },
-  fieldCol: { flex: 1 },
+  fieldCol: { flex: 1, minWidth: 0 },
   userName: { ...typography.smallStrong, color: colors.text.primary, marginBottom: 4 },
   input: {
     ...typography.body,
@@ -194,5 +194,5 @@ headerTitle: { ...typography.heading, color: colors.text.primary },
     paddingTop: 2,
     paddingBottom: 4,
   },
-  footer: { ...typography.small, color: colors.text.tertiary, lineHeight: 18 },
+  footer: { ...typography.small, color: colors.text.tertiary, lineHeight: typography.small.lineHeight },
 });

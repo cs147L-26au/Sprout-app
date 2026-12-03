@@ -1,10 +1,16 @@
+import { PlotPopup } from "../../components/PlotPopup";
+import { Photo } from "../../components/Photo";
+import { Button } from "../../components/Button";
+import { Card } from "../../components/Card";
+import { PlotTile } from "../../components/PlotTile";
+import { GardenMembershipButton } from "../../components/GardenMembershipButton";
+import { AppText } from "../../components/AppText";
+import { colors, typography, metrics, radius, space, plotGeometry, iconSize, opacity } from "../../theme";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -12,7 +18,6 @@ import { useTourTarget } from "../../tour/useTourTarget";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import { BlurView } from "expo-blur";
-import { SvgXml } from "react-native-svg";
 import { useHomeData, homeActions, type Plant } from "../../data/homeGardens";
 import { gardenImages } from "../../data/gardenImages";
 import { plantVisual } from "../../data/plantSvg";
@@ -20,9 +25,8 @@ import { SuggestSheet } from "../../components/SuggestSheet";
 import { SeedSentAlert } from "../../components/SeedSentAlert";
 import { NavigationCard } from "../../components/NavigationCard";
 import { PlaceholderScreen } from "../../components/PlaceholderScreen";
-import { BackChevronIcon, DotsIcon, ChevronRightIcon } from "../../components/TabIcon";
-import { colors } from "../../theme/colors";
-import { typography } from "../../theme/typography";
+import { DotsIcon, ChevronRightIcon } from "../../components/TabIcon";
+import { BackButton } from "../../components/BackButton";
 
 
 function openPlant(plant: Plant) {
@@ -35,7 +39,7 @@ function openPlant(plant: Plant) {
 
 function GlassBtn({ onPress, children, style }: { onPress: () => void; children: React.ReactNode; style?: object }) {
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" style={[styles.glassBtn, style]}>
+    <Pressable onPress={onPress} hitSlop={space.sm} accessibilityRole="button" style={[styles.glassBtn, style]}>
       <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.glass.fill }]} />
       {children}
@@ -52,12 +56,14 @@ export default function GardenScreen() {
 
   useEffect(() => { if (garden) homeActions.visit(garden.id); }, [garden?.id]);
 
+  const [selectedPlantId, setSelectedPlantId] = useState<string | null>(null);
+  const [showPlot, setShowPlot] = useState(false);
   const [showSheet, setShowSheet] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
 
   // ScrollView ref used by tour targets below the fold so they can auto-scroll into view.
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
-  const { ref: tileGridRef, onLayout: tileGridLayout } = useTourTarget('garden-tile-grid');
+  const { ref: tileGridRef, onLayout: tileGridLayout } = useTourTarget('garden-tile-grid', scrollRef);
   const { ref: seedTrayRef, onLayout: seedTrayLayout } = useTourTarget('garden-seed-tray', scrollRef);
   const { ref: suggestRef, onLayout: suggestLayout } = useTourTarget('garden-suggest-btn', scrollRef);
 
@@ -69,7 +75,6 @@ export default function GardenScreen() {
     );
   }
 
-  const joined = data.joinedIds.includes(garden.id);
   const plants = data.plants.filter(p => p.restaurantId === garden.id);
   const blooms = data.blooms.filter(b => b.restaurantId === garden.id);
   const seedCount = data.seeds.filter(s => s.restaurantId === garden.id).length;
@@ -78,11 +83,8 @@ export default function GardenScreen() {
     ? `${currentUser.name.split(" ")[0]} ${currentUser.name.split(" ")[1]?.[0] ?? ""}.`
     : "You";
 
-  // 4-col tile sizing inside card (card has 16px padding each side)
-  const TILE_GAP = 8;
-  const CARD_PAD = 16;
-  const OUTER_PAD = 20;
-  const tileSize = (width - OUTER_PAD * 2 - CARD_PAD * 2 - TILE_GAP * 3) / 4;
+  const { square: tileSize } = plotGeometry(width);
+  const plots = Array.from({ length: metrics.plotColumns * metrics.plotRows }, (_, i) => plants[i]);
 
   const handleSend = async (text: string) => {
     if (!await homeActions.addSeed(garden.id, text)) return false;
@@ -93,86 +95,50 @@ export default function GardenScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.brand.forest }]}>
+      <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + space.xl }}>
       {/* Hero image */}
-      <View style={[styles.hero, { width, height: 220 }]}>
-        {gardenImages[garden.id] ? (
-          <Image source={gardenImages[garden.id]} style={[styles.heroImage, { width }]} resizeMode="cover" />
-        ) : (
-          <View style={[styles.heroImage, { width, backgroundColor: colors.bg.inset }]} />
-        )}
-        <GlassBtn onPress={() => router.back()} style={{ position: "absolute", top: insets.top + 10, left: 16 }}>
-          <BackChevronIcon color={colors.text.onBrand} size={20} />
+      <Photo source={gardenImages[garden.id]} style={styles.hero}>
+        <BackButton onPress={() => router.back()} style={{ position: "absolute", top: insets.top + space.xs, left: space.screen }} />
+        <GlassBtn onPress={() => {}} style={{ position: "absolute", top: insets.top + space.xs, right: space.screen }}>
+          <DotsIcon color={colors.text.onBrand} size={iconSize.navigation} />
         </GlassBtn>
-        <GlassBtn onPress={() => {}} style={{ position: "absolute", top: insets.top + 10, right: 16 }}>
-          <DotsIcon color={colors.text.onBrand} size={20} />
-        </GlassBtn>
-      </View>
+      </Photo>
 
       {/* Info band */}
       <View style={styles.infoBand}>
         <View style={styles.infoBandRow}>
-          <Text style={styles.gardenName} numberOfLines={1}>{garden.name}</Text>
-          <Pressable
-            onPress={() => homeActions.toggleMembership(garden.id)}
-            style={[styles.joinedPill, !joined && styles.joinPill]}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.joinedLabel, !joined && styles.joinLabel]}>
-              {joined ? "Joined ▾" : "Join"}
-            </Text>
-          </Pressable>
+          <AppText style={styles.gardenName} numberOfLines={2} ellipsizeMode="tail">{garden.name}</AppText>
+          <GardenMembershipButton gardenId={garden.id} onBrand />
         </View>
-        <Text style={styles.categories} numberOfLines={1}>{garden.categories}</Text>
+        <AppText style={styles.categories} numberOfLines={1}>{garden.categories}</AppText>
       </View>
 
       {/* Beige content area overlapping the green info band */}
       <View style={styles.contentWrapper}>
-        <ScrollView
-          ref={scrollRef}
-          style={styles.scroll}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 24 }]}
-          showsVerticalScrollIndicator={false}
-        >
+        <View style={styles.scrollContent}>
 
           {/* Garden card — "Garden" title is inside the card */}
-          <View style={styles.card} ref={tileGridRef} onLayout={tileGridLayout}>
-            <Text style={styles.cardTitle}>Garden</Text>
-            {plants.length === 0 ? (
-              <Text style={styles.emptyText}>No plants yet — suggest an idea below.</Text>
-            ) : (
-              <View style={styles.tileGrid}>
-                {plants.map(plant => (
-                  <Pressable
-                    key={plant.id}
-                    onPress={() => openPlant(plant)}
-                    style={({ pressed }) => [styles.tile, { width: tileSize, opacity: pressed ? 0.7 : 1 }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={plant.title}
-                  >
-                    <SvgXml xml={plantVisual(plant)} width={tileSize * 0.75} height={tileSize * 0.9} pointerEvents="none" />
-                    <Text style={styles.tileLabel} numberOfLines={2}>{plant.title}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </View>
-
-          {/* "See the full collection" — standalone row below the garden card */}
-          {blooms.length > 0 && (
+          <Card ref={tileGridRef} onLayout={tileGridLayout}>
+            <AppText style={styles.cardTitle}>Garden</AppText>
+            <View style={styles.tileGrid}>
+              {plots.map((plant, i) => <PlotTile key={plant?.id ?? `empty-${i}`} square={tileSize}
+                xml={plant ? plantVisual(plant) : undefined} label={plant?.title ?? "Empty plot"}
+                onPress={plant ? () => { setSelectedPlantId(plant.id); setShowPlot(true); } : undefined} />)}
+            </View>
+            <View style={styles.separator} />
             <Pressable
               onPress={() => router.push({ pathname: "/collection/[gardenId]", params: { gardenId: garden.id } })}
-              style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
-              accessibilityRole="link"
-            >
-              <Text style={styles.linkLabel}>See the full collection ({blooms.length})</Text>
-              <ChevronRightIcon color={colors.text.secondary} size={18} />
+              style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]} accessibilityRole="link">
+              <AppText style={styles.linkLabel}>See the full collection ({blooms.length})</AppText>
+              <ChevronRightIcon color={colors.text.secondary} size={iconSize.row} />
             </Pressable>
-          )}
+          </Card>
 
           {/* Plants card — "Plants" title inside the card */}
           {plants.length > 0 && (
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Plants</Text>
+            <Card>
+              <AppText style={styles.cardTitle}>Plants</AppText>
               {plants.map((plant, i) => (
                 <View key={plant.id}>
                   {i > 0 && <View style={styles.separator} />}
@@ -181,45 +147,43 @@ export default function GardenScreen() {
                     style={({ pressed }) => [styles.plantRow, pressed && styles.pressed]}
                     accessibilityRole="button"
                   >
-                    <View style={styles.plantThumb}>
-                      <SvgXml xml={plantVisual(plant)} width={40} height={48} pointerEvents="none" />
-                    </View>
+                    <PlotTile square={metrics.plantThumb} xml={plantVisual(plant)} label={plant.title} />
                     <View style={styles.plantInfo}>
-                      <Text style={styles.plantTitle} numberOfLines={2}>{plant.title}</Text>
-                      <Text style={styles.plantKind}>{plant.kind === "poll" ? "Poll" : "Discussion"}</Text>
+                      <AppText style={styles.plantTitle} numberOfLines={1} ellipsizeMode="tail">{plant.title}</AppText>
+                      <AppText style={styles.plantKind}>{plant.kind === "poll" ? "Poll" : "Discussion"}</AppText>
                     </View>
-                    <ChevronRightIcon color={colors.text.tertiary} size={18} />
+                    <ChevronRightIcon color={colors.text.tertiary} size={iconSize.row} />
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </Card>
           )}
 
           {/* Seed tray */}
-          <View style={styles.card} ref={seedTrayRef} onLayout={seedTrayLayout}>
-            <Text style={styles.cardTitle}>Seed tray</Text>
-            <Text style={styles.seedDesc}>
+          <Card ref={seedTrayRef} onLayout={seedTrayLayout}>
+            <AppText style={styles.cardTitle}>Seed tray</AppText>
+            <AppText style={styles.seedDesc}>
               {garden.name} picks seeds from here to plant. Upvote ideas you'd like to see.
-            </Text>
+            </AppText>
             <View ref={suggestRef} onLayout={suggestLayout}>
-              <Pressable onPress={() => setShowSheet(true)} style={styles.suggestBtn} accessibilityRole="button">
-                <Text style={styles.suggestLabel}>Suggest an idea</Text>
-              </Pressable>
+              <Button label="Suggest an idea" onPress={() => setShowSheet(true)} />
             </View>
             <Pressable
               onPress={() => router.push({ pathname: "/seedtray/[gardenId]", params: { gardenId: garden.id } })}
               style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
               accessibilityRole="link"
             >
-              <Text style={styles.linkLabel}>See all seeds{seedCount > 0 ? ` (${seedCount})` : ""}</Text>
-              <ChevronRightIcon color={colors.text.secondary} size={18} />
+              <AppText style={styles.linkLabel}>See all seeds{seedCount > 0 ? ` (${seedCount})` : ""}</AppText>
+              <ChevronRightIcon color={colors.text.secondary} size={iconSize.row} />
             </Pressable>
-          </View>
+          </Card>
 
-        </ScrollView>
+        </View>
       </View>
+      </ScrollView>
 
       {/* Modals */}
+      <PlotPopup plantId={selectedPlantId} visible={showPlot} onClose={() => setShowPlot(false)} onOpenPlant={openPlant} />
       <SuggestSheet
         visible={showSheet}
         gardenName={garden.name}
@@ -242,90 +206,59 @@ export default function GardenScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flex: 1, minWidth: 0 },
 
   // Hero
-  hero: { overflow: "hidden" },
-  heroImage: { height: 220 },
+  hero: { width: "100%", aspectRatio: metrics.heroAspectRatio, overflow: "hidden" },
 
   // Glass button
   glassBtn: {
-    width: 38, height: 38, borderRadius: 19, overflow: "hidden",
+    width: metrics.glassButton, height: metrics.glassButton, borderRadius: radius.full, overflow: "hidden",
     alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
+    shadowColor: colors.shadow.black, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.18, shadowRadius: 6, elevation: 4,
   },
 
   // Info band — extra bottom padding so card overlaps deeply into green
   infoBand: {
     backgroundColor: colors.brand.forest,
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 64,
-    gap: 4,
+    paddingHorizontal: space.screen,
+    paddingTop: space.lg,
+    paddingBottom: space.md + metrics.headerOverlap,
+    gap: space.xs,
   },
-  infoBandRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  gardenName: { ...typography.display, color: colors.text.onBrand, flex: 1 },
-  joinedPill: {
-    backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 20,
-    paddingHorizontal: 14, paddingVertical: 6,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.35)",
-  },
-  joinPill: { backgroundColor: colors.text.onBrand },
-  joinedLabel: { ...typography.smallStrong, color: colors.text.onBrand },
-  joinLabel: { ...typography.smallStrong, color: colors.brand.forest },
+  infoBandRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md },
+  gardenName: { ...typography.display, color: colors.text.onBrand, flex: 1, minWidth: 0 },
   categories: { ...typography.small, color: colors.text.onBrandSecondary },
 
-  // Content wrapper overlaps info band by 52px with rounded top corners
-  contentWrapper: {
-    flex: 1,
-    backgroundColor: colors.bg.page,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    marginTop: -52,
-    overflow: "hidden",
-  },
+  // The band reaches 56 pt into the first card and scrolls with the page.
+  contentWrapper: { marginTop: -metrics.headerOverlap },
 
   // Scroll
-  scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingTop: 20, gap: 10 },
+  scroll: { flex: 1, minWidth: 0, backgroundColor: colors.bg.page },
+  scrollContent: { paddingHorizontal: space.screen, gap: metrics.cardGap },
 
   // Section label (above each card)
   sectionLabel: { ...typography.heading, color: colors.text.primary, marginBottom: 2 },
 
   // Cards
-  card: { backgroundColor: colors.bg.card, borderRadius: 16, padding: 16, gap: 12 },
-  cardTitle: { ...typography.heading, color: colors.text.primary },
+  cardTitle: { ...typography.heading, color: colors.text.accent },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
-  pressed: { opacity: 0.65 },
+  pressed: { opacity: opacity.pressed },
 
   // Tile grid
-  tileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tile: {
-    backgroundColor: colors.bg.inset, borderRadius: 12,
-    alignItems: "center", paddingTop: 10, paddingBottom: 8, paddingHorizontal: 4, gap: 4,
-  },
-  tileLabel: { ...typography.caption, color: colors.text.secondary, textAlign: "center" },
-  emptyText: { ...typography.body, color: colors.text.secondary },
+  tileGrid: { flexDirection: "row", flexWrap: "wrap", gap: metrics.plotGap },
 
   // Link rows (See the full collection / See all seeds)
-  linkRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 2 },
-  linkLabel: { ...typography.bodyStrong, color: colors.text.primary },
+  linkRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: space.xs },
+  linkLabel: { ...typography.smallStrong, color: colors.text.accent, flex: 1, minWidth: 0 },
 
   // Plants list
-  plantRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
-  plantThumb: {
-    width: 56, height: 56, borderRadius: 10,
-    backgroundColor: colors.bg.inset, alignItems: "center", justifyContent: "center", overflow: "hidden",
-  },
-  plantInfo: { flex: 1, gap: 2 },
+  plantRow: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
+  plantInfo: { flex: 1, minWidth: 0, gap: space.xs },
   plantTitle: { ...typography.bodyStrong, color: colors.text.primary },
   plantKind: { ...typography.small, color: colors.text.secondary },
 
   // Seed tray
-  seedDesc: { ...typography.body, color: colors.text.secondary, lineHeight: 22 },
-  suggestBtn: {
-    backgroundColor: colors.brand.forest, borderRadius: 12, paddingVertical: 14, alignItems: "center",
-  },
-  suggestLabel: { ...typography.bodyStrong, color: colors.text.inverse },
+  seedDesc: { ...typography.body, color: colors.text.secondary, lineHeight: typography.heading.lineHeight },
 });
