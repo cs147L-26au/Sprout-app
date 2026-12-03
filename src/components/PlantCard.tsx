@@ -45,7 +45,7 @@ export function PlantCard({ plant, detail = false }: { plant: Plant; detail?: bo
     </View>)}
     <View style={styles.row}>
       {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={`${data.watered.includes(plant.id) ? "Remove water" : "Water"}. ${plant.waters} waters`} accessibilityState={{ selected: data.watered.includes(plant.id) }} disabled={plant.status === "implemented"} onPress={() => homeActions.water(plant.id)} style={styles.action}>
-        <WaterIcon color={data.watered.includes(plant.id) ? colors.state.positive : colors.text.secondary} size={iconSize.row} />
+        <WaterIcon color={data.watered.includes(plant.id) ? colors.text.accent : colors.text.secondary} size={iconSize.row} />
         <AppText style={styles.small}>{plant.waters}</AppText>
       </Pressable>}
       <Pressable accessibilityRole="link" accessibilityLabel={`${plant.replies.length} replies`} onPress={() => !detail && openPlant(plant)} style={styles.action}>

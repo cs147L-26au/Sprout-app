@@ -57,7 +57,7 @@ export function PlotPopup({ plantId, visible, onClose, onOpenPlant }: {
         {plant.kind === "discussion" && <Pressable accessibilityRole="button" accessibilityLabel={watered ? "Remove water" : "Water plant"}
           accessibilityState={{ selected: watered, disabled: watering }} disabled={watering} onPress={() => { void water(); }}
           style={[styles.water, watered && styles.watered]}>
-          <WaterIcon color={colors.text.accent} size={iconSize.row} />
+          <WaterIcon color={watered ? colors.text.accent : colors.text.secondary} size={iconSize.row} />
           <AppText style={styles.waterText}>{count}</AppText>
         </Pressable>}
         <Button style={styles.openButton} label={plant.kind === "poll" ? "Open poll" : "Open discussion"}

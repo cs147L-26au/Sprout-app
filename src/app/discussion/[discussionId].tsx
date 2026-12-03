@@ -113,7 +113,7 @@ export default function DiscussionScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={isWatered ? "Remove water" : "Water this idea"}
                   >
-                    <WaterIcon color={isWatered ? colors.state.positive : colors.text.secondary} size={iconSize.row} />
+                    <WaterIcon color={isWatered ? colors.text.accent : colors.text.secondary} size={iconSize.row} />
                     <AppText style={[styles.waterLabel, isWatered && styles.waterLabelActive]}>
                       {plant.status === "implemented" ? "Implemented · Bloomed" : isWatered ? "You watered this" : "Water this idea"}
                     </AppText>
@@ -125,7 +125,7 @@ export default function DiscussionScreen() {
                   {/* Stats row */}
                   <View style={styles.statsRow}>
                     <View style={styles.statItem}>
-                      <WaterIcon color={colors.text.secondary} size={iconSize.stat} />
+                      <WaterIcon color={isWatered ? colors.text.accent : colors.text.secondary} size={iconSize.stat} />
                       <AppText style={styles.statText}>{plant.waters}</AppText>
                     </View>
                     <View style={styles.statDot} />
