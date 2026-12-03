@@ -39,9 +39,16 @@ without changing lifecycle status. Poll options cannot change once votes exist.
 
 ## App connection
 
-- Enable anonymous sign-ins in Authentication settings. The app restores its saved
-  session or creates a guest automatically; no email/password or sign-out UI is used.
-  Clearing the session loses access to that identity. Another device gets a new guest.
+The email/password service is connected to Welcome, login, and signup screens. See
+[the auth setup guide](../docs/email-password-auth.md) for provider settings,
+confirmation codes, recovery, and preserving existing guest identities. No schema
+change is required.
+
+- Enable the Email provider and email signups in Authentication settings. The app
+  restores saved sessions or shows Welcome; it no longer creates anonymous users.
+  Existing guests can continue their session or explicitly leave it before login
+  or signup. Clearing a guest session loses access to that identity. Registered
+  users can sign out from Profile and log back into the same account on any device.
 - The app creates a profile on first authenticated load using the Auth UUID; there
   is no database signup trigger. Never use mock user IDs such as `dom` in the database.
 - Starter defaults live in `src/data/mockData.ts`: new profiles use Dominic Cheng

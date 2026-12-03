@@ -1,9 +1,9 @@
+import { AppText } from "../../components/AppText";
+import { colors, typography, fonts, radius } from "../../theme";
 import { Tabs } from "expo-router";
 import { StyleSheet } from "react-native";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "../../theme/colors";
-import { typography, fonts } from "../../theme/typography";
 import { HomeIcon, DiscoverIcon, ProfileIcon } from "../../components/TabIcon";
 
 const tabIcons = {
@@ -18,6 +18,7 @@ export default function TabLayout() {
     <Tabs screenOptions={({ route }) => ({
       headerStyle: { backgroundColor: colors.bg.page },
       headerTintColor: colors.text.primary,
+      headerTitle: ({ children, tintColor }) => <AppText numberOfLines={1} ellipsizeMode="tail" style={[typography.heading, { color: tintColor }]}>{children}</AppText>,
       headerTitleStyle: { fontFamily: fonts.semibold },
       tabBarActiveTintColor: colors.text.onBrand,
       tabBarInactiveTintColor: colors.text.secondary,
@@ -30,13 +31,13 @@ export default function TabLayout() {
         right: 0,
         height: 64,
         paddingTop: 6, paddingBottom: 6, paddingHorizontal: 6,
-        borderRadius: 32,
+        borderRadius: radius.full,
         borderTopWidth: 0,
         backgroundColor: colors.glass.fill,
         borderWidth: 1,
-        borderColor: "rgba(255,255,255,0.85)",
+        borderColor: colors.glass.shine,
         elevation: 8,
-        shadowColor: "#29210A",
+        shadowColor: colors.shadow.warm,
         shadowOpacity: 0.12,
         shadowRadius: 24,
         shadowOffset: { width: 0, height: 10 },
@@ -45,11 +46,12 @@ export default function TabLayout() {
         <BlurView
           intensity={60}
           tint="light"
-          style={[StyleSheet.absoluteFill, { borderRadius: 32, overflow: "hidden" }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.full, overflow: "hidden" }]}
         />
       ),
-      tabBarItemStyle: { borderRadius: 26, height: 52, overflow: "hidden" },
+      tabBarItemStyle: { borderRadius: radius.full, height: 52, overflow: "hidden" },
       tabBarIcon: ({ color }) => { const Icon = tabIcons[route.name as keyof typeof tabIcons]; return Icon ? <Icon color={color as string} size={22} /> : null; },
+      tabBarLabel: ({ children, color }) => <AppText style={[typography.caption, { color }]}>{children}</AppText>,
       tabBarLabelStyle: { ...typography.caption, marginBottom: 5 },
       tabBarLabelPosition: "below-icon",
     })}>

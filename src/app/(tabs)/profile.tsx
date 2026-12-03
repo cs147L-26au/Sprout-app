@@ -70,7 +70,7 @@ export default function ProfileScreen() {
       label: 'Restart tour',
       onPress: () => {
         const gardenId = data.joinedIds[0] ?? data.gardens[0]?.id ?? '';
-        void resetTour().then(() => startTour(gardenId));
+        void resetTour(data.currentUserId).then(() => startTour(gardenId));
       },
     },
     {
@@ -267,14 +267,11 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.brand.forest },
 
-  // Single scroll view covers everything — same pattern as Home tab
   scroll: { flex: 1, backgroundColor: colors.bg.page },
   content: { paddingHorizontal: 16, gap: 12 },
 
-  // Absolute green band behind header content; scrolls with the page
   band: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.brand.forest },
 
-  // Header (on green)
   kicker: { ...typography.smallStrong, color: colors.text.onBrandSecondary, letterSpacing: 0.5 },
   profileRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 16, marginTop: 14 },
   avatarRing: {
@@ -305,7 +302,6 @@ const styles = StyleSheet.create({
   cancelLabel: { ...typography.small, color: colors.text.onBrandSecondary },
   editLabel: { ...typography.small, color: colors.text.onBrandSecondary, marginTop: 2 },
 
-  // Cards
   statsCard: {
     backgroundColor: colors.bg.card,
     borderRadius: 16,
@@ -327,10 +323,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.65 },
 
   gardenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  gardenDot: {
-    width: 10, height: 10, borderRadius: 5,
-    backgroundColor: colors.brand.forest, flexShrink: 0,
-  },
+  gardenDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.brand.forest, flexShrink: 0 },
   gardenCopy: { flex: 1 },
   gardenName: { ...typography.bodyStrong, color: colors.text.primary },
   gardenCats: { ...typography.small, color: colors.text.secondary },

@@ -1,14 +1,7 @@
+import { AppText, AppTextInput } from "../../components/AppText";
+import { colors, typography, radius, iconSize, space } from "../../theme";
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { BlurView } from "expo-blur";
@@ -16,9 +9,8 @@ import { SvgXml } from "react-native-svg";
 import { useHomeData, useHomeRequest, homeActions, personName } from "../../data/homeGardens";
 import { plantVisual } from "../../data/plantSvg";
 import { NavigationCard } from "../../components/NavigationCard";
-import { BackChevronIcon, DotsIcon, UpvoteIcon } from "../../components/TabIcon";
-import { colors } from "../../theme/colors";
-import { typography } from "../../theme/typography";
+import { DotsIcon, UpvoteIcon, CommentIcon } from "../../components/TabIcon";
+import { BackButton } from "../../components/BackButton";
 
 function GlassBtn({ onPress, children, style }: { onPress: () => void; children: React.ReactNode; style?: object }) {
   return (
@@ -45,7 +37,7 @@ export default function PollScreen() {
       <>
         <Stack.Screen options={{ title: "Poll" }} />
         <View style={styles.errorScreen}>
-          <Text style={styles.errorText}>This poll is not available.</Text>
+          <AppText style={styles.errorText}>This poll is not available.</AppText>
           <NavigationCard href="/" title="Go to Home" />
         </View>
       </>
@@ -73,9 +65,7 @@ export default function PollScreen() {
 
           {/* Thin green header — just for glass buttons */}
           <View style={[styles.headerBand, { paddingTop: insets.top + 8 }]}>
-            <GlassBtn onPress={() => router.back()} style={styles.backBtn}>
-              <BackChevronIcon color={colors.text.onBrand} size={20} />
-            </GlassBtn>
+            <BackButton onPress={() => router.back()} />
             <GlassBtn onPress={() => {}} style={styles.moreBtn}>
               <DotsIcon color={colors.text.onBrand} size={20} />
             </GlassBtn>
@@ -104,10 +94,10 @@ export default function PollScreen() {
 
                 {/* Card text content */}
                 <View style={styles.cardBody}>
-                  <Text style={styles.plantedBy}>
+                  <AppText style={styles.plantedBy}>
                     Planted by {garden?.name ?? "Garden"}
-                  </Text>
-                  <Text style={styles.title}>{plant.title}</Text>
+                  </AppText>
+                  <AppText style={styles.title}>{plant.title}</AppText>
 
                   {/* Vote options */}
                   <View style={styles.optionList}>
@@ -125,13 +115,13 @@ export default function PollScreen() {
                           {!!selected && (
                             <View style={[styles.fillBar, { width: `${pct}%` }]} />
                           )}
-                          <Text style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
+                          <AppText style={[styles.optionLabel, isSelected && styles.optionLabelSelected]}>
                             {option.label}
-                          </Text>
+                          </AppText>
                           {!!selected && (
-                            <Text style={[styles.optionPct, isSelected && styles.optionPctSelected]}>
+                            <AppText style={[styles.optionPct, isSelected && styles.optionPctSelected]}>
                               {isSelected ? "✓ " : ""}{pct}%
-                            </Text>
+                            </AppText>
                           )}
                         </Pressable>
                       );
@@ -140,24 +130,26 @@ export default function PollScreen() {
 
                   {/* Stats row */}
                   <View style={styles.statsRow}>
-                    <Text style={styles.statText}>
-                      <Text style={styles.statIcon}>↑ </Text>{total}
-                    </Text>
+                    <View style={styles.statItem}>
+                      <UpvoteIcon color={colors.text.secondary} size={iconSize.stat} />
+                      <AppText style={styles.statText}>{total}</AppText>
+                    </View>
                     <View style={styles.statDot} />
-                    <Text style={styles.statText}>
-                      <Text style={styles.statIcon}>💬 </Text>{plant.replies.length}
-                    </Text>
+                    <View style={styles.statItem}>
+                      <CommentIcon color={colors.text.tertiary} size={iconSize.stat} />
+                      <AppText style={styles.statText}>{plant.replies.length}</AppText>
+                    </View>
                   </View>
                 </View>
               </View>
 
               {/* Replies card */}
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>
+                <AppText style={styles.cardTitle}>
                   Replies{plant.replies.length > 0 ? ` (${plant.replies.length})` : ""}
-                </Text>
+                </AppText>
                 {plant.replies.length === 0 ? (
-                  <Text style={styles.emptyText}>No replies yet. Start the conversation.</Text>
+                  <AppText style={styles.emptyText}>No replies yet. Start the conversation.</AppText>
                 ) : (
                   plant.replies.map((reply, i) => {
                     const voted = data.votedReplies.includes(reply.id);
@@ -166,13 +158,13 @@ export default function PollScreen() {
                         {i > 0 && <View style={styles.separator} />}
                         <View style={styles.replyRow}>
                           <View style={styles.avatar}>
-                            <Text style={styles.initials}>
+                            <AppText style={styles.initials}>
                               {data.users.find(u => u.id === reply.authorId)?.initials ?? "?"}
-                            </Text>
+                            </AppText>
                           </View>
                           <View style={styles.replyBody}>
-                            <Text style={styles.author}>{personName(data, reply.authorId)}</Text>
-                            <Text style={styles.replyText}>{reply.text}</Text>
+                            <AppText style={styles.author}>{personName(data, reply.authorId)}</AppText>
+                            <AppText style={styles.replyText}>{reply.text}</AppText>
                           </View>
                           <Pressable
                             onPress={() => homeActions.upvoteReply(plant.id, reply.id)}
@@ -182,9 +174,9 @@ export default function PollScreen() {
                             accessibilityState={{ selected: voted }}
                           >
                             <UpvoteIcon color={voted ? colors.state.positive : colors.text.secondary} size={16} />
-                            <Text style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>
+                            <AppText style={[styles.upvoteCount, voted && styles.upvoteCountActive]}>
                               {reply.upvotes}
-                            </Text>
+                            </AppText>
                           </Pressable>
                         </View>
                       </View>
@@ -198,9 +190,9 @@ export default function PollScreen() {
             {/* Sticky composer */}
             <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
               <View style={styles.composerAvatar}>
-                <Text style={styles.composerInitials}>{currentUser?.initials ?? "?"}</Text>
+                <AppText style={styles.composerInitials}>{currentUser?.initials ?? "?"}</AppText>
               </View>
-              <TextInput
+              <AppTextInput
                 style={styles.composerInput}
                 placeholder="Add a reply…"
                 placeholderTextColor={colors.text.tertiary}
@@ -213,7 +205,7 @@ export default function PollScreen() {
               />
               {draft.trim().length > 0 && (
                 <Pressable disabled={pending} onPress={handlePost} style={styles.postBtn} accessibilityRole="button">
-                  <Text style={styles.postLabel}>Post</Text>
+                  <AppText style={styles.postLabel}>Post</AppText>
                 </Pressable>
               )}
             </View>
@@ -226,7 +218,7 @@ export default function PollScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
 
   // Green header band — just tall enough for glass buttons
   headerBand: {
@@ -237,33 +229,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
   },
-  backBtn: {},
   moreBtn: {},
 
   // Glass button
   glassBtn: {
-    width: 38, height: 38, borderRadius: 19, overflow: "hidden",
+    width: 38, height: 38, borderRadius: radius.full, overflow: "hidden",
     alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
+    shadowColor: colors.shadow.black, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.18, shadowRadius: 6, elevation: 4,
   },
 
   // White content wrapper
   contentWrapper: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     backgroundColor: colors.bg.page,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
     marginTop: -4,
     overflow: "hidden",
   },
-  scroll: { flex: 1 },
+  scroll: { flex: 1, minWidth: 0 },
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
 
   // Main card (plant hero + content, no outer padding)
   mainCard: {
     backgroundColor: colors.bg.card,
-    borderRadius: 16,
+    borderRadius: radius.card,
     overflow: "hidden",
   },
   plantHero: {
@@ -283,7 +274,7 @@ const styles = StyleSheet.create({
   optionList: { gap: 8 },
   option: {
     backgroundColor: colors.bg.inset,
-    borderRadius: 10,
+    borderRadius: radius.inner,
     paddingVertical: 14,
     paddingHorizontal: 14,
     flexDirection: "row",
@@ -294,9 +285,9 @@ const styles = StyleSheet.create({
   optionSelected: { backgroundColor: colors.state.positiveBg },
   fillBar: {
     position: "absolute", left: 0, top: 0, bottom: 0,
-    backgroundColor: colors.state.positiveBg, borderRadius: 10,
+    backgroundColor: colors.state.positiveBg, borderRadius: radius.inner,
   },
-  optionLabel: { ...typography.body, color: colors.text.primary, flex: 1 },
+  optionLabel: { ...typography.body, color: colors.text.primary, flex: 1, minWidth: 0 },
   optionLabelSelected: { ...typography.bodyStrong, color: colors.state.positive },
   optionPct: { ...typography.smallStrong, color: colors.text.secondary },
   optionPctSelected: { color: colors.state.positive },
@@ -304,29 +295,29 @@ const styles = StyleSheet.create({
   // Stats row
   statsRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 2 },
   statText: { ...typography.small, color: colors.text.secondary },
-  statIcon: { color: colors.text.tertiary },
+  statItem: { flexDirection: "row", alignItems: "center", gap: space.xs },
   statDot: {
-    width: 3, height: 3, borderRadius: 1.5,
+    width: 3, height: 3, borderRadius: radius.full,
     backgroundColor: colors.text.tertiary,
   },
 
   // Replies card
-  card: { backgroundColor: colors.bg.card, borderRadius: 16, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.bg.card, borderRadius: radius.card, padding: 16, gap: 12 },
   cardTitle: { ...typography.heading, color: colors.text.primary },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
   emptyText: { ...typography.body, color: colors.text.secondary },
 
   replyRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
   avatar: {
-    width: 32, height: 32, borderRadius: 16,
+    width: 32, height: 32, borderRadius: radius.full,
     backgroundColor: colors.state.positiveBg,
     alignItems: "center", justifyContent: "center",
     flexShrink: 0,
   },
   initials: { ...typography.caption, color: colors.state.positive },
-  replyBody: { flex: 1, gap: 2 },
+  replyBody: { flex: 1, minWidth: 0, gap: 2 },
   author: { ...typography.smallStrong, color: colors.text.primary },
-  replyText: { ...typography.body, color: colors.text.primary, lineHeight: 22 },
+  replyText: { ...typography.body, color: colors.text.primary, lineHeight: typography.heading.lineHeight },
   upvoteBtn: {
     alignItems: "center", gap: 2,
     paddingHorizontal: 4, paddingVertical: 8,
@@ -343,23 +334,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg.card,
   },
   composerAvatar: {
-    width: 32, height: 32, borderRadius: 16,
+    width: 32, height: 32, borderRadius: radius.full,
     backgroundColor: colors.state.positiveBg,
     alignItems: "center", justifyContent: "center",
   },
   composerInitials: { ...typography.caption, color: colors.state.positive },
   composerInput: {
-    flex: 1, backgroundColor: colors.bg.inset,
-    borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10,
+    flex: 1, minWidth: 0, backgroundColor: colors.bg.inset,
+    borderRadius: radius.inner, paddingHorizontal: 16, paddingVertical: 10,
     ...typography.body, color: colors.text.primary,
   },
   postBtn: {
-    backgroundColor: colors.brand.forest, borderRadius: 16,
+    backgroundColor: colors.brand.forest, borderRadius: radius.card,
     paddingHorizontal: 14, paddingVertical: 8,
   },
   postLabel: { ...typography.smallStrong, color: colors.text.inverse },
 
   // Error
-  errorScreen: { flex: 1, backgroundColor: colors.bg.page, padding: 20 },
+  errorScreen: { flex: 1, minWidth: 0, backgroundColor: colors.bg.page, padding: 20 },
   errorText: { ...typography.body, color: colors.text.secondary, marginBottom: 16 },
 });

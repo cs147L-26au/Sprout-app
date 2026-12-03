@@ -1,13 +1,16 @@
+import { GardenMembershipButton } from "../../components/GardenMembershipButton";
+import { Photo } from "../../components/Photo";
+import { Chip } from "../../components/Chip";
+import { AppText, AppTextInput } from "../../components/AppText";
+import { colors, typography, metrics, radius, space } from "../../theme";
 import { useMemo, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTourTarget } from "../../tour/useTourTarget";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SvgXml } from "react-native-svg";
-import { colors } from "../../theme/colors";
-import { typography } from "../../theme/typography";
-import { useHomeData, homeActions } from "../../data/homeGardens";
+import { useHomeData } from "../../data/homeGardens";
 import { gardenImages } from "../../data/gardenImages";
 import { SearchIcon } from "../../components/TabIcon";
 import { plantSvg } from "../../data/plantSvg";
@@ -40,22 +43,6 @@ const mockDistances: Record<string, string> = {
 const gardenCategoryMap = new Map(
   catalog.restaurants.map(r => [r.id, r.categories as string[]])
 );
-
-function JoinButton({ gardenId, joined }: { gardenId: string; joined: boolean }) {
-  return (
-    <Pressable
-      onPress={() => homeActions.toggleMembership(gardenId)}
-      style={[styles.joinBtn, joined && styles.joinBtnJoined]}
-      accessibilityRole="button"
-      accessibilityLabel={joined ? "Joined" : "Join garden"}
-      hitSlop={8}
-    >
-      <Text style={[styles.joinBtnText, joined && styles.joinBtnTextJoined]}>
-        {joined ? "Joined" : "Join"}
-      </Text>
-    </Pressable>
-  );
-}
 
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
@@ -95,13 +82,13 @@ export default function DiscoverScreen() {
         onLayout={headerLayout}
         style={[styles.header, { paddingTop: insets.top + 10 }]}
       >
-        <Text style={styles.kicker}>Explore gardens near you</Text>
-        <Text style={styles.pageTitle}>Discover</Text>
+        <AppText style={styles.kicker}>Explore gardens near you</AppText>
+        <AppText style={styles.pageTitle}>Discover</AppText>
 
         {/* Search bar */}
         <View style={styles.searchBar}>
           <SearchIcon color={colors.text.tertiary} size={18} />
-          <TextInput
+          <AppTextInput
             style={styles.searchInput}
             placeholder="Search cafes, food, boba"
             placeholderTextColor={colors.text.tertiary}
@@ -118,17 +105,7 @@ export default function DiscoverScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chips}
         >
-          {CHIPS.map(chip => (
-            <Pressable
-              key={chip}
-              onPress={() => setActiveChip(chip)}
-              style={[styles.chip, activeChip === chip && styles.chipActive]}
-            >
-              <Text style={[styles.chipText, activeChip === chip && styles.chipTextActive]}>
-                {chip}
-              </Text>
-            </Pressable>
-          ))}
+          {CHIPS.map(chip => <Chip onBrand key={chip} label={chip} selected={activeChip === chip} onPress={() => setActiveChip(chip)} />)}
         </ScrollView>
       </View>
 
@@ -142,23 +119,23 @@ export default function DiscoverScreen() {
         >
           {/* Search results count */}
           {isSearching && filtered.length > 0 && (
-            <Text style={styles.resultsCount}>
+            <AppText style={styles.resultsCount}>
               {filtered.length} result{filtered.length !== 1 ? "s" : ""}
-            </Text>
+            </AppText>
           )}
 
           {/* Empty state */}
           {filtered.length === 0 && (
             <View style={styles.emptyState}>
               <SvgXml xml={plantSvg.sprout} width={64} height={80} pointerEvents="none" />
-              <Text style={styles.emptyTitle}>No gardens match "{query}"</Text>
-              <Text style={styles.emptyBody}>Try a different search or browse all gardens.</Text>
+              <AppText style={styles.emptyTitle}>No gardens match "{query}"</AppText>
+              <AppText style={styles.emptyBody}>Try a different search or browse all gardens.</AppText>
               <Pressable
                 onPress={() => { setQuery(""); setActiveChip("All"); }}
                 style={styles.clearBtn}
                 accessibilityRole="button"
               >
-                <Text style={styles.clearBtnText}>Clear search</Text>
+                <AppText style={styles.clearBtnText}>Clear search</AppText>
               </Pressable>
             </View>
           )}
@@ -167,7 +144,7 @@ export default function DiscoverScreen() {
           {!isSearching && featured && (
             <>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Recommended for you</Text>
+                <AppText style={styles.sectionTitle}>Recommended for you</AppText>
               </View>
               <Pressable
                 onPress={() => goToGarden(featured.id)}
@@ -175,18 +152,18 @@ export default function DiscoverScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${featured.name}`}
               >
-                <Image source={gardenImages[featured.id]!} style={styles.featuredPhoto} />
+                <Photo source={gardenImages[featured.id]} style={styles.featuredPhoto} />
                 <View style={styles.featuredBody}>
                   <View style={styles.featuredRow}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.gardenName}>{featured.name}</Text>
-                      <Text style={styles.gardenMeta}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <AppText style={styles.gardenName} numberOfLines={1} ellipsizeMode="tail">{featured.name}</AppText>
+                      <AppText style={styles.gardenMeta}>
                         {featured.categories}
                         {featured.price ? ` · ${featured.price}` : ""}
                         {" · "}{mockDistances[featured.id] ?? "1 mi"}
-                      </Text>
+                      </AppText>
                     </View>
-                    <JoinButton gardenId={featured.id} joined={data.joinedIds.includes(featured.id)} />
+                    <GardenMembershipButton gardenId={featured.id} />
                   </View>
                 </View>
               </Pressable>
@@ -195,14 +172,13 @@ export default function DiscoverScreen() {
 
           {/* Near you / Results list */}
           {listGardens.length > 0 && (
-            <>
+            <View style={styles.listCard}>
               {!isSearching && (
-                <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionTitle}>Near you</Text>
-                  <Text style={styles.sectionSub}>Within 3 mi</Text>
+                <View style={[styles.sectionHeader, styles.listHeader]}>
+                  <AppText style={styles.sectionTitle}>Near you</AppText>
+                  <AppText style={styles.sectionSub}>Within 3 mi</AppText>
                 </View>
               )}
-              <View style={styles.listCard}>
                 {listGardens.map((garden, i) => (
                   <View key={garden.id}>
                     {i > 0 && <View style={styles.separator} />}
@@ -212,25 +188,20 @@ export default function DiscoverScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={`Open ${garden.name}`}
                     >
-                      {gardenImages[garden.id] ? (
-                        <Image source={gardenImages[garden.id]!} style={styles.listPhoto} />
-                      ) : (
-                        <View style={styles.listPhotoPlaceholder} />
-                      )}
+                      <Photo source={gardenImages[garden.id]} style={styles.listPhoto} />
                       <View style={styles.listBody}>
-                        <Text style={styles.gardenName} numberOfLines={1}>{garden.name}</Text>
-                        <Text style={styles.gardenMeta} numberOfLines={1}>
+                        <AppText style={styles.gardenName} numberOfLines={1} ellipsizeMode="tail">{garden.name}</AppText>
+                        <AppText style={styles.gardenMeta} numberOfLines={1}>
                           {garden.categories}
                           {garden.price ? ` · ${garden.price}` : ""}
                           {" · "}{mockDistances[garden.id] ?? "1 mi"}
-                        </Text>
+                        </AppText>
                       </View>
-                      <JoinButton gardenId={garden.id} joined={data.joinedIds.includes(garden.id)} />
+                      <GardenMembershipButton gardenId={garden.id} />
                     </Pressable>
                   </View>
                 ))}
-              </View>
-            </>
+            </View>
           )}
         </ScrollView>
       </View>
@@ -239,7 +210,7 @@ export default function DiscoverScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.brand.forest },
+  screen: { flex: 1, minWidth: 0, backgroundColor: colors.brand.forest },
 
   // Header
   header: {
@@ -257,12 +228,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     backgroundColor: colors.bg.card,
-    borderRadius: 14,
+    borderRadius: radius.card,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   searchInput: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     ...typography.body,
     color: colors.text.primary,
     padding: 0,
@@ -270,26 +241,17 @@ const styles = StyleSheet.create({
 
   // Chips
   chips: { gap: 8 },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.18)",
-  },
-  chipActive: { backgroundColor: colors.bg.card },
-  chipText: { ...typography.smallStrong, color: colors.text.onBrandSecondary },
-  chipTextActive: { color: colors.text.accent },
 
   // White content wrapper
   contentWrapper: {
-    flex: 1,
+    flex: 1, minWidth: 0,
     backgroundColor: colors.bg.page,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
     marginTop: -4,
     overflow: "hidden",
   },
-  scroll: { flex: 1 },
+  scroll: { flex: 1, minWidth: 0 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 20, gap: 10 },
 
   // Section headers
@@ -300,34 +262,24 @@ const styles = StyleSheet.create({
   resultsCount: { ...typography.small, color: colors.text.secondary },
 
   // Featured card
-  featuredCard: { backgroundColor: colors.bg.card, borderRadius: 16, overflow: "hidden" },
-  featuredPhoto: { width: "100%", height: 180, resizeMode: "cover" },
+  featuredCard: { backgroundColor: colors.bg.card, borderRadius: radius.card, overflow: "hidden" },
+  featuredPhoto: { width: "100%", aspectRatio: metrics.featuredPhotoAspectRatio },
   featuredBody: { padding: 14 },
   featuredRow: { flexDirection: "row", alignItems: "center", gap: 12 },
 
   // List card
-  listCard: { backgroundColor: colors.bg.card, borderRadius: 16, overflow: "hidden" },
+  listCard: { backgroundColor: colors.bg.card, borderRadius: radius.card, overflow: "hidden" },
+  listHeader: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xs },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginHorizontal: 16 },
   listRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
-  listPhoto: { width: 56, height: 56, borderRadius: 10, resizeMode: "cover", flexShrink: 0 },
-  listPhotoPlaceholder: { width: 56, height: 56, borderRadius: 10, backgroundColor: colors.bg.inset, flexShrink: 0 },
-  listBody: { flex: 1 },
+  listPhoto: { width: metrics.listPhoto, height: metrics.listPhoto, borderRadius: radius.inner },
+  listBody: { flex: 1, minWidth: 0 },
 
   // Garden text
   gardenName: { ...typography.bodyStrong, color: colors.text.primary },
   gardenMeta: { ...typography.small, color: colors.text.secondary, marginTop: 2 },
 
   // Join button
-  joinBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: colors.brand.forest,
-    flexShrink: 0,
-  },
-  joinBtnJoined: { backgroundColor: colors.state.positiveBg },
-  joinBtnText: { ...typography.smallStrong, color: colors.text.onBrand },
-  joinBtnTextJoined: { color: colors.state.positive },
 
   // Empty state
   emptyState: { alignItems: "center", paddingVertical: 48, gap: 12 },
@@ -337,7 +289,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: radius.inner,
     backgroundColor: colors.brand.forest,
   },
   clearBtnText: { ...typography.smallStrong, color: colors.text.onBrand },

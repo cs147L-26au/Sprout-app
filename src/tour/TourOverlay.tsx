@@ -1,10 +1,11 @@
+import { AppText } from '../components/AppText';
+import { colors, typography, radius } from '../theme';
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -13,8 +14,6 @@ import { Svg, Path } from 'react-native-svg';
 import { SvgXml } from 'react-native-svg';
 import { useTourContext } from './TourContext';
 import { plantSvg } from '../data/plantSvg';
-import { colors } from '../theme/colors';
-import { typography } from '../theme/typography';
 
 // ---------------------------------------------------------------------------
 // Spotlight path helpers
@@ -62,8 +61,8 @@ function Dots({ total, current }: { total: number; current: number }) {
 
 const dotStyles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 5, alignItems: 'center' },
-  dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: colors.border },
-  active: { width: 14, borderRadius: 3.5, backgroundColor: colors.text.accent },
+  dot: { width: 7, height: 7, borderRadius: radius.full, backgroundColor: colors.border },
+  active: { width: 14, borderRadius: radius.full, backgroundColor: colors.text.accent },
 });
 
 // ---------------------------------------------------------------------------
@@ -86,7 +85,7 @@ export function TourOverlay() {
   // It lags behind stepIndex: we fade everything out, THEN update it, THEN fade in.
   // This prevents visible content from changing while the card is still on screen.
   const [displayedIdx, setDisplayedIdx] = useState(0);
-  const displayedIdxRef = useRef(0); // readable inside async callbacks
+  const displayedIdxRef = useRef(0);
 
   const prevStageRef = useRef<string | null>(null);
   const [visible, setVisible] = useState(false);
@@ -104,7 +103,6 @@ export function TourOverlay() {
       plantScale.setValue(0.75);
       plantOpacity.setValue(0);
 
-      // Intro: dim in, then card + plant in
       Animated.timing(dimAnim, { toValue: 1, duration: 260, useNativeDriver: true }).start(() => {
         const stage = steps[0]?.plantStage ?? 'seed';
         prevStageRef.current = stage;
@@ -127,9 +125,6 @@ export function TourOverlay() {
   }, [isActive]);
 
   // ---- Step transitions -----------------------------------------------
-  // Core insight: fade out card + spotlight FIRST, then swap all visual state
-  // (content, card position, spotlight path) while everything is invisible,
-  // then fade back in. This prevents any visible snapping or content jumping.
   useEffect(() => {
     if (!isActive || stepIndex === displayedIdxRef.current) return;
 
@@ -154,7 +149,6 @@ export function TourOverlay() {
       // Phase 3: fade card back in
       Animated.timing(cardAnim, { toValue: 1, duration: 200, useNativeDriver: true }).start();
 
-      // Plant pops in if stage changed
       if (stageChanged) {
         Animated.parallel([
           Animated.timing(plantOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
@@ -165,13 +159,11 @@ export function TourOverlay() {
           }),
         ]).start();
       }
-      // Spotlight fades in once the new target's layout is registered (see effect below)
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex, isActive]);
 
   // ---- Spotlight reveal -----------------------------------------------
-  // Keyed to displayedIdx so it only fires after the content has swapped.
   const displayedStep   = steps[displayedIdx];
   const displayedLayout = displayedStep ? layouts[displayedStep.targetId] : undefined;
 
@@ -179,9 +171,6 @@ export function TourOverlay() {
     if (!isActive) return;
     if (displayedLayout) {
       Animated.timing(spotAnim, { toValue: 1, duration: 240, useNativeDriver: true }).start();
-    } else {
-      // No layout yet — waiting for the new screen to register its target.
-      // spotAnim is already 0 from the phase-1 fade-out above.
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -195,7 +184,6 @@ export function TourOverlay() {
 
   if (!visible) return null;
 
-  // Build SVG path from DISPLAYED layout (stable during transition)
   const dimPath = displayedLayout
     ? spotlightPath(W, H,
         displayedLayout.x, displayedLayout.y,
@@ -203,7 +191,6 @@ export function TourOverlay() {
         10, 14)
     : fullDimPath(W, H);
 
-  // Card position from DISPLAYED layout (stable during transition)
   const highlightMidY = displayedLayout
     ? displayedLayout.y + displayedLayout.height / 2
     : H * 0.5;
@@ -230,7 +217,7 @@ export function TourOverlay() {
           pointerEvents="none"
         >
           <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
-            <Path d={dimPath} fill="rgba(10, 18, 10, 0.50)" fillRule="evenodd" />
+            <Path d={dimPath} fill={colors.overlay.tourSpotlight} fillRule="evenodd" />
           </Svg>
         </Animated.View>
       </Animated.View>
@@ -258,13 +245,13 @@ export function TourOverlay() {
 
           <View style={styles.titleCol}>
             <Dots total={steps.length} current={displayedIdx} />
-            <Text style={styles.title} numberOfLines={2}>
+            <AppText style={styles.title} numberOfLines={2}>
               {displayedStep?.title ?? ''}
-            </Text>
+            </AppText>
           </View>
         </View>
 
-        <Text style={styles.body}>{displayedStep?.body ?? ''}</Text>
+        <AppText style={styles.body}>{displayedStep?.body ?? ''}</AppText>
 
         <View style={styles.btnRow}>
           {/* Skip always on the left — disappears on the last step */}
@@ -276,7 +263,7 @@ export function TourOverlay() {
               accessibilityRole="button"
               accessibilityLabel="Skip tour"
             >
-              <Text style={styles.skipLabel}>Skip</Text>
+              <AppText style={styles.skipLabel}>Skip</AppText>
             </Pressable>
           ) : (
             <View />
@@ -291,7 +278,7 @@ export function TourOverlay() {
                 accessibilityRole="button"
                 accessibilityLabel="Previous step"
               >
-                <Text style={styles.backLabel}>‹ Back</Text>
+                <AppText style={styles.backLabel}>‹ Back</AppText>
               </Pressable>
             )}
             <Pressable
@@ -300,9 +287,9 @@ export function TourOverlay() {
               accessibilityRole="button"
               accessibilityLabel={isLastStep ? 'Get started' : 'Next step'}
             >
-              <Text style={styles.nextLabel}>
+              <AppText style={styles.nextLabel}>
                 {isLastStep ? 'Get started' : 'Next →'}
-              </Text>
+              </AppText>
             </Pressable>
           </View>
         </View>
@@ -316,15 +303,15 @@ export function TourOverlay() {
 // ---------------------------------------------------------------------------
 
 const styles = StyleSheet.create({
-  baseDim: { backgroundColor: 'rgba(10, 18, 10, 0.18)' },
+  baseDim: { backgroundColor: colors.overlay.tourBase },
 
   card: {
     position: 'absolute',
     backgroundColor: colors.bg.card,
-    borderRadius: 20,
+    borderRadius: radius.popup,
     padding: 16,
     gap: 12,
-    shadowColor: '#000',
+    shadowColor: colors.shadow.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.22,
     shadowRadius: 20,
@@ -333,11 +320,12 @@ const styles = StyleSheet.create({
 
   topRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   artBlock: {
-    width: 52, height: 62, borderRadius: 12,
+    width: 52, height: 62,
+    borderRadius: radius.card,
     backgroundColor: colors.state.positiveBg,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  titleCol: { flex: 1, gap: 6, paddingTop: 2 },
+  titleCol: { flex: 1, minWidth: 0, gap: 6, paddingTop: 2 },
   title: { ...typography.titleSmall, color: colors.text.primary },
 
   body: { ...typography.body, color: colors.text.secondary, lineHeight: 22 },
@@ -353,12 +341,12 @@ const styles = StyleSheet.create({
   navBtns: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backBtn: {
     paddingHorizontal: 14, paddingVertical: 10,
-    borderRadius: 10, backgroundColor: colors.bg.inset,
+    borderRadius: radius.inner, backgroundColor: colors.bg.inset,
   },
   backLabel: { ...typography.smallStrong, color: colors.text.secondary },
   nextBtn: {
     paddingHorizontal: 20, paddingVertical: 11,
-    borderRadius: 10, backgroundColor: colors.brand.forest,
+    borderRadius: radius.inner, backgroundColor: colors.brand.forest,
   },
   nextLabel: { ...typography.bodyStrong, color: colors.text.onBrand },
   pressed: { opacity: 0.65 },

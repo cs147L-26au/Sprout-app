@@ -38,7 +38,7 @@ export function useTourContext(): TourContextValue {
   return ctx;
 }
 
-export function TourProvider({ children }: { children: React.ReactNode }) {
+export function TourProvider({ children, userId }: { children: React.ReactNode; userId: string }) {
   const [state, setStateRaw] = useState<TourState>(INITIAL);
   // Keep a ref in sync so callbacks can read current state synchronously
   // without stale closures — navigation must happen before setState commits.
@@ -67,14 +67,14 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
     if (!s.isActive) return;
     const idx = s.stepIndex + 1;
     if (idx >= s.steps.length) {
-      void markTourComplete();
+      void markTourComplete(userId);
       set({ ...s, isActive: false, waitingForTarget: null });
       return;
     }
     // Navigate before the state update so the new screen starts loading immediately.
     s.steps[idx].navigateTo?.();
     set({ ...s, stepIndex: idx, waitingForTarget: s.steps[idx].targetId });
-  }, [set]);
+  }, [set, userId]);
 
   const back = useCallback(() => {
     const s = stateRef.current;
@@ -86,9 +86,9 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   }, [set]);
 
   const skip = useCallback(() => {
-    void markTourComplete();
+    void markTourComplete(userId);
     set({ ...stateRef.current, isActive: false, waitingForTarget: null });
-  }, [set]);
+  }, [set, userId]);
 
   const registerTarget = useCallback((id: string, rect: LayoutRect) => {
     const s = stateRef.current;
