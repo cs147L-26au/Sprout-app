@@ -64,10 +64,10 @@ export function createDemoContent() {
       { id: "seed-8", restaurantId: tea.id, text: "Reusable cup discount", createdAt: daysAgo(5), authorId: "ryan", upvotes: 4 },
     ],
     blooms: [
-      { id: "bloom-1", restaurantId: coffee.id, title: "Seasonal veggie bowl", bloomedAt: timestamp },
-      { id: "bloom-2", restaurantId: coffee.id, title: "Lavender honey latte", bloomedAt: daysAgo(5) },
-      { id: "bloom-3", restaurantId: coffee.id, title: "Weekend jazz sessions", bloomedAt: daysAgo(3) },
-      { id: "bloom-4", restaurantId: tea.id, title: "Reusable cup discount", bloomedAt: daysAgo(7) },
+      { id: "bloom-1", restaurantId: coffee.id, title: "Seasonal veggie bowl", bloomedAt: timestamp, flowerStyle: "sunflower" },
+      { id: "bloom-2", restaurantId: coffee.id, title: "Lavender honey latte", bloomedAt: daysAgo(5), flowerStyle: "lavender" },
+      { id: "bloom-3", restaurantId: coffee.id, title: "Weekend jazz sessions", bloomedAt: daysAgo(3), flowerStyle: "iris" },
+      { id: "bloom-4", restaurantId: tea.id, title: "Reusable cup discount", bloomedAt: daysAgo(7), flowerStyle: "cornflower" },
     ],
     activity: [
       { id: "activity-1", text: `${tea.name} planted Oat milk for every tea.`, createdAt: timestamp, plantId: "oat-milk", read: false },
@@ -110,7 +110,7 @@ export function createMockDatabase(): Database {
   }
   for (const b of demo.blooms) {
     const source = demo.seeds.find(s => s.restaurantId === b.restaurantId && s.text === b.title);
-    db.ideas.push({ id: source?.id ?? b.id, gardenId: b.restaurantId, authorId: source?.authorId ?? "dom", text: b.title, createdAt: source && source.createdAt < b.bloomedAt ? source.createdAt : b.bloomedAt, status: "implemented", selectedAt: b.bloomedAt, implementedAt: b.bloomedAt, flowerStyle: "daisy" });
+    db.ideas.push({ id: source?.id ?? b.id, gardenId: b.restaurantId, authorId: source?.authorId ?? "dom", text: b.title, createdAt: source && source.createdAt < b.bloomedAt ? source.createdAt : b.bloomedAt, status: "implemented", selectedAt: b.bloomedAt, implementedAt: b.bloomedAt, flowerStyle: b.flowerStyle });
   }
   for (const s of demo.seeds) {
     let idea = db.ideas.find(i => i.gardenId === s.restaurantId && i.text === s.text);
