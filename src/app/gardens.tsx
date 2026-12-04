@@ -5,8 +5,10 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Photo } from "../components/Photo";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { SvgXml } from "react-native-svg";
 import { joinedGardens, useHomeData, gardenSummary } from "../data/homeGardens";
 import { gardenImages } from "../data/gardenImages";
+import { gardenBloomSvg } from "../data/plantSvg";
 import { SearchIcon, ChevronRightIcon } from "../components/TabIcon";
 
 export default function GardensScreen() {
@@ -70,6 +72,7 @@ export default function GardensScreen() {
                       <AppText style={styles.statusLine}>{summary.update}</AppText>
                       <AppText style={styles.statusLine}>{summary.blooms}</AppText>
                     </View>
+                    <SvgXml xml={gardenBloomSvg(data, garden.id)} width={26} height={32} pointerEvents="none" />
                     <ChevronRightIcon color={colors.text.tertiary} size={18} />
                   </Pressable>
                 </View>
