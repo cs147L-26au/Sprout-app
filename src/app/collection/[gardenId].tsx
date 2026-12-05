@@ -9,7 +9,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useHomeData } from "../../data/homeGardens";
-import { flowerSvg } from "../../data/plantSvg";
+import { flowerSvgForStyle } from "../../data/plantSvg";
 
 export default function CollectionScreen() {
   const { gardenId } = useLocalSearchParams<{ gardenId: string }>();
@@ -42,7 +42,7 @@ export default function CollectionScreen() {
           ) : (
             <View style={styles.grid}>
               {blooms.map(bloom => (
-                <PlotTile key={bloom.id} square={tileSize} xml={flowerSvg} label={bloom.title}
+                <PlotTile key={bloom.id} square={tileSize} xml={flowerSvgForStyle(data.ideas.find(i => i.id === bloom.id)?.flowerStyle ?? "daisy")} label={bloom.title}
                   onPress={() => { setSelectedPlantId(bloom.id); setShowPlot(true); }} />
               ))}
             </View>

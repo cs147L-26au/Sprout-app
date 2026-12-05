@@ -3,8 +3,8 @@ import { Photo } from "../../components/Photo";
 import { Chip } from "../../components/Chip";
 import { AppText, AppTextInput } from "../../components/AppText";
 import { colors, typography, metrics, radius, space } from "../../theme";
-import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useTourTarget } from "../../tour/useTourTarget";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -14,7 +14,8 @@ import { useHomeData } from "../../data/homeGardens";
 import { gardenImages } from "../../data/gardenImages";
 import { SearchIcon } from "../../components/TabIcon";
 import { plantSvg } from "../../data/plantSvg";
-import catalog from "../../../server/data/curated-restaurants.json";
+import { fetchBusinesses, type BusinessList } from "../../services/restaurantService";
+import categoryLabels from "../../data/restaurantCategories.json";
 
 const CHIPS = ["All", "Coffee", "Food", "Bakery", "Boba", "Dessert"] as const;
 
@@ -26,44 +27,42 @@ const chipToCategory: Record<string, string> = {
   Dessert: "dessert",
 };
 
-const mockDistances: Record<string, string> = {
-  "blue-bottle-university-avenue": "0.3 mi",
-  "joe-and-the-juice-hamilton": "0.5 mi",
-  "ramen-nagi-palo-alto": "0.6 mi",
-  "wildseed-palo-alto": "0.8 mi",
-  "sushi-house-palo-alto": "0.9 mi",
-  "philz-forest-avenue": "0.4 mi",
-  "manresa-bread-palo-alto": "0.7 mi",
-  "antoines-cookie-shop-palo-alto": "0.8 mi",
-  "boba-guys-palo-alto": "0.8 mi",
-  "goodthing-coffee-palo-alto": "0.6 mi",
-  "penny-ice-creamery-palo-alto": "0.8 mi",
-};
-
-const gardenCategoryMap = new Map(
-  catalog.restaurants.map(r => [r.id, r.categories as string[]])
-);
-
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const data = useHomeData();
   const [query, setQuery] = useState("");
   const [activeChip, setActiveChip] = useState("All");
 
+  const [businesses, setBusinesses] = useState<BusinessList | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const timeout = setTimeout(() => controller.abort(), 60000);
+    setLoading(true);
+    setError(null);
+    fetchBusinesses(process.env.EXPO_PUBLIC_RESTAURANT_API_URL ?? '', controller.signal)
+      .then(result => { if (active) setBusinesses(result); })
+      .catch(() => { if (active) setError('Could not refresh business details. Please try again.'); })
+      .finally(() => { clearTimeout(timeout); if (active) setLoading(false); });
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [refresh]);
+
   const { ref: headerRef, onLayout: headerLayout } = useTourTarget('discover-header');
 
   const filtered = useMemo(() => {
-    return data.gardens.filter(garden => {
-      const cats = gardenCategoryMap.get(garden.id) ?? [];
-      const matchesChip = activeChip === "All" || cats.includes(chipToCategory[activeChip] ?? "");
+    return (businesses?.restaurants ?? []).filter(business => data.gardens.some(g => g.id === business.id)).map(business => ({
+      ...business,
+      categories: business.curated.categories.map(c => categoryLabels[c]).join(' · '),
+      price: business.curated.priceTier ? '$'.repeat(business.curated.priceTier) : '',
+    })).filter(garden => {
+      const matchesChip = activeChip === 'All' || garden.curated.categories.some(c => c === chipToCategory[activeChip]);
       const q = query.toLowerCase().trim();
-      const matchesQuery =
-        !q ||
-        garden.name.toLowerCase().includes(q) ||
-        garden.categories.toLowerCase().includes(q);
-      return matchesChip && matchesQuery;
+      return matchesChip && (!q || `${garden.name} ${garden.categories} ${garden.address.formatted ?? ''}`.toLowerCase().includes(q));
     });
-  }, [query, activeChip, data.gardens]);
+  }, [query, activeChip, data.gardens, businesses]);
 
   const isSearching = query.trim().length > 0;
   const featured = !isSearching ? filtered.find(g => gardenImages[g.id]) : null;
@@ -82,7 +81,7 @@ export default function DiscoverScreen() {
         onLayout={headerLayout}
         style={[styles.header, { paddingTop: insets.top + 10 }]}
       >
-        <AppText style={styles.kicker}>Explore gardens near you</AppText>
+        <AppText style={styles.kicker}>Explore Palo Alto gardens</AppText>
         <AppText style={styles.pageTitle}>Discover</AppText>
 
         {/* Search bar */}
@@ -115,8 +114,13 @@ export default function DiscoverScreen() {
           style={styles.scroll}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 110 }]}
           showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={() => setRefresh(n => n + 1)} />}
           keyboardShouldPersistTaps="handled"
         >
+          {loading && !businesses && <View style={styles.emptyState}><ActivityIndicator accessibilityLabel="Loading business details" /><AppText>Loading business details…</AppText></View>}
+          {error && <View accessibilityRole="alert"><AppText>{error}</AppText>
+            <Pressable accessibilityRole="button" disabled={loading} onPress={() => setRefresh(n => n + 1)} style={styles.clearBtn}><AppText style={styles.clearBtnText}>Try again</AppText></Pressable>
+          </View>}
           {/* Search results count */}
           {isSearching && filtered.length > 0 && (
             <AppText style={styles.resultsCount}>
@@ -125,7 +129,7 @@ export default function DiscoverScreen() {
           )}
 
           {/* Empty state */}
-          {filtered.length === 0 && (
+          {!loading && !error && filtered.length === 0 && (
             <View style={styles.emptyState}>
               <SvgXml xml={plantSvg.sprout} width={64} height={80} pointerEvents="none" />
               <AppText style={styles.emptyTitle}>No gardens match "{query}"</AppText>
@@ -140,11 +144,11 @@ export default function DiscoverScreen() {
             </View>
           )}
 
-          {/* Recommended for you — only when not searching */}
+          {/* Featured garden — only when not searching */}
           {!isSearching && featured && (
             <>
               <View style={styles.sectionHeader}>
-                <AppText style={styles.sectionTitle}>Recommended for you</AppText>
+                <AppText style={styles.sectionTitle}>Featured garden</AppText>
               </View>
               <Pressable
                 onPress={() => goToGarden(featured.id)}
@@ -160,7 +164,7 @@ export default function DiscoverScreen() {
                       <AppText style={styles.gardenMeta}>
                         {featured.categories}
                         {featured.price ? ` · ${featured.price}` : ""}
-                        {" · "}{mockDistances[featured.id] ?? "1 mi"}
+                        {` · ${(featured.distanceMeters / 1609.344).toFixed(1)} mi`}
                       </AppText>
                     </View>
                     <GardenMembershipButton gardenId={featured.id} />
@@ -170,13 +174,13 @@ export default function DiscoverScreen() {
             </>
           )}
 
-          {/* Near you / Results list */}
+          {/* Local gardens / Results list */}
           {listGardens.length > 0 && (
             <View style={styles.listCard}>
               {!isSearching && (
                 <View style={[styles.sectionHeader, styles.listHeader]}>
-                  <AppText style={styles.sectionTitle}>Near you</AppText>
-                  <AppText style={styles.sectionSub}>Within 3 mi</AppText>
+                  <AppText style={styles.sectionTitle}>Local gardens</AppText>
+                  <AppText style={styles.sectionSub}>From Stanford</AppText>
                 </View>
               )}
                 {listGardens.map((garden, i) => (
@@ -194,7 +198,7 @@ export default function DiscoverScreen() {
                         <AppText style={styles.gardenMeta} numberOfLines={1}>
                           {garden.categories}
                           {garden.price ? ` · ${garden.price}` : ""}
-                          {" · "}{mockDistances[garden.id] ?? "1 mi"}
+                        {` · ${(garden.distanceMeters / 1609.344).toFixed(1)} mi`}
                         </AppText>
                       </View>
                       <GardenMembershipButton gardenId={garden.id} />

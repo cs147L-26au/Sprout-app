@@ -4,7 +4,7 @@ import { createMockDatabase } from '../src/data/mockData.ts';
 import { createMockGardenService } from '../src/services/gardenService.ts';
 import { createHomeStore } from '../src/data/homeGardens.ts';
 import { ideaStage } from '../src/types/model.ts';
-import { plantVisual, flowerSvg } from '../src/data/plantSvg.ts';
+import { plantVisual, flowerSvgForStyle } from '../src/data/plantSvg.ts';
 import { homeFeed } from '../src/data/homeGardens.ts';
 
 const service = (options = {}) => createMockGardenService({ latencyMs: 0, ...options });
@@ -53,7 +53,8 @@ test('waters are user-owned, idempotent, and shrink plants without flowering', a
   assert.equal(ideaStage('implemented', 0), 'flower');
   assert.equal(ideaStage('seed', 100), 'seed');
   for (const bloom of data.blooms) {
-    assert.equal(plantVisual(data.plants.find(p => p.id === bloom.id)), flowerSvg);
+    const plant = data.plants.find(p => p.id === bloom.id);
+    assert.equal(plantVisual(plant), flowerSvgForStyle(plant.flowerStyle));
     await assert.rejects(s.execute({ type: 'water', ideaId: bloom.id, active: true }));
   }
 });

@@ -51,13 +51,10 @@ change is required.
   users can sign out from Profile and log back into the same account on any device.
 - The app creates a profile on first authenticated load using the Auth UUID; there
   is no database signup trigger. Never use mock user IDs such as `dom` in the database.
-- Starter defaults live in `src/data/mockData.ts`: new profiles use Dominic Cheng
-  unless Auth supplies a name. Each account joins Blue Bottle, Boba Guys, Joe & The
-  Juice, and Ramen Nagi once. Existing profiles and votes/waters are preserved.
-  After all memberships save, Auth user metadata gets `sprout_starter_initialized`.
-  This is a setup marker, not a permission flag. A failed setup retries without
-  duplicates; later loads never rejoin gardens the user left. Existing guests
-  without the marker receive the same setup on their next load.
+- New accounts start with no memberships. Joining gardens is an explicit user action.
+  Profile initialization uses the Auth display name, with Dominic Cheng as the legacy
+  fallback. The `sprout_starter_initialized` metadata marker remains for compatibility;
+  setup does not insert or delete memberships, including on retries or existing accounts.
 - Content IDs are text, preserving restaurant slugs. New ideas/replies receive
   generated IDs unless the app supplies one for safe retry. Dates use server defaults.
 - Read personal votes/reactions directly. For shared counts, call
@@ -137,13 +134,9 @@ or real guests' interactions. Historical seed upvotes are inserted before newly
 created ideas are promoted, so validation stays enabled throughout the import.
 The script fills missing demo rows; it is not an update or reset script.
 
-After the seed is applied, guests get four starter memberships on first load,
-with no preselected votes or waters. Home starts with the Halloween poll, Oat milk
-for every tea, then the topping poll, following the Figma Home's content order
-while retaining the real restaurant catalog. Shared ideas keep their original
-authors; initialization does not clone submissions or fabricate personal counts.
-Figma's full Profile layout, notification fixtures, and exact bloom totals are
-not implemented by this starter setup.
+After the seed is applied, new accounts still start with no joined gardens and no
+preselected votes or waters. Join a garden from Discover to populate Home.
+Seeded memberships belong only to fictional demo profiles.
 
 Try watering Cold brew oolong: its two waters
 become three and it grows; removing your water returns it to two. Post an idea or

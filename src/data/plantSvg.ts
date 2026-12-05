@@ -8,7 +8,8 @@ export const flowerSvg = "<svg width=\"52\" height=\"64\" viewBox=\"0 0 52 64\" 
 export function plantVisual(plant: Plant): string {
   if (plant.kind === "poll") return plantSvg.sprout;
   const stage = ideaStage(plant.status, plant.waters);
-  return stage === "flower" ? flowerSvg : plantSvg[stage];
+  if (stage !== "flower") return plantSvg[stage];
+  return plant.kind === "discussion" ? flowerSvgForStyle(plant.flowerStyle) : flowerSvg;
 }
 
 // Named flower SVGs from assets/flowers/, keyed by flowerStyle string stored on Idea.

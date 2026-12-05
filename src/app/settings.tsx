@@ -1,7 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
 import { useTourContext } from '../tour/TourContext';
 import { resetTour } from '../tour/tourStorage';
 import { useHomeData } from '../data/homeGardens';
@@ -17,8 +16,7 @@ export default function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
   async function handleHowItWorks() {
-    await resetTour();
-    router.back();
+    await resetTour(data.currentUserId);
     const gardenId = data.joinedIds[0] ?? data.gardens[0]?.id ?? '';
     startTour(gardenId);
   }

@@ -160,7 +160,7 @@ Keep passwords, signing files, and server-side keys out of the repository.
 ## Local restaurant API backend
 
 See [server setup](server/README.md) for the server-only Geoapify environment
-variable and `npm run server`. The backend currently provides a health check only.
+variable and `npm run server`. Discover fetches Geoapify business details through the restaurant backend.
 
 ## Supabase backend
 
@@ -186,9 +186,7 @@ Never put a secret or service-role key in Expo public environment variables.
 
 Enable the Email provider and email signups in Supabase Authentication settings.
 A profile is created on first load using the signup name, with Dominic Cheng as
-the legacy guest fallback. Starter setup joins Blue Bottle, Boba Guys,
-Joe & The Juice, and Ramen Nagi once, so Home opens populated. Existing profiles
-and interactions are preserved. Registered users can log in on another device
+the legacy guest fallback. New accounts start with no joined gardens. Users choose gardens in Discover. Existing profiles, memberships, votes, and waters are preserved. Registered users can log in on another device
 with the same credentials. Clearing a guest session loses access to that identity.
 
 `supabase/seed.sql` imports the existing demo content and counts: 11 gardens,
@@ -197,7 +195,7 @@ See [seed contents and instructions](supabase/README.md#starter-content-and-test
 For a new project, run the whole file in SQL Editor after the schema migration.
 The seed has been applied to the shared Sprout Supabase project. Reruns preserve
 existing content and real guest interactions.
-Once seeded, open the app to initialize the starter gardens, submit an idea or
+Once seeded, open the app, join a garden in Discover, submit an idea or
 vote, then restart to verify persistence. Leaving a starter garden stays saved.
 
 Live persistence was verified in the iOS simulator on 2026-11-30: joining a garden,
@@ -207,3 +205,19 @@ See [verification details](supabase/README.md#verification) for the tested scope
 
 The Profile tab provides counts and refresh. Data refreshes on load and after
 writes; realtime subscriptions and live notifications are not implemented yet.
+
+## Discover business details
+
+Set `EXPO_PUBLIC_RESTAURANT_API_URL` in `.env.local` to the restaurant server origin,
+then restart Expo. Set `GEOAPIFY_API_KEY` in `server/.env` and run `npm run server`.
+For an iOS simulator use `http://localhost:3001`; Android emulator uses
+`http://10.0.2.2:3001`. For a physical device run the server with `HOST=0.0.0.0`
+and use your computer's LAN IP. For standalone builds supply a deployed HTTPS
+backend URL at build time; the Expo tunnel does not expose this separate server.
+
+Discover displays provider names and straight-line distances in miles from a fixed
+Stanford Main Quad pin (37.4275, -122.1697), matched to gardens by stable ID.
+The backend computes distances from Geoapify coordinates and sorts nearest first. Categories/photos/prices remain curated.
+It supports retry and pull-to-refresh, retaining previous results on refresh failure.
+The pin is a fixed demo origin, not device GPS. Addresses, hours, and phone numbers
+are not displayed in Discover. The Geoapify key stays exclusively on the backend.
