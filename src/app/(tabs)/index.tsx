@@ -77,7 +77,7 @@ export default function HomeScreen() {
           </Pressable>)}
         </ScrollView>
       </Card>
-      {gardens.length === 0 && <Pressable onPress={() => router.push("/discover")} style={styles.card}><AppText style={styles.body}>Join a garden to see its updates.</AppText></Pressable>}
+      {gardens.length === 0 && <Pressable ref={firstPlantRef} onLayout={firstPlantLayout} accessibilityRole="button" onPress={() => router.push("/discover")} style={styles.card}><AppText style={styles.body}>Join a garden to see its updates.</AppText></Pressable>}
       {feed.length > 0 && <AppText accessibilityRole="header" style={styles.sectionHeading}>What's happening</AppText>}
       {feed.map((plant, i) => (
         <View

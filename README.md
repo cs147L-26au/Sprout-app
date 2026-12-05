@@ -186,9 +186,7 @@ Never put a secret or service-role key in Expo public environment variables.
 
 Enable the Email provider and email signups in Supabase Authentication settings.
 A profile is created on first load using the signup name, with Dominic Cheng as
-the legacy guest fallback. Starter setup joins Blue Bottle, Boba Guys,
-Joe & The Juice, and Ramen Nagi once, so Home opens populated. Existing profiles
-and interactions are preserved. Registered users can log in on another device
+the legacy guest fallback. New accounts start with no joined gardens. Users choose gardens in Discover. Existing profiles, memberships, votes, and waters are preserved. Registered users can log in on another device
 with the same credentials. Clearing a guest session loses access to that identity.
 
 `supabase/seed.sql` imports the existing demo content and counts: 11 gardens,
@@ -197,7 +195,7 @@ See [seed contents and instructions](supabase/README.md#starter-content-and-test
 For a new project, run the whole file in SQL Editor after the schema migration.
 The seed has been applied to the shared Sprout Supabase project. Reruns preserve
 existing content and real guest interactions.
-Once seeded, open the app to initialize the starter gardens, submit an idea or
+Once seeded, open the app, join a garden in Discover, submit an idea or
 vote, then restart to verify persistence. Leaving a starter garden stays saved.
 
 Live persistence was verified in the iOS simulator on 2026-11-30: joining a garden,

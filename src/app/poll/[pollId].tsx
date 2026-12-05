@@ -128,11 +128,14 @@ export default function PollScreen() {
                     })}
                   </View>
 
+                  <AppText style={styles.statText}>
+                    {selected ? "Tap another answer to change your vote." : "Tap an answer to vote."}
+                  </AppText>
+
                   {/* Stats row */}
                   <View style={styles.statsRow}>
                     <View style={styles.statItem}>
-                      <UpvoteIcon color={colors.text.secondary} size={iconSize.stat} />
-                      <AppText style={styles.statText}>{total}</AppText>
+                      <AppText style={styles.statText}>{total} {total === 1 ? "vote" : "votes"}</AppText>
                     </View>
                     <View style={styles.statDot} />
                     <View style={styles.statItem}>

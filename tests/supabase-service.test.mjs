@@ -89,17 +89,19 @@ function backend({ initialized = true, hasProfile = true } = {}) {
   return { client, requests, state, tables };
 }
 
-test('a fresh guest gets the demo profile and memberships once, even after leaving every garden', async () => {
+test('a new account starts with no memberships and only joins gardens explicitly', async () => {
   const { client, state, tables } = backend({ initialized: false, hasProfile: false });
   const service = createSupabaseGardenService(client, userId);
   const data = await service.load();
-  assert.deepEqual(data.joinedIds, prototypeDefaults.joinedIds);
+  assert.deepEqual(data.joinedIds, []);
   assert.deepEqual(tables.profiles, [{ id: userId, name: 'Dominic Cheng', initials: 'DC' }]);
-  assert.ok(tables.memberships.every(m => m.user_id === userId));
+  assert.equal(tables.memberships.length, 0);
   assert.deepEqual(data.votes, {});
   assert.deepEqual(data.watered, []);
   assert.equal(state.metadata.sprout_starter_initialized, true);
-  for (const gardenId of data.joinedIds) await service.execute({ type: 'membership', gardenId, joined: false });
+  await service.execute({ type: 'membership', gardenId: 'garden', joined: true });
+  assert.deepEqual((await service.load()).joinedIds, ['garden']);
+  await service.execute({ type: 'membership', gardenId: 'garden', joined: false });
   const restarted = await createSupabaseGardenService(client, userId).load();
   assert.deepEqual(restarted.joinedIds, []);
 });
@@ -111,26 +113,24 @@ test('initializing an existing guest preserves their name, membership history an
   state.vote = 'b'; state.reaction = true;
   const data = await createSupabaseGardenService(client, userId).load();
   assert.equal(data.users.find(u => u.id === userId).name, 'Tester');
-  assert.equal(data.joinedIds.length, 5);
+  assert.equal(data.joinedIds.length, 2);
   assert.deepEqual(tables.memberships[0], existing);
   assert.equal(data.votes.poll, 'b');
   assert.deepEqual(data.votedSeeds, ['seed']);
 });
 
-test('partial starter setup retries without duplicate memberships or an early completion marker', async () => {
-  for (const failure of ['membership', 'marker']) {
-    const { client, state, tables } = backend({ initialized: false });
-    if (failure === 'membership') state.failMembershipFor = prototypeDefaults.joinedIds[1];
-    else state.failSetupCompletion = true;
-    await assert.rejects(createSupabaseGardenService(client, userId).load(), /unavailable/);
-    assert.equal(state.metadata.sprout_starter_initialized, undefined);
-    assert.equal(tables.memberships.length, failure === 'membership' ? 1 : 4);
-    state.failMembershipFor = null; state.failSetupCompletion = false;
-    const data = await createSupabaseGardenService(client, userId).load();
-    assert.deepEqual(data.joinedIds, prototypeDefaults.joinedIds);
-    assert.equal(tables.memberships.length, 4);
-    assert.equal(state.metadata.sprout_starter_initialized, true);
-  }
+test('interrupted profile setup retries without joining any gardens', async () => {
+  const { client, state, tables } = backend({ initialized: false, hasProfile: false });
+  state.failSetupCompletion = true;
+  await assert.rejects(createSupabaseGardenService(client, userId).load(), /unavailable/);
+  assert.equal(state.metadata.sprout_starter_initialized, undefined);
+  assert.equal(tables.memberships.length, 0);
+  state.failSetupCompletion = false;
+  const data = await createSupabaseGardenService(client, userId).load();
+  assert.deepEqual(data.joinedIds, []);
+  assert.equal(tables.profiles.length, 1);
+  assert.equal(tables.memberships.length, 0);
+  assert.equal(state.metadata.sprout_starter_initialized, true);
 });
 
 test('upvotes write personal reaction rows and display shared counts across service instances', async () => {

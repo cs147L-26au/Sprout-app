@@ -28,7 +28,7 @@ export function buildTourSteps(gardenId: string): TourStep[] {
       id: 'home-plant',
       targetId: 'home-first-plant',
       title: "What's blooming?",
-      body: 'Live polls and discussions from your gardens. Water them, vote, and reply.',
+      body: 'Polls and discussions from gardens you join appear here. Find your first garden in Discover.',
       plantStage: 'planted',
     },
     {

@@ -175,11 +175,8 @@ export function createSupabaseGardenService(client: import('@supabase/supabase-j
       await insertOnce('profiles', { id: userId, name, initials });
     }
     if (!auth.user.user_metadata?.sprout_starter_initialized) {
-      // Finish setup before exposing Home. Retrying a partial setup is harmless.
-      // The marker lives in Supabase so leaving all gardens later stays intentional.
-      for (const gardenId of prototypeDefaults.joinedIds) {
-        await insertOnce('memberships', { user_id: userId, garden_id: gardenId });
-      }
+      // Keep the legacy setup marker, but memberships now require an explicit Join.
+      // Existing memberships are left untouched.
       check((await client.auth.updateUser({ data: { sprout_starter_initialized: true } })).error);
     }
   }

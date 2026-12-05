@@ -82,7 +82,7 @@ References: [password authentication](https://supabase.com/docs/guides/auth/pass
 
 `AuthProvider` subscribes to auth events and restores existing sessions without
 creating users. The root gate shows the auth screens before loading account data.
-After authentication, the garden service initializes the profile and memberships;
+After authentication, the garden service initializes the profile without joining any gardens;
 only then does the app and tour mount. Account changes clear the previous garden
 store and remount the tour. Tour completion is saved per user ID on this device.
 Profile has a sign-out action for registered users.
@@ -105,8 +105,7 @@ Call `signUp` with the user's name, email, and password. For
 account was definitely created: Supabase can obscure duplicate-email signups.
 Verify the code with purpose `signup`, or let a properly implemented email-link
 flow confirm the account before password login. Once authenticated, the existing
-garden service creates the profile using the supplied name and initializes the
-starter memberships.
+garden service creates the profile using the supplied name and leaves memberships empty until the user joins a garden.
 
 ### Existing guest keeps their data
 
