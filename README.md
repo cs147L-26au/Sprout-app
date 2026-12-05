@@ -160,7 +160,7 @@ Keep passwords, signing files, and server-side keys out of the repository.
 ## Local restaurant API backend
 
 See [server setup](server/README.md) for the server-only Geoapify environment
-variable and `npm run server`. The backend currently provides a health check only.
+variable and `npm run server`. Discover fetches Geoapify business details through the restaurant backend.
 
 ## Supabase backend
 
@@ -207,3 +207,19 @@ See [verification details](supabase/README.md#verification) for the tested scope
 
 The Profile tab provides counts and refresh. Data refreshes on load and after
 writes; realtime subscriptions and live notifications are not implemented yet.
+
+## Discover business details
+
+Set `EXPO_PUBLIC_RESTAURANT_API_URL` in `.env.local` to the restaurant server origin,
+then restart Expo. Set `GEOAPIFY_API_KEY` in `server/.env` and run `npm run server`.
+For an iOS simulator use `http://localhost:3001`; Android emulator uses
+`http://10.0.2.2:3001`. For a physical device run the server with `HOST=0.0.0.0`
+and use your computer's LAN IP. For standalone builds supply a deployed HTTPS
+backend URL at build time; the Expo tunnel does not expose this separate server.
+
+Discover displays provider names and straight-line distances in miles from a fixed
+Stanford Main Quad pin (37.4275, -122.1697), matched to gardens by stable ID.
+The backend computes distances from Geoapify coordinates and sorts nearest first. Categories/photos/prices remain curated.
+It supports retry and pull-to-refresh, retaining previous results on refresh failure.
+The pin is a fixed demo origin, not device GPS. Addresses, hours, and phone numbers
+are not displayed in Discover. The Geoapify key stays exclusively on the backend.

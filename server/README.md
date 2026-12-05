@@ -88,8 +88,7 @@ Blank, repeated, unknown, non-numeric, or invalid parameters return 400 before a
 provider fetch. Filtering happens on a copy of the cached full catalog, so changing
 filters does not alter other requests or cause additional provider calls while the
 cache is fresh. The original restaurant fields and attribution remain unchanged.
-Unsupported methods return 405, and unknown paths return 404. No frontend connection
-is implemented yet.
+Unsupported methods return 405, and unknown paths return 404. Discover consumes this endpoint using `EXPO_PUBLIC_RESTAURANT_API_URL`.
 
 A cold or expired request performs one Geoapify lookup per restaurant (currently 11),
 with at most three concurrent lookups and a 10-second timeout per lookup. Successful

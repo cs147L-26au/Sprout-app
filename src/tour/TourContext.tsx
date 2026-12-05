@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
-import { router } from 'expo-router';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { router, usePathname } from 'expo-router';
 import { buildTourSteps, type TourStep } from './tourSteps';
 import { markTourComplete } from './tourStorage';
 
@@ -39,6 +39,8 @@ export function useTourContext(): TourContextValue {
 }
 
 export function TourProvider({ children, userId }: { children: React.ReactNode; userId: string }) {
+  const pathname = usePathname();
+  const [pendingGardenId, setPendingGardenId] = useState<string | null>(null);
   const [state, setStateRaw] = useState<TourState>(INITIAL);
   // Keep a ref in sync so callbacks can read current state synchronously
   // without stale closures — navigation must happen before setState commits.
@@ -50,9 +52,17 @@ export function TourProvider({ children, userId }: { children: React.ReactNode; 
   }, []);
 
   const startTour = useCallback((gardenId: string) => {
-    // Always start from the home tab, even when relaunching from Profile.
+    // One navigation action owns the restart; don't race Settings' back action.
+    set({ ...stateRef.current, isActive: false, waitingForTarget: null });
+    setPendingGardenId(gardenId);
     router.navigate('/(tabs)/' as never);
-    const steps = buildTourSteps(gardenId);
+  }, [set]);
+
+  useEffect(() => {
+    // Group segments are omitted from usePathname: Home resolves to '/'.
+    // Wait until navigation reaches Home before displaying the first tour card.
+    if (pendingGardenId === null || pathname !== '/') return;
+    const steps = buildTourSteps(pendingGardenId);
     set({
       isActive: true,
       stepIndex: 0,
@@ -60,7 +70,8 @@ export function TourProvider({ children, userId }: { children: React.ReactNode; 
       layouts: {},
       waitingForTarget: steps[0]?.targetId ?? null,
     });
-  }, [set]);
+    setPendingGardenId(null);
+  }, [pathname, pendingGardenId, set]);
 
   const next = useCallback(() => {
     const s = stateRef.current;

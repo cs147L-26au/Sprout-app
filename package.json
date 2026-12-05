@@ -15,7 +15,8 @@
     "server": "node server/index.ts",
     "typecheck:server": "tsc --project server/tsconfig.json",
     "test:server": "node --test server/restaurants.test.ts",
-    "test:home": "node --test tests/home-data.test.mjs tests/supabase-service.test.mjs"
+    "test:home": "node --test tests/home-data.test.mjs tests/supabase-service.test.mjs",
+    "test:discover": "node --test tests/restaurant-service.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/host-grotesk": "^0.4.1",
