@@ -106,6 +106,17 @@ set status = s.status,
 from seed_ideas s join seed_new_ideas fresh on fresh.id = s.id
 where i.id = s.id;
 
+-- Give each demo bloom its own flower; leave any non-default style untouched on reruns.
+update public.ideas i
+set flower_style = f.style
+from (values
+  ('bloom-1', 'sunflower'),
+  ('seed-5', 'lavender'),
+  ('bloom-3', 'iris'),
+  ('seed-8', 'cornflower')
+) as f(id, style)
+where i.id = f.id and i.flower_style = 'daisy';
+
 -- Waters remain individual reactions, so real guests can add/remove only their own.
 insert into public.reactions (user_id, kind, idea_id)
 select u.id, 'water', s.id
