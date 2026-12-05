@@ -10,6 +10,7 @@ export const homeGardens = catalog.restaurants.map(restaurant => ({
 }));
 const coffee = catalog.restaurants.find(r => r.categories.includes("coffee")) ?? catalog.restaurants[0];
 const tea = catalog.restaurants.find(r => r.categories.includes("boba")) ?? coffee;
+const cookies = catalog.restaurants.find(r => r.id === "antoines-cookie-shop-palo-alto") ?? coffee;
 // Figma's populated starting Home, using the existing restaurant catalog.
 // Only the profile and memberships are initialized; votes/waters start unselected.
 export const prototypeDefaults = {
@@ -52,6 +53,15 @@ export function createDemoContent() {
       { id: "cranberry-scones", restaurantId: coffee.id, kind: "discussion", title: "Cranberry orange scones on weekends", waters: 9, replies: [
         reply("reply-cs-1", "ryan", "Sunday mornings would be perfect for this", 2),
       ] },
+      { id: "brown-butter-cookie", restaurantId: cookies.id, kind: "discussion", title: "Brown butter sea salt cookie", waters: 7, replies: [
+        reply("reply-bb-1", "sophie", "The salty-sweet ones are always the first to sell out", 3),
+        reply("reply-bb-2", "anthony", "Keep the big chocolate chunks please", 1),
+      ] },
+      { id: "gluten-free-cookie", restaurantId: cookies.id, kind: "discussion", title: "A gluten-free cookie every day", waters: 4, replies: [
+        reply("reply-gf-1", "ryan", "My roommate would come every week for this", 2),
+      ] },
+      { id: "friday-late-hours", restaurantId: cookies.id, kind: "discussion", title: "Stay open until 11 on Fridays", waters: 2, replies: [] },
+      { id: "cookie-dough-scoops", restaurantId: cookies.id, kind: "discussion", title: "Edible cookie dough by the scoop", waters: 1, replies: [] },
     ],
     seeds: [
       { id: "seed-1", restaurantId: coffee.id, text: "Peppermint mocha with oat milk", createdAt: daysAgo(4), authorId: "dom", upvotes: 12 },
@@ -62,12 +72,17 @@ export function createDemoContent() {
       { id: "seed-6", restaurantId: tea.id, text: "Less sweet options for every drink", createdAt: daysAgo(3), authorId: "kelly", upvotes: 8 },
       { id: "seed-7", restaurantId: tea.id, text: "Study tables by the window", createdAt: daysAgo(1), authorId: "anthony", upvotes: 6 },
       { id: "seed-8", restaurantId: tea.id, text: "Reusable cup discount", createdAt: daysAgo(5), authorId: "ryan", upvotes: 4 },
+      { id: "seed-9", restaurantId: cookies.id, text: "Ice cream cookie sandwiches", createdAt: daysAgo(2), authorId: "anthony", upvotes: 7 },
+      { id: "seed-10", restaurantId: cookies.id, text: "Mini cookie boxes for gifting", createdAt: daysAgo(1), authorId: "kelly", upvotes: 5 },
     ],
     blooms: [
       { id: "bloom-1", restaurantId: coffee.id, title: "Seasonal veggie bowl", bloomedAt: timestamp, flowerStyle: "sunflower" },
       { id: "bloom-2", restaurantId: coffee.id, title: "Lavender honey latte", bloomedAt: daysAgo(5), flowerStyle: "lavender" },
       { id: "bloom-3", restaurantId: coffee.id, title: "Weekend jazz sessions", bloomedAt: daysAgo(3), flowerStyle: "iris" },
       { id: "bloom-4", restaurantId: tea.id, title: "Reusable cup discount", bloomedAt: daysAgo(7), flowerStyle: "cornflower" },
+      { id: "bloom-5", restaurantId: cookies.id, title: "Warm batch out of the oven at 3pm", bloomedAt: daysAgo(6), flowerStyle: "dahlia-orange" },
+      { id: "bloom-6", restaurantId: cookies.id, title: "Cookie and milk pairing flight", bloomedAt: daysAgo(10), flowerStyle: "tulip" },
+      { id: "bloom-7", restaurantId: cookies.id, title: "Pumpkin snickerdoodles for fall", bloomedAt: daysAgo(14), flowerStyle: "poppy-pink" },
     ],
     activity: [
       { id: "activity-1", text: `${tea.name} planted Oat milk for every tea.`, createdAt: timestamp, plantId: "oat-milk", read: false },

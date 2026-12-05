@@ -57,7 +57,7 @@ from seed_users u cross join (values
 where u.mock_id = 'dom'
 on conflict (user_id, garden_id) do nothing;
 
--- One record per idea: 2 seeds, 7 selected plants, and 4 implemented flowers.
+-- One record per idea: 4 seeds, 11 selected plants, and 7 implemented flowers.
 -- Ages are in days before the first import; reruns preserve the original dates.
 create temporary table seed_ideas (
   id text, garden_id text, author_key text, text text, status text,
@@ -77,7 +77,16 @@ insert into seed_ideas values
   ('bloom-3', 'blue-bottle-university-avenue', 'dom', 'Weekend jazz sessions', 'implemented', 3, 3, 3, 0, 0),
   ('seed-8', 'boba-guys-palo-alto', 'ryan', 'Reusable cup discount', 'implemented', 7, 7, 7, 4, 0),
   ('seed-1', 'blue-bottle-university-avenue', 'dom', 'Peppermint mocha with oat milk', 'seed', 4, null, null, 12, 0),
-  ('seed-2', 'blue-bottle-university-avenue', 'dom', 'Oat milk cold foam', 'seed', 5, null, null, 4, 0);
+  ('seed-2', 'blue-bottle-university-avenue', 'dom', 'Oat milk cold foam', 'seed', 5, null, null, 4, 0),
+  ('brown-butter-cookie', 'antoines-cookie-shop-palo-alto', 'kelly', 'Brown butter sea salt cookie', 'selected', 3, 0, null, 0, 7),
+  ('gluten-free-cookie', 'antoines-cookie-shop-palo-alto', 'sophie', 'A gluten-free cookie every day', 'selected', 2, 0, null, 0, 4),
+  ('friday-late-hours', 'antoines-cookie-shop-palo-alto', 'anthony', 'Stay open until 11 on Fridays', 'selected', 1, 0, null, 0, 2),
+  ('cookie-dough-scoops', 'antoines-cookie-shop-palo-alto', 'ryan', 'Edible cookie dough by the scoop', 'selected', 0, 0, null, 0, 1),
+  ('bloom-5', 'antoines-cookie-shop-palo-alto', 'dom', 'Warm batch out of the oven at 3pm', 'implemented', 6, 6, 6, 0, 0),
+  ('bloom-6', 'antoines-cookie-shop-palo-alto', 'dom', 'Cookie and milk pairing flight', 'implemented', 10, 10, 10, 0, 0),
+  ('bloom-7', 'antoines-cookie-shop-palo-alto', 'dom', 'Pumpkin snickerdoodles for fall', 'implemented', 14, 14, 14, 0, 0),
+  ('seed-9', 'antoines-cookie-shop-palo-alto', 'anthony', 'Ice cream cookie sandwiches', 'seed', 2, null, null, 7, 0),
+  ('seed-10', 'antoines-cookie-shop-palo-alto', 'kelly', 'Mini cookie boxes for gifting', 'seed', 1, null, null, 5, 0);
 
 -- Add historical seed upvotes before applying owner decisions, with validation enabled.
 -- Track only newly inserted ideas so reruns never reset an existing idea's lifecycle.
@@ -113,7 +122,10 @@ from (values
   ('bloom-1', 'sunflower'),
   ('seed-5', 'lavender'),
   ('bloom-3', 'iris'),
-  ('seed-8', 'cornflower')
+  ('seed-8', 'cornflower'),
+  ('bloom-5', 'dahlia-orange'),
+  ('bloom-6', 'tulip'),
+  ('bloom-7', 'poppy-pink')
 ) as f(id, style)
 where i.id = f.id and i.flower_style = 'daisy';
 
@@ -155,7 +167,10 @@ insert into seed_replies values
   ('reply-1', 'kelly', 'oat-milk', 'yes please, oat milk in the jasmine green would be so good', 3),
   ('reply-2', 'anthony', 'oat-milk', 'Do it for the cheese foam too', 1),
   ('reply-ls-1', 'kelly', 'less-sweet', 'Yes! I always have to ask for 25% sugar', 4),
-  ('reply-cs-1', 'ryan', 'cranberry-scones', 'Sunday mornings would be perfect for this', 2);
+  ('reply-cs-1', 'ryan', 'cranberry-scones', 'Sunday mornings would be perfect for this', 2),
+  ('reply-bb-1', 'sophie', 'brown-butter-cookie', 'The salty-sweet ones are always the first to sell out', 3),
+  ('reply-bb-2', 'anthony', 'brown-butter-cookie', 'Keep the big chocolate chunks please', 1),
+  ('reply-gf-1', 'ryan', 'gluten-free-cookie', 'My roommate would come every week for this', 2);
 
 insert into public.replies (id, author_id, idea_id, text)
 select r.id, u.id, r.idea_id, r.text
