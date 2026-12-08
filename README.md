@@ -208,12 +208,17 @@ writes; realtime subscriptions and live notifications are not implemented yet.
 
 ## Discover business details
 
-Set `EXPO_PUBLIC_RESTAURANT_API_URL` in `.env.local` to the restaurant server origin,
-then restart Expo. Set `GEOAPIFY_API_KEY` in `server/.env` and run `npm run server`.
-For an iOS simulator use `http://localhost:3001`; Android emulator uses
-`http://10.0.2.2:3001`. For a physical device run the server with `HOST=0.0.0.0`
-and use your computer's LAN IP. For standalone builds supply a deployed HTTPS
-backend URL at build time; the Expo tunnel does not expose this separate server.
+The restaurant API is hosted at `https://sprout-restaurant-api.onrender.com`.
+Set `EXPO_PUBLIC_RESTAURANT_API_URL` in `.env.local` to that origin, then restart
+Expo. The EAS `preview` environment uses the same URL. Existing standalone builds
+must be rebuilt to pick up the change; `.env.local` is ignored by Git and is not
+uploaded to EAS. See [backend deployment details](server/README.md#deployment-render).
+
+For local backend development, set `GEOAPIFY_API_KEY` in `server/.env` and run
+`npm run server`. Use `http://localhost:3001` for an iOS simulator or
+`http://10.0.2.2:3001` for an Android emulator. For a physical device, run the server
+with `HOST=0.0.0.0` and use your computer's LAN IP. The Expo tunnel does not expose
+this separate server.
 
 Discover displays provider names and straight-line distances in miles from a fixed
 Stanford Main Quad pin (37.4275, -122.1697), matched to gardens by stable ID.

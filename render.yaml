@@ -1,0 +1,20 @@
+# Render blueprint for the Sprout restaurant API (server/).
+# The server has no runtime dependencies, so no install or build step is needed.
+# GEOAPIFY_API_KEY is entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: sprout-restaurant-api
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: echo "No build step"
+    startCommand: node server/index.ts
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: 22.23.3
+      - key: GEOAPIFY_API_KEY
+        sync: false
