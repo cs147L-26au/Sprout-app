@@ -43,6 +43,45 @@ Deployment can supply environment variables directly without an `.env` file.
   The phone's localhost refers to the phone, not the computer. Expo's tunnel does
   not expose this separate backend.
 
+## Deployment (Render)
+
+Preview and store builds run on real phones, where `localhost` is the phone itself,
+so they need the API hosted publicly.
+
+The existing free Render service is `https://sprout-restaurant-api.onrender.com`:
+
+- [Render dashboard](https://dashboard.render.com/web/srv-dcbl918m7kps73d6ao6g)
+- [Health endpoint](https://sprout-restaurant-api.onrender.com/health)
+- [Restaurants with distances](https://sprout-restaurant-api.onrender.com/restaurants?latitude=37.4275&longitude=-122.1697)
+
+It deploys automatically from the GitHub repository's `main` branch, runs
+`node server/index.ts` with Node 22.23.3 and `HOST=0.0.0.0`, and stores
+`GEOAPIFY_API_KEY` only in the service environment. Render supplies `PORT`.
+The EAS `preview` environment uses this origin. To update its URL:
+
+```sh
+npx eas-cli env:set --environment preview --name EXPO_PUBLIC_RESTAURANT_API_URL --value https://sprout-restaurant-api.onrender.com --visibility plaintext --non-interactive
+```
+
+`.env.local` is ignored by Git and is not uploaded to EAS builds. Rebuild the
+preview app after changing this variable: `EXPO_PUBLIC_` values are embedded at
+build time. Store builds use the separate EAS `production` environment.
+
+`render.yaml` at the repository root provides a blueprint for recreating the
+service if needed; the existing service was created directly. For a new service:
+
+1. In Render, choose **New > Blueprint** and select this GitHub repository.
+2. When prompted, enter `GEOAPIFY_API_KEY`. Render supplies `PORT`; the blueprint sets `HOST=0.0.0.0`.
+3. After deploying, open `https://<service>.onrender.com/health` and expect `{"status":"ok"}`.
+4. Set `EXPO_PUBLIC_RESTAURANT_API_URL` to that origin (no trailing slash) in the EAS
+   environment for the build profile, e.g.
+   `eas env:set --environment preview --name EXPO_PUBLIC_RESTAURANT_API_URL --value https://<service>.onrender.com --visibility plaintext`.
+   `.env.local` is ignored by Git and is not uploaded to EAS builds.
+5. Rebuild: `EXPO_PUBLIC_` values are embedded at build time.
+
+Free Render services sleep when idle, so the first request after a pause can take
+about a minute.
+
 ## Endpoints
 
 - `GET /health`: server health only; does not call Geoapify or validate the key.
@@ -98,8 +137,8 @@ the entire request returns 502 with a safe message; partial results are not cach
 and expired data is not served. Unexpected internal errors return a generic 500.
 The health endpoint remains independent of these failures.
 
-This is a local development backend; deployment is a separate step. Provider data
-comes from the [Geoapify Place Details API](https://apidocs.geoapify.com/docs/place-details/).
+The same backend runs locally and on Render. Provider data comes from the
+[Geoapify Place Details API](https://apidocs.geoapify.com/docs/place-details/).
 
 Run backend tests (mocked provider, no API credits used):
 
